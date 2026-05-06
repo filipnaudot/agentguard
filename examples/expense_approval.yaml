@@ -2,46 +2,78 @@ schema_version: "0.1"
 
 process:
   id: expense_approval
+  initial_state: draft
   initial_facts:
     request_complete: false
     manager_approved: false
     finance_approved: false
     reimbursed: false
 
-events:
+states:
+  - draft
+  - awaiting_manager
+  - awaiting_finance
+  - approved_for_payment
+  - reimbursed
+  - rejected
+
+actions:
   - id: submit_request
-    controller: requester
-    effects:
+    controllers:
+      - requester
+    from: draft
+    to: awaiting_manager
+    preconditions:
       request_complete: true
+    effects: {}
   - id: approve_manager
-    controller: manager
+    controllers:
+      - manager
+    from: awaiting_manager
+    to: awaiting_finance
+    preconditions: {}
     effects:
       manager_approved: true
   - id: approve_finance
-    controller: finance
+    controllers:
+      - finance
+    from: awaiting_finance
+    to: approved_for_payment
+    preconditions: {}
     effects:
       finance_approved: true
   - id: reimburse
-    controller: finance
+    controllers:
+      - finance
+    from: approved_for_payment
+    to: reimbursed
+    preconditions: {}
     effects:
       reimbursed: true
+  - id: reject_request
+    controllers:
+      - manager
+    from: awaiting_manager
+    to: rejected
+    preconditions: {}
+    effects: {}
 
 rules:
-  - id: manager_after_submission
-    if:
-      event: approve_manager
-    requires:
-      request_complete: true
+  - id: submit_only_when_complete
+    forbidden:
+      action: submit_request
+      unless:
+        request_complete: true
   - id: finance_after_manager
-    if:
-      event: approve_finance
-    requires:
-      manager_approved: true
+    forbidden:
+      action: approve_finance
+      unless:
+        manager_approved: true
   - id: reimburse_after_finance
-    if:
-      event: reimburse
-    requires:
-      finance_approved: true
+    forbidden:
+      action: reimburse
+      unless:
+        finance_approved: true
 
 agents:
   - id: requester
@@ -52,14 +84,15 @@ agents:
   - id: manager
     controls:
       - approve_manager
+      - reject_request
     goals:
-      - manager_approved
+      - approved_for_payment
+      - rejected
   - id: finance
     controls:
       - approve_finance
       - reimburse
     goals:
-      - finance_approved
       - reimbursed
 
 synthesis:
