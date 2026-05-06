@@ -19,40 +19,30 @@ states:
 
 actions:
   - id: submit_request
-    controllers:
-      - requester
     from: draft
     to: awaiting_manager
     preconditions:
       request_complete: true
     effects: {}
   - id: approve_manager
-    controllers:
-      - manager
     from: awaiting_manager
     to: awaiting_finance
     preconditions: {}
     effects:
       manager_approved: true
   - id: approve_finance
-    controllers:
-      - finance
     from: awaiting_finance
     to: approved_for_payment
     preconditions: {}
     effects:
       finance_approved: true
   - id: reimburse
-    controllers:
-      - finance
     from: approved_for_payment
     to: reimbursed
     preconditions: {}
     effects:
       reimbursed: true
   - id: reject_request
-    controllers:
-      - manager
     from: awaiting_manager
     to: rejected
     preconditions: {}
@@ -77,19 +67,19 @@ rules:
 
 agents:
   - id: requester
-    controls:
+    available_actions:
       - submit_request
     goals:
       - reimbursed
   - id: manager
-    controls:
+    available_actions:
       - approve_manager
       - reject_request
     goals:
       - approved_for_payment
       - rejected
   - id: finance
-    controls:
+    available_actions:
       - approve_finance
       - reimburse
     goals:

@@ -9,6 +9,8 @@ guardrails = synthesize_guardrails(spec)
 
 pprint(asdict(guardrails), sort_dicts=False)
 
+
+### Example state and data
 current_state = "awaiting_finance"
 current_facts = {
     "request_complete": True,
@@ -16,10 +18,9 @@ current_facts = {
     "finance_approved": False,
     "reimbursed": False,
 }
-proposed_action = "approve_finance"
-proposed_controller = "finance"
-action_guardrail = guardrails.actions[proposed_action]
+action = "approve_finance"
+agent = "finance"
+###
 
-
-allowed = is_action_admissible(action_guardrail, proposed_controller, current_state, current_facts)
+allowed = is_action_admissible(agent, action, spec, guardrails, current_state, current_facts)
 print("allowed:", allowed)

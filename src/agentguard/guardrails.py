@@ -9,7 +9,6 @@ from agentguard.config import FactMap
 class ActionGuardrail:
     """A compiled admissibility rule for one action."""
     action_id: str
-    controllers: tuple[str, ...]
     from_state: str
     to_state: str
     required_facts: FactMap

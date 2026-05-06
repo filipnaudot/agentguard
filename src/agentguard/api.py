@@ -31,7 +31,6 @@ def synthesize_guardrails(spec: Spec) -> GuardrailSet:
         required_facts = dict(action.preconditions)
         required_facts.update(rule_requirements.get(action.id, {}))
         compiled = ActionGuardrail(action_id=action.id,
-                                   controllers=tuple(action.controllers),
                                    from_state=action.from_state,
                                    to_state=action.to_state,
                                    required_facts=required_facts,
