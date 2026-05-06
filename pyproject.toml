@@ -1,0 +1,80 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "agentguard"
+version = "0.1.0"
+description = "Synthesis and runtime monitoring of behavioral guardrails for agentic process systems."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+authors = [
+  { name = "Filip Naudot" }
+]
+keywords = [
+  "agents",
+  "multi-agent-systems",
+  "guardrails",
+  "temporal-logic",
+  "business-process-management",
+  "runtime-monitoring",
+  "synthesis"
+]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Science/Research",
+  "Intended Audience :: Developers",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Scientific/Engineering",
+  "Topic :: Software Development :: Libraries :: Python Modules"
+]
+dependencies = [
+  "pydantic>=2.7",
+  "pyyaml>=6.0",
+  "typer>=0.12",
+  "rich>=13.7"
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.0",
+  "pytest-cov>=5.0",
+  "ruff>=0.5",
+  "mypy>=1.10",
+  "pre-commit>=3.7"
+]
+docs = [
+  "mkdocs>=1.6",
+  "mkdocs-material>=9.5"
+]
+bench = [
+  "networkx>=3.3"
+]
+
+[project.urls]
+Homepage = "https://github.com/filipnaudot/agentguard"
+Repository = "https://github.com/filipnaudot/agentguard"
+Issues = "https://github.com/filipnaudot/agentguard/issues"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/agentguard"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]
+ignore = []
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+packages = ["agentguard"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q --cov=agentguard --cov-report=term-missing"

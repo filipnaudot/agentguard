@@ -1,0 +1,66 @@
+schema_version: "0.1"
+
+process:
+  id: expense_approval
+  initial_facts:
+    request_complete: false
+    manager_approved: false
+    finance_approved: false
+    reimbursed: false
+
+events:
+  - id: submit_request
+    controller: requester
+    effects:
+      request_complete: true
+  - id: approve_manager
+    controller: manager
+    effects:
+      manager_approved: true
+  - id: approve_finance
+    controller: finance
+    effects:
+      finance_approved: true
+  - id: reimburse
+    controller: finance
+    effects:
+      reimbursed: true
+
+rules:
+  - id: manager_after_submission
+    if:
+      event: approve_manager
+    requires:
+      request_complete: true
+  - id: finance_after_manager
+    if:
+      event: approve_finance
+    requires:
+      manager_approved: true
+  - id: reimburse_after_finance
+    if:
+      event: reimburse
+    requires:
+      finance_approved: true
+
+agents:
+  - id: requester
+    controls:
+      - submit_request
+    goals:
+      - reimbursed
+  - id: manager
+    controls:
+      - approve_manager
+    goals:
+      - manager_approved
+  - id: finance
+    controls:
+      - approve_finance
+      - reimburse
+    goals:
+      - finance_approved
+      - reimbursed
+
+synthesis:
+  mode: conservative
