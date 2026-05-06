@@ -14,10 +14,10 @@ guardrails = synthesize_guardrails(spec)
 
 monitor = RuntimeMonitor(spec, guardrails)
 
-result = monitor.observe(
+result = monitor.process(
     {
-        "event": "submit_request",
-        "controller": "requester",
+        "action": "submit_request",
+        "agent": "requester",
         "facts": {"request_complete": True},
     }
 )

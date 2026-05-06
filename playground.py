@@ -2,25 +2,23 @@ from dataclasses import asdict
 from pprint import pprint
 
 from agentguard import load_spec, synthesize_guardrails
-from agentguard.monitors import is_action_admissible
+from agentguard.runtime import RuntimeMonitor
 
 spec = load_spec("examples/expense_approval.yaml")
 guardrails = synthesize_guardrails(spec)
 
-pprint(asdict(guardrails), sort_dicts=False)
+# pprint(asdict(guardrails), sort_dicts=False)
 
 
-### Example state and data
-current_state = "awaiting_finance"
-current_facts = {
-    "request_complete": True,
-    "manager_approved": False,
-    "finance_approved": False,
-    "reimbursed": False,
-}
-action = "approve_finance"
-agent = "finance"
-###
+monitor = RuntimeMonitor(spec, guardrails)
+result = monitor.process({"action": "submit_request",
+                          "agent": "requester",
+                          "facts": {"request_complete": True}})
+pprint(asdict(result), sort_dicts=False)
 
-allowed = is_action_admissible(agent, action, spec, guardrails, current_state, current_facts)
-print("allowed:", allowed)
+
+
+result = monitor.process({"action": "approve_finance",
+                          "agent": "finance",
+                          "facts": {}})
+pprint(asdict(result), sort_dicts=False)
