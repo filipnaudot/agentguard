@@ -22,3 +22,10 @@ result = monitor.process(
     }
 )
 ```
+
+## Current Limitations
+- The process model is very simple.
+- Facts are only boolean.
+- Actions are simple state-to-state transitions.
+- Synthesis is still lightweight compilation, not the full strategy-level synthesis.
+- Runtime checking only handles the current action-level admissibility logic.
