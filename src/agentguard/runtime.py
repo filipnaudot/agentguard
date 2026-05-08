@@ -20,7 +20,7 @@ class ProcessResult:
     reason: str | None = None
 
 
-class RuntimeMonitor:
+class TraceMonitor:
     def __init__(self, spec: Spec, guardrails: GuardrailSet) -> None:
         self.spec = spec
         self.guardrails = guardrails

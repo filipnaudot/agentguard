@@ -7,12 +7,12 @@ The project is intended to model process specifications, synthesize behavioral g
 ## Intended API
 
 ```python
-from agentguard import RuntimeMonitor, load_spec, synthesize_guardrails
+from agentguard import TraceMonitor, load_spec, synthesize_guardrails
 
 spec = load_spec("examples/expense_approval.yaml")
 guardrails = synthesize_guardrails(spec)
 
-monitor = RuntimeMonitor(spec, guardrails)
+monitor = TraceMonitor(spec, guardrails)
 
 result = monitor.process(
     {
@@ -29,3 +29,16 @@ result = monitor.process(
 - Actions are simple state-to-state transitions.
 - Synthesis is still lightweight compilation, not the full strategy-level synthesis.
 - Runtime checking only handles the current action-level admissibility logic.
+
+
+
+## Paper Mapping
+- Process rules `Γ` map to `spec`, specifically `states`, `actions`, `rules`, `process.initial_state`, and `process.initial_facts`.
+- Agent goals `G_i` map to `spec.agents[*].goals`.
+- Action spaces `A_i` map to `spec.agents[*].available_actions`.
+- The guardrail synthesizer maps to `synthesize_guardrails(spec)`.
+- Synthesized guardrails `Σ_i` map to `guardrails`, but currently only as local action-admissibility constraints, not full strategy automata.
+- Runtime monitoring maps to `TraceMonitor`.
+- The live event stream or observed history maps to repeated calls to `monitor.process(...)`.
+- Trace-level monitoring is currently approximated by checking that the executed sequence respects state transitions and preconditions.
+- Strategy-level monitoring is not really implemented yet; the current code performs action-level admissibility checking, not full strategy-membership checking.

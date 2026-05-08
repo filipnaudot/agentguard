@@ -2,7 +2,7 @@ from dataclasses import asdict
 from pprint import pprint
 
 from agentguard import load_spec, synthesize_guardrails
-from agentguard.runtime import RuntimeMonitor
+from agentguard.runtime import TraceMonitor
 
 spec = load_spec("examples/expense_approval.yaml")
 guardrails = synthesize_guardrails(spec)
@@ -10,7 +10,7 @@ guardrails = synthesize_guardrails(spec)
 # pprint(asdict(guardrails), sort_dicts=False)
 
 
-monitor = RuntimeMonitor(spec, guardrails)
+monitor = TraceMonitor(spec, guardrails)
 result = monitor.process({"action": "submit_request",
                           "agent": "requester",
                           "facts": {"request_complete": True}})
