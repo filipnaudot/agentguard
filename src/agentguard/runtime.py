@@ -5,7 +5,7 @@ from typing import Any
 
 from agentguard.config import FactMap
 from agentguard.config import Spec
-from agentguard.guardrails import GuardrailSet
+from agentguard.guardrails import ActionModel, FactValuation, GuardrailSet, ProcessState
 
 
 @dataclass(frozen=True)
@@ -14,9 +14,9 @@ class ProcessResult:
     allowed: bool
     action: str
     agent: str
-    previous_state: str
-    next_state: str
-    facts: FactMap
+    previous_state: ProcessState
+    next_state: ProcessState
+    facts: FactValuation
     reason: str | None = None
 
 
@@ -24,24 +24,23 @@ class TraceMonitor:
     def __init__(self, spec: Spec, guardrails: GuardrailSet) -> None:
         self.spec = spec
         self.guardrails = guardrails
-        self.current_state = spec.process.initial_state
-        self.current_facts = dict(spec.process.initial_facts)
+        self.current_state = ProcessState(spec.process.initial_state)
+        self.current_facts = FactValuation.from_dict(spec.process.initial_facts)
         self.available_actions_by_agent = {agent.id: set(agent.available_actions) for agent in spec.agents}
-
 
     def process(self, runtime_update: dict[str, Any]) -> ProcessResult:
         action = self._require_string(runtime_update, "action")
         agent = self._require_string(runtime_update, "agent")
         observed_facts = self._extract_fact_map(runtime_update.get("facts", {}))
-        action_guardrail = self.guardrails.actions.get(action)
+        action_model = self.guardrails.action_models.get(action)
 
-        if action_guardrail is None:
+        if action_model is None:
             return ProcessResult(allowed=False,
                                  action=action,
                                  agent=agent,
                                  previous_state=self.current_state,
                                  next_state=self.current_state,
-                                 facts=dict(self.current_facts),
+                                 facts=self.current_facts,
                                  reason=f"unknown action {action!r}")
 
         allowed_actions = self.available_actions_by_agent.get(agent, set())
@@ -51,43 +50,34 @@ class TraceMonitor:
                                  agent=agent,
                                  previous_state=self.current_state,
                                  next_state=self.current_state,
-                                 facts=dict(self.current_facts),
+                                 facts=self.current_facts,
                                  reason=f"action {action!r} is not available to agent {agent!r}")
 
-        if action_guardrail.from_state != self.current_state:
-            return ProcessResult(allowed=False,
-                                 action=action,
-                                 agent=agent,
-                                 previous_state=self.current_state,
-                                 next_state=self.current_state,
-                                 facts=dict(self.current_facts),
-                                 reason=f"action {action!r} is not enabled from state {self.current_state!r}")
-
-        candidate_facts = dict(self.current_facts)
+        candidate_facts = self.current_facts.to_dict()
         candidate_facts.update(observed_facts)
-        missing_facts = [fact_name
-                         for fact_name, required_value in action_guardrail.required_facts.items()
-                         if candidate_facts.get(fact_name) != required_value]
-        if missing_facts:
+        candidate_valuation = FactValuation.from_dict(candidate_facts)
+        policy_by_situation = self.guardrails.policies_by_agent.get(agent, {})
+        allowed_actions_in_situation = policy_by_situation.get((self.current_state, candidate_valuation), frozenset())
+
+        if action not in allowed_actions_in_situation:
             return ProcessResult(allowed=False,
                                  action=action,
                                  agent=agent,
                                  previous_state=self.current_state,
                                  next_state=self.current_state,
-                                 facts=dict(self.current_facts),
-                                 reason=f"required facts not satisfied: {', '.join(missing_facts)}")
+                                 facts=self.current_facts,
+                                 reason=self._explain_rejection(action, action_model, candidate_facts))
 
-        candidate_facts.update(action_guardrail.effects)
+        candidate_facts.update(action_model.effects)
         previous_state = self.current_state
-        self.current_state = action_guardrail.to_state
-        self.current_facts = candidate_facts
+        self.current_state = action_model.to_state
+        self.current_facts = FactValuation.from_dict(candidate_facts)
         return ProcessResult(allowed=True,
                              action=action,
                              agent=agent,
                              previous_state=previous_state,
                              next_state=self.current_state,
-                             facts=dict(self.current_facts))
-
+                             facts=self.current_facts)
 
     @staticmethod
     def _extract_fact_map(raw_facts: object) -> FactMap:
@@ -97,10 +87,19 @@ class TraceMonitor:
             raise ValueError("runtime_update['facts'] must map string fact names to boolean values.")
         return dict(raw_facts)
 
-
     @staticmethod
     def _require_string(runtime_update: dict[str, Any], key: str) -> str:
         value = runtime_update.get(key)
         if not isinstance(value, str):
             raise ValueError(f"runtime_update[{key!r}] must be a string.")
         return value
+
+    def _explain_rejection(self, action: str, action_model: ActionModel, candidate_facts: FactMap) -> str:
+        if action_model.from_state != self.current_state:
+            return f"action {action!r} is not enabled from state {self.current_state.name!r}"
+        missing_facts = [fact_name
+                         for fact_name, required_value in action_model.required_facts.items()
+                         if candidate_facts.get(fact_name) != required_value]
+        if missing_facts:
+            return f"required facts not satisfied: {', '.join(missing_facts)}"
+        return f"action {action!r} is not admissible in the current situation"
