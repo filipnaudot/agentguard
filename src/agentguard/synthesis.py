@@ -15,10 +15,8 @@ def load_spec(path: str) -> Spec:
     spec_path = Path(path)
     with spec_path.open("r", encoding="utf-8") as handle:
         raw_spec = yaml.safe_load(handle)
-
     if not isinstance(raw_spec, dict):
         raise ValueError(f"Expected mapping at the root of {path!r}.")
-
     return Spec.model_validate(raw_spec)
 
 

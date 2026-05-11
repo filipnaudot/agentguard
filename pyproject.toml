@@ -32,6 +32,8 @@ classifiers = [
   "Topic :: Software Development :: Libraries :: Python Modules"
 ]
 dependencies = [
+  "openai",
+  "python-dotenv",
   "pydantic>=2.7",
   "pyyaml>=6.0",
   "typer>=0.12",
