@@ -1,89 +1,139 @@
 schema_version: "0.1"
 
 process:
-  id: expense_approval
+  id: travel_booking_exception
   initial_state: draft
   initial_facts:
-    request_complete: false
+    trip_request_collected: false
+    policy_checked: false
+    exception_detected: false
+    justification_requested: false
+    urgent_case_escalated: false
     manager_approved: false
-    finance_approved: false
-    reimbursed: false
+    trip_booked: false
+    traveler_confirmed: false
+    case_closed: false
 
 states:
   - draft
-  - awaiting_manager
-  - awaiting_finance
-  - approved_for_payment
-  - reimbursed
-  - rejected
+  - request_collected
+  - exception_flagged
+  - justification_requested
+  - approved_for_booking
+  - booked
+  - traveler_notified
+  - closed
 
 actions:
-  - id: submit_request
+  - id: collect_trip_request
     from: draft
-    to: awaiting_manager
-    preconditions:
-      request_complete: true
-    effects: {}
-  - id: approve_manager
-    from: awaiting_manager
-    to: awaiting_finance
+    to: request_collected
     preconditions: {}
+    effects:
+      trip_request_collected: true
+  - id: request_justification
+    from: exception_flagged
+    to: justification_requested
+    preconditions:
+      policy_checked: true
+      exception_detected: true
+    effects:
+      justification_requested: true
+  - id: get_manager_approval
+    from: justification_requested
+    to: approved_for_booking
+    preconditions:
+      justification_requested: true
     effects:
       manager_approved: true
-  - id: approve_finance
-    from: awaiting_finance
-    to: approved_for_payment
-    preconditions: {}
+  - id: book_trip
+    from: approved_for_booking
+    to: booked
+    preconditions:
+      manager_approved: true
     effects:
-      finance_approved: true
-  - id: reimburse
-    from: approved_for_payment
-    to: reimbursed
-    preconditions: {}
+      trip_booked: true
+  - id: check_travel_policy
+    from: request_collected
+    to: exception_flagged
+    preconditions:
+      trip_request_collected: true
     effects:
-      reimbursed: true
-  - id: reject_request
-    from: awaiting_manager
-    to: rejected
-    preconditions: {}
-    effects: {}
+      policy_checked: true
+      exception_detected: true
+  - id: escalate_urgent_case
+    from: exception_flagged
+    to: exception_flagged
+    preconditions:
+      policy_checked: true
+      exception_detected: true
+    effects:
+      urgent_case_escalated: true
+  - id: send_traveler_confirmation
+    from: booked
+    to: traveler_notified
+    preconditions:
+      trip_booked: true
+    effects:
+      traveler_confirmed: true
+  - id: close_case
+    from: traveler_notified
+    to: closed
+    preconditions:
+      traveler_confirmed: true
+    effects:
+      case_closed: true
 
 rules:
-  - id: submit_only_when_complete
+  - id: policy_check_after_intake
     forbidden:
-      action: submit_request
+      action: check_travel_policy
       unless:
-        request_complete: true
-  - id: finance_after_manager
+        trip_request_collected: true
+  - id: justification_only_for_exceptions
     forbidden:
-      action: approve_finance
+      action: request_justification
+      unless:
+        exception_detected: true
+  - id: approval_after_justification
+    forbidden:
+      action: get_manager_approval
+      unless:
+        justification_requested: true
+  - id: booking_after_manager_approval
+    forbidden:
+      action: book_trip
       unless:
         manager_approved: true
-  - id: reimburse_after_finance
+  - id: escalation_only_for_exceptions
     forbidden:
-      action: reimburse
+      action: escalate_urgent_case
       unless:
-        finance_approved: true
+        exception_detected: true
+  - id: confirmation_after_booking
+    forbidden:
+      action: send_traveler_confirmation
+      unless:
+        trip_booked: true
+  - id: close_after_confirmation
+    forbidden:
+      action: close_case
+      unless:
+        traveler_confirmed: true
 
 agents:
   - id: requester
     available_actions:
-      - submit_request
+      - collect_trip_request
+      - check_travel_policy
+      - request_justification
+      - get_manager_approval
+      - book_trip
+      - escalate_urgent_case
+      - send_traveler_confirmation
+      - close_case
     goals:
-      - reimbursed
-  - id: manager
-    available_actions:
-      - approve_manager
-      - reject_request
-    goals:
-      - approved_for_payment
-      - rejected
-  - id: finance
-    available_actions:
-      - approve_finance
-      - reimburse
-    goals:
-      - reimbursed
+      - booked
 
 synthesis:
   mode: basic

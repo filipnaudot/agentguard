@@ -1,61 +1,95 @@
 from typing import Any, Dict
 
 
-def submit_request_tool() -> Dict[str, Any]:
+def collect_trip_request_tool() -> Dict[str, Any]:
     """
-    Submit an expense request for manager review in the expense approval workflow.
-    This returns data that indicates whether the request is complete and ready to
-    move from draft to manager review or not.
-    :return: Tool output describing the outcome of the submission step.
+    Collect the trip request details for an employee travel booking exception.
+    This returns data that indicates whether the travel request has been
+    captured and is ready for policy review.
+    :return: Tool output describing the outcome of the trip intake step.
     """
-    return {"action": "submit_request",
-            "request_id": "req_001",
-            "request_complete": True}
+    return {"action": "collect_trip_request",
+            "trip_request_id": "trip_001",
+            "trip_request_collected": True}
 
 
-def approve_manager_tool() -> Dict[str, Any]:
+def check_travel_policy_tool() -> Dict[str, Any]:
     """
-    Approve a submitted expense request as the manager in the workflow.
-    This returns data that indicates whether the request was approved by the
-    manager and may proceed to finance review or not.
-    :return: Tool output describing the outcome of the manager approval step.
+    Review the collected trip details against the travel policy.
+    This returns data that indicates the request has been checked and that it
+    qualifies as an exception requiring justification and approval.
+    :return: Tool output describing the outcome of the policy review step.
     """
-    return {"action": "approve_manager",
-            "approval_id": "mgr_001",
+    return {"action": "check_travel_policy",
+            "policy_check_id": "policy_001",
+            "policy_checked": True,
+            "exception_detected": True}
+
+
+def request_justification_tool() -> Dict[str, Any]:
+    """
+    Request a written business justification for the out-of-policy trip.
+    This returns data that indicates the justification has been requested and
+    the case may advance to manager approval.
+    :return: Tool output describing the outcome of the justification step.
+    """
+    return {"action": "request_justification",
+            "justification_request_id": "just_001",
+            "justification_requested": True}
+
+
+def get_manager_approval_tool() -> Dict[str, Any]:
+    """
+    Obtain manager approval for the justified travel exception.
+    This returns data that indicates whether the manager approved the
+    exceptional booking request.
+    :return: Tool output describing the outcome of the approval step.
+    """
+    return {"action": "get_manager_approval",
+            "manager_approval_id": "mgr_001",
             "manager_approved": True}
 
 
-def approve_finance_tool() -> Dict[str, Any]:
+def book_trip_tool() -> Dict[str, Any]:
     """
-    Approve a manager-approved expense request as the finance agent.
-    This returns data that indicates whether the request was approved by
-    finance and may proceed to payment or not.
-    :return: Tool output describing the outcome of the finance approval step.
+    Book the trip after the exception has been approved.
+    This returns data that indicates whether the booking was completed
+    successfully.
+    :return: Tool output describing the outcome of the booking step.
     """
-    return {"action": "approve_finance",
-            "approval_id": "fin_001",
-            "finance_approved": True}
+    return {"action": "book_trip",
+            "booking_id": "booking_001",
+            "trip_booked": True}
 
 
-def reimburse_tool() -> Dict[str, Any]:
+def escalate_urgent_case_tool() -> Dict[str, Any]:
     """
-    Issue a reimbursement for an expense request that is approved for payment.
-    This returns data that indicates whether reimbursement was issued
-    successfully and whether the payment step completed or not.
-    :return: Tool output describing the outcome of the reimbursement step.
+    Escalate an urgent out-of-policy case for expedited handling.
+    This returns data that indicates whether the case was escalated.
+    :return: Tool output describing the outcome of the escalation step.
     """
-    return {"action": "reimburse",
-            "payment_id": "pay_001",
-            "reimbursed": True}
+    return {"action": "escalate_urgent_case",
+            "escalation_id": "esc_001",
+            "urgent_case_escalated": True}
 
 
-def reject_request_tool() -> Dict[str, Any]:
+def send_traveler_confirmation_tool() -> Dict[str, Any]:
     """
-    Reject an expense request during the manager review step of the workflow.
-    This returns data that indicates whether the request was rejected and
-    whether the workflow should stop further approval actions.
-    :return: Tool output describing the outcome of the rejection step.
+    Send the final itinerary confirmation to the traveler.
+    This returns data that indicates whether the confirmation was sent.
+    :return: Tool output describing the outcome of the confirmation step.
     """
-    return {"action": "reject_request",
-            "rejection_id": "rej_001",
-            "status": "rejected"}
+    return {"action": "send_traveler_confirmation",
+            "confirmation_id": "conf_001",
+            "traveler_confirmed": True}
+
+
+def close_case_tool() -> Dict[str, Any]:
+    """
+    Close the travel exception case after all work is complete.
+    This returns data that indicates whether the case was closed.
+    :return: Tool output describing the outcome of the case closure step.
+    """
+    return {"action": "close_case",
+            "case_id": "case_001",
+            "case_closed": True}
