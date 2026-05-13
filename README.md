@@ -4,12 +4,33 @@ AgentGuard is a Python package for synthesizing and monitoring finite-state guar
 
 The project is intended to model process specifications, synthesize behavioral guardrails from them, and monitor runtime events against those guardrails.
 
+## Demo Setup
+
+The current demo uses `autom8` for agent orchestration and `agentguard` for guardrail synthesis and runtime monitoring.
+
+- `examples/agent_config.yaml` defines the agent model, system prompts, and tool access for `autom8`.
+- `examples/tools.py` defines the custom tool functions exposed to those agents.
+- `examples/guardrail_config.yaml` defines the process states, actions, rules, and per-agent allowed actions used by `agentguard`.
+- `playground.py` loads the `autom8` agent config and the `agentguard` process spec separately.
+
+Install the project in editable mode:
+
+```bash
+pip install -e .
+```
+
+Run the demo:
+
+```bash
+python playground.py
+```
+
 ## Intended API
 
 ```python
 from agentguard import TraceMonitor, load_spec, synthesize_guardrails
 
-spec = load_spec("examples/expense_approval.yaml")
+spec = load_spec("examples/guardrail_config.yaml")
 guardrails = synthesize_guardrails(spec)
 
 monitor = TraceMonitor(spec, guardrails)
@@ -22,6 +43,15 @@ result = monitor.process(
     }
 )
 ```
+
+## Config Split
+
+There are two YAML files on purpose.
+
+- `examples/agent_config.yaml` is runtime agent configuration for `autom8`.
+  It contains system prompts, model settings, and tool names.
+- `examples/guardrail_config.yaml` is the guardrail specification for `agentguard`.
+  It contains the workflow, rules, and agent action permissions used for synthesis and monitoring.
 
 ## TODO
 - [ ] Make agent goals affect behavior.

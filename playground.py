@@ -1,32 +1,27 @@
-from pprint import pprint
+from autom8 import Agent, load_agent_config
 
-from agent import Agent
 from agentguard import load_spec, synthesize_guardrails
 from agentguard.runtime import TraceMonitor
 
 
-def check_tool_call(tool_name, args, monitor):
-    process_result = monitor.process({"action": tool_name,
-                                      "agent": agent_id,
-                                      "facts": observed_facts_by_action.get(tool_name, {})})
-    print(f"guardrail check for {agent_id}.{tool_name}: allowed={process_result.allowed}, reason={process_result.reason}")
-    return process_result
+def _log_tool_call(tool_name, args):
+    print(tool_name, args)
+    # TODO: log the state this leads to somehow
 
+
+def main():
+    # TODO: generate n traces and store in a CSV file
+    requester_config = load_agent_config("examples/agent_config.yaml", agent_id="requester")
+    requester_agent = Agent.from_config(requester_config)
+    requester_agent.invoke("Submit the expense request.", on_tool_call=_log_tool_call)
+
+    # TODO: feed traces to monitor
+    spec = load_spec("examples/guardrail_config.yaml")
+    guardrails = synthesize_guardrails(spec)
+
+    # TODO: monitor is post hoc eval.
+    monitor = TraceMonitor(spec, guardrails)
 
 
 if __name__ == "__main__":
-    spec = load_spec("examples/expense_approval.yaml")
-    guardrails = synthesize_guardrails(spec)
-    # pprint(guardrails.to_dict(), sort_dicts=False)
-    monitor = TraceMonitor(spec, guardrails)
-
-    agent_id = "requester"
-    observed_facts_by_action = {"submit_request": {"request_complete": True}}
-    check_tool_call("submit_request", {}, monitor)
-
-    agent_id = "finance"
-    observed_facts_by_action = {}
-    check_tool_call("approve_finance", {}, monitor)
-
-    # requester_agent = Agent(agent_id="requester")
-    # requester_agent.invoke("Submit the expense request.", on_tool_call=check_tool_call)
+    main()

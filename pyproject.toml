@@ -32,6 +32,7 @@ classifiers = [
   "Topic :: Software Development :: Libraries :: Python Modules"
 ]
 dependencies = [
+  "autom8 @ git+https://github.com/cleairlabs/autom8.git",
   "openai",
   "python-dotenv",
   "pydantic>=2.7",
@@ -63,6 +64,9 @@ Issues = "https://github.com/filipnaudot/agentguard/issues"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/agentguard"]
+
+[tool.hatch.metadata]
+allow-direct-references = true
 
 [tool.ruff]
 line-length = 100

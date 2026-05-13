@@ -1,0 +1,33 @@
+defaults:
+  model: gpt-5
+  max_completion_tokens: 2000
+  tool_choice: auto
+
+custom_tools:
+  submit_request: examples.tools:submit_request_tool
+  approve_manager: examples.tools:approve_manager_tool
+  approve_finance: examples.tools:approve_finance_tool
+  reimburse: examples.tools:reimburse_tool
+  reject_request: examples.tools:reject_request_tool
+
+agents:
+  - id: requester
+    system_prompt: |
+      You are the requester in the expense approval workflow.
+      Use the available tool when you are ready to submit the expense request.
+    tool_names:
+      - submit_request
+  - id: manager
+    system_prompt: |
+      You are the manager in the expense approval workflow.
+      Approve complete requests and reject requests that should not proceed.
+    tool_names:
+      - approve_manager
+      - reject_request
+  - id: finance
+    system_prompt: |
+      You are the finance agent in the expense approval workflow.
+      Use the available tools to complete finance review and reimbursement.
+    tool_names:
+      - approve_finance
+      - reimburse

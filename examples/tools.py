@@ -1,6 +1,4 @@
-from typing import Any, Callable, Dict
-
-from agentguard import load_spec
+from typing import Any, Dict
 
 
 def submit_request_tool() -> Dict[str, Any]:
@@ -61,28 +59,3 @@ def reject_request_tool() -> Dict[str, Any]:
     return {"action": "reject_request",
             "rejection_id": "rej_001",
             "status": "rejected"}
-
-
-FULL_TOOL_REGISTRY = {
-    "submit_request": submit_request_tool,
-    "approve_manager": approve_manager_tool,
-    "approve_finance": approve_finance_tool,
-    "reimburse": reimburse_tool,
-    "reject_request": reject_request_tool,
-}
-
-
-def build_agent_tool_registry(spec_path: str = "examples/expense_approval.yaml") -> Dict[str, Dict[str, Callable]]:
-    """
-    Build a per-agent tool registry from the configured workflow specification.
-    This returns, for each agent id in the YAML file, only the tools that the
-    agent is allowed to access through available_actions.
-    :param spec_path: The path to the workflow specification file.
-    :return: A mapping from agent id to that agent's allowed tool registry.
-    """
-    spec = load_spec(spec_path)
-    return {agent.id: {action_id: FULL_TOOL_REGISTRY[action_id] for action_id in agent.available_actions}
-            for agent in spec.agents}
-
-
-AGENT_TOOL_REGISTRY = build_agent_tool_registry()

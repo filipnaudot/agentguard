@@ -86,4 +86,4 @@ agents:
       - reimbursed
 
 synthesis:
-  mode: conservative
+  mode: basic
