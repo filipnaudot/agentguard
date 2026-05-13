@@ -6,12 +6,8 @@ The project is intended to model process specifications, synthesize behavioral g
 
 ## Demo Setup
 
-The current demo uses `autom8` for agent orchestration and `agentguard` for guardrail synthesis and runtime monitoring.
+The current demo uses `autom8` for agent orchestration and `agentguard` for runtime monitoring.
 
-- `examples/agent_config.yaml` defines the agent model, system prompts, and tool access for `autom8`.
-- `examples/tools.py` defines the custom tool functions exposed to those agents.
-- `examples/guardrail_config.yaml` defines the process states, actions, rules, and per-agent allowed actions used by `agentguard`.
-- `playground.py` loads the `autom8` agent config and the `agentguard` process spec separately.
 
 Install the project in editable mode:
 
@@ -25,6 +21,8 @@ Run the demo:
 python playground.py
 ```
 
+
+
 ## Intended API
 
 ```python
@@ -35,14 +33,9 @@ guardrails = synthesize_guardrails(spec)
 
 monitor = TraceMonitor(spec, guardrails)
 
-result = monitor.process(
-    {
-        "action": "submit_request",
-        "agent": "requester",
-        "facts": {"request_complete": True},
-    }
-)
+result = monitor.process(...)
 ```
+
 
 ## Config Split
 
@@ -52,6 +45,19 @@ There are two YAML files on purpose.
   It contains system prompts, model settings, and tool names.
 - `examples/guardrail_config.yaml` is the guardrail specification for `agentguard`.
   It contains the workflow, rules, and agent action permissions used for synthesis and monitoring.
+
+
+## Overview of YAML Config File
+- The `actions` section defines a finite-state workflow. Each action is a labeled transition from one process state to another.
+- `from` identifies the process state in which an action may be taken.
+- `to` identifies the next process state after that action is taken.
+- `preconditions` are boolean guards that must be satisfied for the action to be admissible.
+- `effects` are boolean fact updates that are applied after the action is accepted.
+- At runtime, an action is allowed only if the acting agent may perform it, the current process state matches `from`, and the current facts satisfy the action's required facts.
+- If an action is allowed, the monitor moves the process to `to` and then applies the action's `effects`.
+- Because of that, the effective runtime state is not only the named process state. It is the pair `(process_state, facts)`.
+- This makes the model closer to a finite-state machine with guarded transitions and boolean side effects than to a plain finite-state automaton over states alone.
+
 
 ## TODO
 - [ ] Make agent goals affect behavior.
@@ -69,27 +75,3 @@ There are two YAML files on purpose.
 - [ ] Expand the environment model.
   Facts are boolean only, and rules currently collapse into flat fact requirements.
   Time, obligations, commitments, eventuality, fairness, and richer process semantics are not yet modeled.
-
-
-
-## Paper Mapping
-- Process rules `Γ` map to `spec`, specifically `states`, `actions`, `rules`, `process.initial_state`, and `process.initial_facts`.
-- Agent goals `G_i` map to `spec.agents[*].goals`.
-- Action spaces `A_i` map to `spec.agents[*].available_actions`.
-- The guardrail synthesizer maps to `synthesize_guardrails(spec)`.
-- Synthesized guardrails `Σ_i` map to `guardrails`, currently represented as per-agent maps from `(state, facts)` to admissible actions.
-- Runtime monitoring maps to `TraceMonitor`.
-- The live event stream or observed history maps to repeated calls to `monitor.process(...)`.
-- Trace-level monitoring is currently approximated by checking that the executed sequence respects state transitions and preconditions.
-- Strategy-level monitoring is not really implemented yet; the current code performs action-level admissibility checking, not full strategy-membership checking.
-
-## Overview of YAML Config File
-- The `actions` section defines a finite-state workflow. Each action is a labeled transition from one process state to another.
-- `from` identifies the process state in which an action may be taken.
-- `to` identifies the next process state after that action is taken.
-- `preconditions` are boolean guards that must be satisfied for the action to be admissible.
-- `effects` are boolean fact updates that are applied after the action is accepted.
-- At runtime, an action is allowed only if the acting agent may perform it, the current process state matches `from`, and the current facts satisfy the action's required facts.
-- If an action is allowed, the monitor moves the process to `to` and then applies the action's `effects`.
-- Because of that, the effective runtime state is not only the named process state. It is the pair `(process_state, facts)`.
-- This makes the model closer to a finite-state machine with guarded transitions and boolean side effects than to a plain finite-state automaton over states alone.
