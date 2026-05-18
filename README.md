@@ -44,7 +44,7 @@ There are two YAML files on purpose.
 - `examples/agent_config.yaml` is runtime agent configuration for `autom8`.
   It contains system prompts, model settings, and tool names.
 - `examples/guardrail_config.yaml` is the guardrail specification for `agentguard`.
-  It contains the workflow, rules, and agent action permissions used for synthesis and monitoring.
+  It contains the workflow and agent action permissions used for synthesis and monitoring.
 
 
 ## Overview of YAML Config File
@@ -73,5 +73,5 @@ There are two YAML files on purpose.
   Right now the guardrail is effectively: "In this current situation, these actions are allowed."
   That is runtime action filtering, not a representation of which complete strategies are organization-compliant.
 - [ ] Expand the environment model.
-  Facts are boolean only, and rules currently collapse into flat fact requirements.
+  Facts are boolean only.
   Time, obligations, commitments, eventuality, fairness, and richer process semantics are not yet modeled.

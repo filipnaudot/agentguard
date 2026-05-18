@@ -23,18 +23,15 @@ def load_spec(path: str) -> Spec:
 def synthesize_guardrails(spec: Spec) -> GuardrailSet:
     compiled_actions: dict[str, ActionModel] = {}
     policies_by_agent: dict[str, dict[tuple[ProcessState, FactValuation], frozenset[str]]] = {}
-    rule_requirements = _collect_rule_requirements(spec)
     process_states = {state_name: ProcessState(state_name) for state_name in spec.states}
     fact_names = _collect_fact_names(spec)
     all_fact_valuations = _enumerate_fact_valuations(fact_names)
 
     for action in spec.actions:
-        required_facts = dict(action.preconditions)
-        required_facts.update(rule_requirements.get(action.id, {}))
         compiled = ActionModel(action_id=action.id,
                                from_state=process_states[action.from_state],
                                to_state=process_states[action.to_state],
-                               required_facts=required_facts,
+                               required_facts=dict(action.preconditions),
                                effects=dict(action.effects))
         compiled_actions[action.id] = compiled
 
@@ -52,22 +49,11 @@ def synthesize_guardrails(spec: Spec) -> GuardrailSet:
                         synthesis_mode=spec.synthesis.mode,
                         action_models=compiled_actions,
                         policies_by_agent=policies_by_agent)
-
-
-def _collect_rule_requirements(spec: Spec) -> dict[str, FactMap]:
-    action_requirements: dict[str, FactMap] = {}
-    for rule in spec.rules:
-        action_requirements.setdefault(rule.forbidden.action, {}).update(rule.forbidden.unless)
-    return action_requirements
-
-
 def _collect_fact_names(spec: Spec) -> tuple[str, ...]:
     fact_names = set(spec.process.initial_facts)
     for action in spec.actions:
         fact_names.update(action.preconditions)
         fact_names.update(action.effects)
-    for rule in spec.rules:
-        fact_names.update(rule.forbidden.unless)
     return tuple(sorted(fact_names))
 
 

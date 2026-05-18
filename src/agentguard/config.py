@@ -24,20 +24,6 @@ class ActionSpec(BaseModel):
     effects: FactMap = Field(default_factory=dict)
 
 
-class ForbiddenActionSpec(BaseModel):
-    """A condition under which an action is forbidden."""
-    model_config = ConfigDict(frozen=True)
-    action: str
-    unless: FactMap = Field(default_factory=dict)
-
-
-class RuleSpec(BaseModel):
-    """A process rule constraining when an action may occur."""
-    model_config = ConfigDict(frozen=True)
-    id: str
-    forbidden: ForbiddenActionSpec
-
-
 class AgentSpec(BaseModel):
     """An autonomous participant with a control surface and goals."""
     model_config = ConfigDict(frozen=True)
@@ -59,7 +45,6 @@ class Spec(BaseModel):
     process: ProcessSpec
     states: list[str]
     actions: list[ActionSpec]
-    rules: list[RuleSpec] = Field(default_factory=list)
     agents: list[AgentSpec]
     synthesis: SynthesisSpec
 
@@ -75,10 +60,6 @@ class Spec(BaseModel):
                 raise ValueError(f"action {action.id!r} references unknown from state")
             if action.to_state not in state_set:
                 raise ValueError(f"action {action.id!r} references unknown to state")
-
-        for rule in self.rules:
-            if rule.forbidden.action not in action_ids:
-                raise ValueError(f"rule {rule.id!r} references unknown action")
 
         for agent in self.agents:
             unknown_actions = [action_id for action_id in agent.available_actions if action_id not in action_ids]

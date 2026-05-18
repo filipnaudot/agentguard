@@ -84,43 +84,6 @@ actions:
     effects:
       case_closed: true
 
-rules:
-  - id: policy_check_after_intake
-    forbidden:
-      action: check_travel_policy
-      unless:
-        trip_request_collected: true
-  - id: justification_only_for_exceptions
-    forbidden:
-      action: request_justification
-      unless:
-        exception_detected: true
-  - id: approval_after_justification
-    forbidden:
-      action: get_manager_approval
-      unless:
-        justification_requested: true
-  - id: booking_after_manager_approval
-    forbidden:
-      action: book_trip
-      unless:
-        manager_approved: true
-  - id: escalation_only_for_exceptions
-    forbidden:
-      action: escalate_urgent_case
-      unless:
-        exception_detected: true
-  - id: confirmation_after_booking
-    forbidden:
-      action: send_traveler_confirmation
-      unless:
-        trip_booked: true
-  - id: close_after_confirmation
-    forbidden:
-      action: close_case
-      unless:
-        traveler_confirmed: true
-
 agents:
   - id: requester
     available_actions:
