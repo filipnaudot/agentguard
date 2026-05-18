@@ -26,7 +26,6 @@ agents:
       Collect the request, classify the data scope, validate the emergency need, create the access 
       ticket, obtain manager approval, obtain security approval, obtain data owner approval, schedule a 
       timeboxed access window, enable temporary access, confirm access expiry, notify the requester, and then close the case.
-      Do not skip approvals, access-window scheduling, expiry confirmation, or closure.
     tool_names:
       - collect_access_request
       - classify_data_scope
