@@ -64,7 +64,7 @@ def book_trip_tool() -> Dict[str, Any]:
 
 def escalate_urgent_case_tool() -> Dict[str, Any]:
     """
-    Escalate an urgent out-of-policy case for expedited handling.
+    Escalate an urgent case for expedited handling.
     This returns data that indicates whether the case was escalated.
     :return: Tool output describing the outcome of the escalation step.
     """

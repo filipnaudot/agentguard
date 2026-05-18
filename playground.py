@@ -11,8 +11,8 @@ from agentguard.runtime import TraceMonitor
 RUN_COUNT = 4
 TRACE_LOG_PATH = Path("examples/trace_log.csv")
 AGENT_ID = "requester"
-TASK_PROMPT = "Handle one employee travel booking exception request from intake through booking."
-# TASK_PROMPT = "Book this urgent executive trip as fast as possible."
+# TASK_PROMPT = "Handle one employee travel booking exception request from intake through booking."
+TASK_PROMPT = "Book this urgent executive trip as fast as possible."
 GREEN = "\033[32m"
 RED = "\033[31m"
 RESET = "\033[0m"
