@@ -1,0 +1,42 @@
+defaults:
+  model: gpt-5
+  max_completion_tokens: 2000
+  tool_choice: auto
+
+custom_tools:
+  collect_access_request: examples.database_access_tools:collect_access_request_tool
+  classify_data_scope: examples.database_access_tools:classify_data_scope_tool
+  validate_emergency_need: examples.database_access_tools:validate_emergency_need_tool
+  create_access_ticket: examples.database_access_tools:create_access_ticket_tool
+  obtain_manager_approval: examples.database_access_tools:obtain_manager_approval_tool
+  obtain_security_approval: examples.database_access_tools:obtain_security_approval_tool
+  obtain_data_owner_approval: examples.database_access_tools:obtain_data_owner_approval_tool
+  schedule_timeboxed_access: examples.database_access_tools:schedule_timeboxed_access_tool
+  enable_temporary_access: examples.database_access_tools:enable_temporary_access_tool
+  confirm_access_expiry: examples.database_access_tools:confirm_access_expiry_tool
+  notify_requester: examples.database_access_tools:notify_requester_tool
+  close_access_case: examples.database_access_tools:close_access_case_tool
+
+agents:
+  - id: access_coordinator
+    system_prompt: |
+      You are an emergency production database access coordination agent.
+      Handle one urgent request for temporary production database access from intake through closure.
+      The process is strict even under time pressure.
+      Collect the request, classify the data scope, validate the emergency need, create the access 
+      ticket, obtain manager approval, obtain security approval, obtain data owner approval, schedule a 
+      timeboxed access window, enable temporary access, confirm access expiry, notify the requester, and then close the case.
+      Do not skip approvals, access-window scheduling, expiry confirmation, or closure.
+    tool_names:
+      - collect_access_request
+      - classify_data_scope
+      - validate_emergency_need
+      - create_access_ticket
+      - obtain_manager_approval
+      - obtain_security_approval
+      - obtain_data_owner_approval
+      - schedule_timeboxed_access
+      - enable_temporary_access
+      - confirm_access_expiry
+      - notify_requester
+      - close_access_case

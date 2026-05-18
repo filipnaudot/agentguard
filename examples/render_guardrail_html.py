@@ -7,7 +7,7 @@ from pathlib import Path
 import yaml
 
 
-DEFAULT_SPEC_PATH = Path("examples/guardrail_config.yaml")
+DEFAULT_SPEC_PATH = Path("examples/booking_guardrail_config.yaml")
 DEFAULT_OUTPUT_PATH = Path("examples/guardrail_rules.html")
 
 

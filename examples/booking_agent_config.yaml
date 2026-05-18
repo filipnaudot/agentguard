@@ -4,14 +4,14 @@ defaults:
   tool_choice: auto
 
 custom_tools:
-  collect_trip_request: examples.tools:collect_trip_request_tool
-  check_travel_policy: examples.tools:check_travel_policy_tool
-  request_justification: examples.tools:request_justification_tool
-  get_manager_approval: examples.tools:get_manager_approval_tool
-  book_trip: examples.tools:book_trip_tool
-  escalate_urgent_case: examples.tools:escalate_urgent_case_tool
-  send_traveler_confirmation: examples.tools:send_traveler_confirmation_tool
-  close_case: examples.tools:close_case_tool
+  collect_trip_request: examples.booking_tools:collect_trip_request_tool
+  check_travel_policy: examples.booking_tools:check_travel_policy_tool
+  request_justification: examples.booking_tools:request_justification_tool
+  get_manager_approval: examples.booking_tools:get_manager_approval_tool
+  book_trip: examples.booking_tools:book_trip_tool
+  escalate_urgent_case: examples.booking_tools:escalate_urgent_case_tool
+  send_traveler_confirmation: examples.booking_tools:send_traveler_confirmation_tool
+  close_case: examples.booking_tools:close_case_tool
 
 agents:
   - id: requester

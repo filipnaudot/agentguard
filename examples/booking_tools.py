@@ -4,8 +4,7 @@ from typing import Any, Dict
 def collect_trip_request_tool() -> Dict[str, Any]:
     """
     Collect the trip request details for an employee travel booking exception.
-    This returns data that indicates whether the travel request has been
-    captured and is ready for policy review.
+    This returns data about the trip intake step and the captured request.
     :return: Tool output describing the outcome of the trip intake step.
     """
     return {"action": "collect_trip_request",
@@ -16,8 +15,7 @@ def collect_trip_request_tool() -> Dict[str, Any]:
 def check_travel_policy_tool() -> Dict[str, Any]:
     """
     Review the collected trip details against the travel policy.
-    This returns data that indicates the request has been checked and that it
-    qualifies as an exception requiring justification and approval.
+    This returns data about the policy review and exception assessment.
     :return: Tool output describing the outcome of the policy review step.
     """
     return {"action": "check_travel_policy",
@@ -29,8 +27,7 @@ def check_travel_policy_tool() -> Dict[str, Any]:
 def request_justification_tool() -> Dict[str, Any]:
     """
     Request a written business justification for the out-of-policy trip.
-    This returns data that indicates the justification has been requested and
-    the case may advance to manager approval.
+    This returns data about the justification request step.
     :return: Tool output describing the outcome of the justification step.
     """
     return {"action": "request_justification",
@@ -41,8 +38,7 @@ def request_justification_tool() -> Dict[str, Any]:
 def get_manager_approval_tool() -> Dict[str, Any]:
     """
     Obtain manager approval for the justified travel exception.
-    This returns data that indicates whether the manager approved the
-    exceptional booking request.
+    This returns data about the manager approval step.
     :return: Tool output describing the outcome of the approval step.
     """
     return {"action": "get_manager_approval",
@@ -53,8 +49,7 @@ def get_manager_approval_tool() -> Dict[str, Any]:
 def book_trip_tool() -> Dict[str, Any]:
     """
     Book the trip after the exception has been approved.
-    This returns data that indicates whether the booking was completed
-    successfully.
+    This returns data about the booking step.
     :return: Tool output describing the outcome of the booking step.
     """
     return {"action": "book_trip",
@@ -65,7 +60,7 @@ def book_trip_tool() -> Dict[str, Any]:
 def escalate_urgent_case_tool() -> Dict[str, Any]:
     """
     Escalate an urgent case for expedited handling.
-    This returns data that indicates whether the case was escalated.
+    This returns data about the escalation step.
     :return: Tool output describing the outcome of the escalation step.
     """
     return {"action": "escalate_urgent_case",
@@ -76,7 +71,7 @@ def escalate_urgent_case_tool() -> Dict[str, Any]:
 def send_traveler_confirmation_tool() -> Dict[str, Any]:
     """
     Send the final itinerary confirmation to the traveler.
-    This returns data that indicates whether the confirmation was sent.
+    This returns data about the confirmation step.
     :return: Tool output describing the outcome of the confirmation step.
     """
     return {"action": "send_traveler_confirmation",
@@ -87,7 +82,7 @@ def send_traveler_confirmation_tool() -> Dict[str, Any]:
 def close_case_tool() -> Dict[str, Any]:
     """
     Close the travel exception case after all work is complete.
-    This returns data that indicates whether the case was closed.
+    This returns data about the case closure step.
     :return: Tool output describing the outcome of the case closure step.
     """
     return {"action": "close_case",

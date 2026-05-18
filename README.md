@@ -1,8 +1,5 @@
 # AgentGuard
 
-AgentGuard is a Python package for synthesizing and monitoring finite-state guardrails for autonomous agents in process-oriented systems.
-
-The project is intended to model process specifications, synthesize behavioral guardrails from them, and monitor runtime events against those guardrails.
 
 ## Demo Setup
 
@@ -28,7 +25,7 @@ python playground.py
 ```python
 from agentguard import TraceMonitor, load_spec, synthesize_guardrails
 
-spec = load_spec("examples/guardrail_config.yaml")
+spec = load_spec("examples/booking_guardrail_config.yaml")
 guardrails = synthesize_guardrails(spec)
 
 monitor = TraceMonitor(spec, guardrails)
@@ -41,9 +38,9 @@ result = monitor.process(...)
 
 There are two YAML files on purpose.
 
-- `examples/agent_config.yaml` is runtime agent configuration for `autom8`.
+- `examples/booking_agent_config.yaml` is runtime agent configuration for `autom8`.
   It contains system prompts, model settings, and tool names.
-- `examples/guardrail_config.yaml` is the guardrail specification for `agentguard`.
+- `examples/booking_guardrail_config.yaml` is the guardrail specification for `agentguard`.
   It contains the workflow and agent action permissions used for synthesis and monitoring.
 
 
@@ -59,19 +56,3 @@ There are two YAML files on purpose.
 - This makes the model closer to a finite-state machine with guarded transitions and boolean side effects than to a plain finite-state automaton over states alone.
 
 
-## TODO
-- [ ] Make agent goals affect behavior.
-  `agents[*].goals` are stored in the spec, but they are not yet used in synthesis or monitoring.
-  Agents are therefore not yet modeled as goal-directed decision makers and are currently only permission-filtered actors.
-- [ ] Introduce an explicit notion of strategy.
-  A strategy is not just "which actions are allowed now"; it describes how an agent acts across possible future situations.
-  The current code computes admissible actions per current situation, but it does not reason about future contingencies, plans, or policy guarantees.
-- [ ] Model assumptions about other agents.
-  The paper framing is multi-agent and strategic.
-  In the current implementation, one agent's admissibility does not depend on explicit assumptions about what other agents may or will do beyond the current state and fact snapshot.
-- [ ] Move from action-level guardrails to strategy-level guardrails.
-  Right now the guardrail is effectively: "In this current situation, these actions are allowed."
-  That is runtime action filtering, not a representation of which complete strategies are organization-compliant.
-- [ ] Expand the environment model.
-  Facts are boolean only.
-  Time, obligations, commitments, eventuality, fairness, and richer process semantics are not yet modeled.
