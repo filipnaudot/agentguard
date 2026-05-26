@@ -27,6 +27,7 @@ class TraceMonitor:
         self.current_state = ProcessState(spec.process.initial_state)
         self.current_facts = FactValuation.from_dict(spec.process.initial_facts)
         self.available_actions_by_agent = {agent.id: set(agent.available_actions) for agent in spec.agents}
+        self.goals_by_agent = {agent.id: tuple(agent.goals) for agent in spec.agents}
 
     def process(self, runtime_update: dict[str, Any]) -> ProcessResult:
         action = self._require_string(runtime_update, "action")
@@ -103,3 +104,8 @@ class TraceMonitor:
         if missing_facts:
             return f"required facts not satisfied: {', '.join(missing_facts)}"
         return f"action {action!r} is not admissible in the current situation"
+
+    def goals_reached(self, agent: str) -> bool:
+        agent_goals = self.goals_by_agent.get(agent, ())
+        current_facts = self.current_facts.to_dict()
+        return all(current_facts.get(goal_name) is True or self.current_state.name == goal_name for goal_name in agent_goals)

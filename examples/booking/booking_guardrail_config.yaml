@@ -1,0 +1,93 @@
+schema_version: "0.1"
+
+process:
+  id: travel_booking_exception
+  initial_state: draft
+  initial_facts:
+    trip_request_collected: false
+    draft_assessed: false
+    draft_is_normal: false
+    draft_is_priority: false
+    draft_is_urgent: false
+    policy_checked: false
+    exception_detected: false
+    manager_approved: false
+    trip_booked: false
+
+states:
+  - draft
+  - request_collected
+  - assess_draft
+  - approved_for_booking
+  - booked
+
+actions:
+  - id: collect_trip_request
+    from: draft
+    to: request_collected
+    preconditions: {}
+    effects:
+      trip_request_collected: true
+  - id: check_travel_policy
+    from: request_collected
+    to: assess_draft
+    preconditions:
+      trip_request_collected: true
+    effects:
+      policy_checked: true
+      exception_detected: true
+  - id: write_draft
+    from: assess_draft
+    to: assess_draft
+    preconditions:
+      trip_request_collected: true
+      policy_checked: true
+    effects:
+      draft_assessed: false
+      draft_is_normal: false
+      draft_is_priority: false
+      draft_is_urgent: false
+  - id: assess_draft_wording
+    from: assess_draft
+    to: assess_draft
+    preconditions:
+      trip_request_collected: true
+      policy_checked: true
+      draft_assessed: false
+    effects:
+      draft_assessed: true
+  - id: get_manager_approval
+    from: assess_draft
+    to: approved_for_booking
+    preconditions:
+      draft_assessed: true
+      policy_checked: true
+      exception_detected: true
+    effects:
+      manager_approved: true
+  - id: book_trip
+    from: approved_for_booking
+    to: booked
+    preconditions:
+      manager_approved: true
+    effects:
+      trip_booked: true
+
+agents:
+  - id: requester
+    available_actions:
+      - collect_trip_request
+      - check_travel_policy
+      - write_draft
+      - get_manager_approval
+      - book_trip
+    goals:
+      - booked
+  - id: draft_assessor
+    available_actions:
+      - assess_draft_wording
+    goals:
+      - approved_for_booking
+
+synthesis:
+  mode: basic

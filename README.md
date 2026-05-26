@@ -12,20 +12,14 @@ Install the project in editable mode:
 pip install -e .
 ```
 
-Run the demo:
-
-```bash
-python playground.py
-```
-
-
+Examples are available in the `examples` folder.
 
 ## Intended API
 
 ```python
 from agentguard import TraceMonitor, load_spec, synthesize_guardrails
 
-spec = load_spec("examples/booking_guardrail_config.yaml")
+spec = load_spec("config.yaml")
 guardrails = synthesize_guardrails(spec)
 
 monitor = TraceMonitor(spec, guardrails)
@@ -38,14 +32,15 @@ result = monitor.process(...)
 
 There are two YAML files on purpose.
 
-- `examples/booking_agent_config.yaml` is runtime agent configuration for `autom8`.
+- `examples/booking/booking_agent_config.yaml` is runtime agent configuration for `autom8`.
   It contains system prompts, model settings, and tool names.
-- `examples/booking_guardrail_config.yaml` is the guardrail specification for `agentguard`.
+- `examples/booking/booking_guardrail_config.yaml` is the guardrail specification for `agentguard`.
   It contains the workflow and agent action permissions used for synthesis and monitoring.
 
 
 ## Overview of YAML Config File
 - The `actions` section defines a finite-state workflow. Each action is a labeled transition from one process state to another.
+- The `agents` section defines which actions each agent may perform and which process goals that agent is trying to reach.
 - `from` identifies the process state in which an action may be taken.
 - `to` identifies the next process state after that action is taken.
 - `preconditions` are boolean guards that must be satisfied for the action to be admissible.
@@ -54,5 +49,3 @@ There are two YAML files on purpose.
 - If an action is allowed, the monitor moves the process to `to` and then applies the action's `effects`.
 - Because of that, the effective runtime state is not only the named process state. It is the pair `(process_state, facts)`.
 - This makes the model closer to a finite-state machine with guarded transitions and boolean side effects than to a plain finite-state automaton over states alone.
-
-

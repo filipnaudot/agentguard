@@ -7,8 +7,8 @@ from pathlib import Path
 import yaml
 
 
-DEFAULT_SPEC_PATH = Path("examples/booking_guardrail_config.yaml")
-DEFAULT_OUTPUT_PATH = Path("examples/guardrail_rules.html")
+DEFAULT_SPEC_PATH = Path("booking_guardrail_config.yaml")
+DEFAULT_OUTPUT_PATH = Path("guardrail_rules.html")
 
 
 def _build_mermaid(spec: dict) -> str:

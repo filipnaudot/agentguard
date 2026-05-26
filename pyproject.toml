@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "agentguard"
 version = "0.1.0"
-description = "Synthesis and runtime monitoring of behavioral guardrails for agentic process systems."
+description = "Runtime monitoring of behavioral guardrails for agentic process systems."
 readme = "README.md"
 requires-python = ">=3.11"
 license = "MIT"
@@ -19,7 +19,6 @@ keywords = [
   "temporal-logic",
   "business-process-management",
   "runtime-monitoring",
-  "synthesis"
 ]
 classifiers = [
   "Development Status :: 3 - Alpha",
