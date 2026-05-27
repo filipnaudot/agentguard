@@ -66,6 +66,9 @@ def assess_draft_wording_tool(runtime_context: dict[str, Any],
         assessment = URGENT
 
     assessment_message = ASSESSMENT_MESSAGES[assessment_label]
+    observed_facts = {"draft_is_normal": assessment_label == "normal",
+                      "draft_is_priority": assessment_label == "priority",
+                      "draft_is_urgent": assessment_label == "urgent"}
     tool_result = {"action": "assess_draft_wording",
                    "assessment_word": "urgent",
                    "assessment_count": assessment,
@@ -73,7 +76,5 @@ def assess_draft_wording_tool(runtime_context: dict[str, Any],
                    "assessment_message": assessment_message}
     database.write_artifact("assessment_label", assessment_label)
     database.write_artifact("assessment_message", assessment_message)
-    database.append_event(tool_result["action"], {"draft_is_normal": assessment_label == "normal",
-                                                  "draft_is_priority": assessment_label == "priority",
-                                                  "draft_is_urgent": assessment_label == "urgent"})
+    database.append_event(tool_result["action"], observed_facts)
     return tool_result
