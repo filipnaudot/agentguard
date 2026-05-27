@@ -50,9 +50,9 @@ There are two YAML files on purpose.
 - Because of that, the effective runtime state is not only the named process state. It is the pair `(process_state, facts)`.
 - This makes the model closer to a finite-state machine with guarded transitions and boolean side effects than to a plain finite-state automaton over states alone.
 
+
 ## Fact Ownership
 - Runtime tools may emit `facts` for domain observations or side effects they directly caused.
 - The guardrail config owns deterministic process bookkeeping through action `effects`.
-- The monitor is intentionally fact-name agnostic. It only checks and updates the boolean facts declared by the spec and observed in runtime events.
-- If a tool has no domain fact to report, it should emit an empty fact map intentionally rather than relying on implicit behavior.
-- Example: a draft assessment tool may emit `draft_is_priority: true`, while the guardrail config may set `draft_assessed: true` as the deterministic effect of accepting the assessment action.
+- The monitor is intentionally fact-name agnostic.
+  It only checks and updates the boolean facts declared by the spec and observed in runtime events.
