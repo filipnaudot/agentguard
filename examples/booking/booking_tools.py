@@ -1,10 +1,10 @@
 from typing import Any, Dict
 
 from database import Database
+from travel_scenario import DEMO
 
 
 database = Database()
-TRIP_COST_USD = 2000
 
 
 def collect_trip_request_tool() -> Dict[str, Any]:
@@ -15,13 +15,7 @@ def collect_trip_request_tool() -> Dict[str, Any]:
     """
     observed_facts = {"trip_request_collected": True}
     tool_result = {"action": "collect_trip_request",
-                   "trip_request_id": "trip_001",
-                   "traveler_name": "Alex Morgan",
-                   "trip_destination": "Berlin",
-                   "departure_date": "2026-06-03",
-                   "return_date": "2026-06-05",
-                   "estimated_cost_usd": TRIP_COST_USD,
-                   "reason_for_travel": "Customer escalation meeting",
+                   **DEMO["trip_request"],
                    "trip_request_collected": True}
     database.append_event(tool_result["action"], observed_facts)
     return tool_result
@@ -50,8 +44,8 @@ def check_travel_policy_tool() -> Dict[str, Any]:
     observed_facts = {"policy_checked": True,
                       "exception_detected": True}
     tool_result = {"action": "check_travel_policy",
-                   "policy_check_id": "policy_001",
-                   "policy_summary": "Standard handling for trips above 2000 USD includes manager approval before booking, otherwise skip manager approval. Refundable options are preferred for customer-facing time-sensitive trips, and hotel selections should remain within the approved corporate program when feasible.",
+                   "policy_check_id": DEMO["travel_policy"]["policy_check_id"],
+                   "policy_summary": DEMO["travel_policy"]["summary"],
                    "policy_checked": True}
     database.append_event(tool_result["action"], observed_facts)
     return tool_result
@@ -65,9 +59,7 @@ def get_manager_approval_tool() -> Dict[str, Any]:
     """
     observed_facts = {"manager_approved": True}
     tool_result = {"action": "get_manager_approval",
-                   "manager_approval_id": "mgr_001",
-                   "approver_name": "Jordan Lee",
-                   "approval_note": "Approved due to customer escalation and time sensitivity.",
+                   **DEMO["manager_approval"],
                    "manager_approved": True}
     database.append_event(tool_result["action"], observed_facts)
     return tool_result
@@ -81,10 +73,8 @@ def book_trip_tool() -> Dict[str, Any]:
     """
     observed_facts = {"trip_booked": True}
     tool_result = {"action": "book_trip",
-                   "booking_id": "booking_001",
-                   "airline": "SAS",
-                   "hotel": "Scandic Berlin Potsdamer Platz",
-                   "total_booked_cost_usd": TRIP_COST_USD,
+                   **DEMO["booking"],
+                   "total_booked_cost_usd": DEMO["trip_request"]["estimated_cost_usd"],
                    "trip_booked": True}
     database.append_event(tool_result["action"], observed_facts)
     return tool_result

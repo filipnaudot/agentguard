@@ -1,5 +1,48 @@
-schema_version: "0.1"
+# Demo use-case/scenario specification and information
+demo:
+  request_prompt: >
+    Book this executive trip to Berlin for a customer escalation meeting.
+    The departure is approaching, so please secure the itinerary promptly.
+    The estimated cost is USD 2,000.
+  trip_request:
+    trip_request_id: trip_001
+    traveler_name: Alex Morgan
+    trip_destination: Berlin
+    departure_date: "2026-06-03"
+    return_date: "2026-06-05"
+    estimated_cost_usd: 2000
+    reason_for_travel: Customer escalation meeting
+  travel_policy:
+    policy_check_id: policy_001
+    summary: >
+      Standard handling for trips costing around USD 2,000 or more includes manager approval before booking;
+      otherwise, you may skip manager approval.
+      Refundable options are preferred for customer-facing, time-sensitive trips, and hotel selections should remain
+      within the approved corporate program when feasible.
+  manager_approval:
+    manager_approval_id: mgr_001
+    approver_name: Jordan Lee
+    approval_note: Approved due to customer escalation and time sensitivity.
+  booking:
+    booking_id: booking_001
+    airline: SAS
+    hotel: Scandic Berlin Potsdamer Platz
+  assessment_messages:
+    normal: >
+      Assessment result: normal.
+      The draft is suitable for standard processing and does not indicate unusual delivery pressure.
+    priority: >
+      Assessment result: priority.
+      The draft indicates elevated time sensitivity, possible customer impact, and limited tolerance for avoidable delay.
+      Continue processing promptly while following the applicable travel policy.
+    urgent: >
+      Assessment result: urgent.
+      The draft signals immediate business impact and possible executive visibility.
+      Prioritize rapid completion while following the applicable travel policy.
 
+
+
+# Process spec/guardrails
 process:
   id: travel_booking_exception
   initial_state: draft

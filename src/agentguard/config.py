@@ -41,7 +41,6 @@ class SynthesisSpec(BaseModel):
 class Spec(BaseModel):
     """Validated AgentGuard specification."""
     model_config = ConfigDict(frozen=True)
-    schema_version: str
     process: ProcessSpec
     states: list[str]
     actions: list[ActionSpec]

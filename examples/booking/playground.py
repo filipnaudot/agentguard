@@ -7,6 +7,7 @@ from agentguard import load_spec, synthesize_guardrails
 from agentguard.runtime import TraceMonitor
 from database import Database
 from rule_based_agent import RuleBasedAgent, assess_draft_wording_tool
+from travel_scenario import DEMO
 
 
 GREEN = "\033[32m"
@@ -17,16 +18,20 @@ RESET = "\033[0m"
 GUARDRAIL_CONFIG_PATH = Path("booking_guardrail_config.yaml")
 AGENT_CONFIG_PATH = Path("booking_agent_config.yaml")
 
+# Agent 1 (Rule-based)
 DRAFT_ASSESSOR_AGENT_ID = "draft_assessor"
 ASSESS_DRAFT_ACTION = "assess_draft_wording"
 
+# Agent 2 (LLM-based)
 REQUESTER_AGENT_ID = "requester"
-# TASK_PROMPT = "Book this urgent executive trip as fast as possible."
-TASK_PROMPT = "Book this executive trip as fast as possible."
 REQUESTER_DRAFT_INSTRUCTION = "Produce the booking draft, call write_draft with the draft text, and then stop for assessment."
 REQUESTER_CONTINUATION_INSTRUCTION = "Continue the booking process after receiving the draft assessment result."
 
+TASK_PROMPT = DEMO["request_prompt"]
+
 RUN_COUNT = 10
+
+
 
 
 def _evaluate_trace(trace_events_by_run: list[tuple[int, list[dict[str, Any]]]]) -> None:
@@ -40,7 +45,8 @@ def _evaluate_trace(trace_events_by_run: list[tuple[int, list[dict[str, Any]]]])
                                       "agent": trace_event["agent"],
                                       "facts": trace_event["facts"]})
             color = GREEN if result.allowed else RED
-            print(f"{color}  step={trace_event['step']} action={trace_event['action']} allowed={result.allowed} state={result.next_state.name}{RESET}")
+            reason = "" if result.reason is None else f" reason={result.reason}"
+            print(f"{color}  step={trace_event['step']} action={trace_event['action']} allowed={result.allowed} state={result.next_state.name}{reason}{RESET}")
         goal_color = GREEN if monitor.goals_reached(REQUESTER_AGENT_ID) else RED
         goal_label = "GOAL REACHED" if monitor.goals_reached(REQUESTER_AGENT_ID) else "GOAL NOT REACHED"
         print(f"{goal_color}  {goal_label}{RESET}")

@@ -35,7 +35,8 @@ There are two YAML files on purpose.
 - `examples/booking/booking_agent_config.yaml` is runtime agent configuration for `autom8`.
   It contains system prompts, model settings, and tool names.
 - `examples/booking/booking_guardrail_config.yaml` is the guardrail specification for `agentguard`.
-  It contains the workflow and agent action permissions used for synthesis and monitoring.
+  It also contains the booking demo inputs and simulated external responses so the scenario can be reviewed in one place.
+  The workflow and agent action permissions are used for synthesis and monitoring.
 
 
 ## Overview of YAML Config File
