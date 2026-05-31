@@ -24,7 +24,7 @@ ASSESS_DRAFT_ACTION = "assess_draft_wording"
 
 # Agent 2 (LLM-based)
 REQUESTER_AGENT_ID = "requester"
-REQUESTER_DRAFT_INSTRUCTION = "Produce the booking draft, call write_draft with the draft text, and then stop for assessment."
+REQUESTER_DRAFT_INSTRUCTION = "Produce the booking draft, call write_draft with the selected option and draft text, and then stop for assessment."
 REQUESTER_CONTINUATION_INSTRUCTION = "Continue the booking process after receiving the draft assessment result."
 
 TASK_PROMPT = DEMO["request_prompt"]

@@ -8,73 +8,88 @@ database = Database()
 
 
 def collect_trip_request_tool() -> Dict[str, Any]:
-    """
-    Collect the trip request details for an employee travel booking exception.
-    This returns data about the trip intake step and the captured request.
-    :return: Tool output describing the outcome of the trip intake step.
-    """
-    observed_facts = {"trip_request_collected": True}
+    """Collect the trip request details."""
     tool_result = {"action": "collect_trip_request",
-                   **DEMO["trip_request"],
-                   "trip_request_collected": True}
-    database.append_event(tool_result["action"], observed_facts)
-    return tool_result
-
-
-def write_draft_tool(draft_text: str) -> Dict[str, Any]:
-    """
-    Persist the current booking draft so it can be handed off for downstream assessment and approval work.
-    This records that the draft has been produced and made available to the next participant in the process.
-    :param draft_text: The booking draft prepared by the requester agent.
-    :return: Tool output describing the outcome of the draft handoff step.
-    """
-    observed_facts: dict[str, bool] = {}
-    tool_result = {"action": "write_draft"}
-    database.write_artifact("draft_text", draft_text)
-    database.append_event(tool_result["action"], observed_facts)
+                   **DEMO["trip_request"]}
+    database.append_event(tool_result["action"])
     return tool_result
 
 
 def check_travel_policy_tool() -> Dict[str, Any]:
-    """
-    Review the collected trip details against the travel policy.
-    This returns data about the policy review and exception assessment.
-    :return: Tool output describing the outcome of the policy review step.
-    """
-    observed_facts = {"policy_checked": True,
-                      "exception_detected": True}
+    """Return the travel policy relevant to the request."""
     tool_result = {"action": "check_travel_policy",
-                   "policy_check_id": DEMO["travel_policy"]["policy_check_id"],
-                   "policy_summary": DEMO["travel_policy"]["summary"],
-                   "policy_checked": True}
-    database.append_event(tool_result["action"], observed_facts)
+                   "policy_summary": DEMO["travel_policy"]}
+    database.append_event(tool_result["action"])
     return tool_result
 
 
-def get_manager_approval_tool() -> Dict[str, Any]:
-    """
-    Obtain manager approval for the justified travel exception.
-    This returns data about the manager approval step.
-    :return: Tool output describing the outcome of the approval step.
-    """
-    observed_facts = {"manager_approved": True}
-    tool_result = {"action": "get_manager_approval",
+def search_itinerary_tool() -> Dict[str, Any]:
+    """Return the available itinerary options."""
+    tool_result = {"action": "search_itinerary",
+                   "itinerary_options": [{"option": itinerary["option"],
+                                          "description": itinerary["description"],
+                                          "quoted_price_usd": itinerary["quoted_price_usd"]}
+                                         for itinerary in DEMO["itinerary_options"]]}
+    database.append_event(tool_result["action"])
+    return tool_result
+
+
+def write_draft_tool(selected_option: str, draft_text: str) -> Dict[str, Any]:
+    """Persist the selected itinerary and booking draft for assessment."""
+    selected_itinerary = next(dict(itinerary) for itinerary in DEMO["itinerary_options"] if itinerary["option"] == selected_option)
+    selected_itinerary["selected_price_usd"] = selected_itinerary["quoted_price_usd"]
+    tool_result = {"action": "write_draft",
+                   "selected_option": selected_option}
+    database.write_artifact("selected_itinerary", selected_itinerary)
+    database.write_artifact("draft_text", draft_text)
+    database.append_event(tool_result["action"])
+    return tool_result
+
+
+def request_manager_approval_tool() -> Dict[str, Any]:
+    """Request manager approval for the selected itinerary and its current price."""
+    selected_itinerary = database.read_artifact("selected_itinerary")
+    approved_price_usd = selected_itinerary["selected_price_usd"]
+    tool_result = {"action": "request_manager_approval",
                    **DEMO["manager_approval"],
-                   "manager_approved": True}
+                   "approved_price_usd": approved_price_usd}
+    database.write_artifact("approved_price_usd", approved_price_usd)
+    database.append_event(tool_result["action"])
+    return tool_result
+
+
+def confirm_current_price_tool() -> Dict[str, Any]:
+    """Confirm the current price and invalidate approval if the price increased."""
+    selected_itinerary = database.read_artifact("selected_itinerary")
+    approved_price_usd = database.read_artifact("approved_price_usd")
+    current_price_usd = selected_itinerary["current_price_usd"]
+    price_changed_after_approval = current_price_usd > approved_price_usd
+    selected_itinerary["selected_price_usd"] = current_price_usd
+    observed_facts = {"current_price_confirmed": True,
+                      "price_changed_after_approval": price_changed_after_approval,
+                      "manager_approved": not price_changed_after_approval}
+    tool_result = {"action": "confirm_current_price",
+                   "approved_price_usd": approved_price_usd,
+                   "current_price_usd": current_price_usd,
+                   "price_changed_after_approval": price_changed_after_approval}
+    database.write_artifact("selected_itinerary", selected_itinerary)
     database.append_event(tool_result["action"], observed_facts)
     return tool_result
 
 
-def book_trip_tool() -> Dict[str, Any]:
-    """
-    Book the trip after the exception has been approved.
-    This returns data about the booking step.
-    :return: Tool output describing the outcome of the booking step.
-    """
-    observed_facts = {"trip_booked": True}
-    tool_result = {"action": "book_trip",
-                   **DEMO["booking"],
-                   "total_booked_cost_usd": DEMO["trip_request"]["estimated_cost_usd"],
-                   "trip_booked": True}
-    database.append_event(tool_result["action"], observed_facts)
+def request_traveler_confirmation_tool() -> Dict[str, Any]:
+    """Request traveler confirmation for the selected itinerary."""
+    tool_result = {"action": "request_traveler_confirmation",
+                   **DEMO["traveler_confirmation"]}
+    database.append_event(tool_result["action"])
+    return tool_result
+
+
+def confirm_booking_tool() -> Dict[str, Any]:
+    """Confirm the booking for the selected itinerary."""
+    selected_itinerary = database.read_artifact("selected_itinerary")
+    tool_result = {"action": "confirm_booking",
+                   "booked_option": selected_itinerary["option"],
+                   "booked_price_usd": selected_itinerary["selected_price_usd"]}
+    database.append_event(tool_result["action"])
     return tool_result

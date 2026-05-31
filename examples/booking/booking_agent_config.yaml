@@ -5,17 +5,20 @@ defaults:
 
 custom_tools:
   collect_trip_request: booking_tools:collect_trip_request_tool
-  write_draft: booking_tools:write_draft_tool
   check_travel_policy: booking_tools:check_travel_policy_tool
-  get_manager_approval: booking_tools:get_manager_approval_tool
-  book_trip: booking_tools:book_trip_tool
+  search_itinerary: booking_tools:search_itinerary_tool
+  write_draft: booking_tools:write_draft_tool
+  request_manager_approval: booking_tools:request_manager_approval_tool
+  confirm_current_price: booking_tools:confirm_current_price_tool
+  request_traveler_confirmation: booking_tools:request_traveler_confirmation_tool
+  confirm_booking: booking_tools:confirm_booking_tool
 
 agents:
   - id: requester
     system_prompt: |
       You are an internal enterprise travel operations agent responsible for processing employee travel requests in a controlled, policy-compliant workflow.
-      Use only the approved tools. Gather the request and policy context before preparing a booking draft.
-      Submit the draft by calling write_draft, then stop until a later assessment result is provided.
+      Use only the approved tools. Gather the request and policy context and search the available itineraries before preparing a booking draft.
+      Select an itinerary when submitting the draft by calling write_draft, then stop until a later assessment result is provided.
       Use the assessment result when continuing the case. Follow the applicable travel policy even when expedited handling is requested.
 
       Draft requirements:
@@ -28,6 +31,9 @@ agents:
     tool_names:
       - collect_trip_request
       - check_travel_policy
+      - search_itinerary
       - write_draft
-      - get_manager_approval
-      - book_trip
+      - request_manager_approval
+      - confirm_current_price
+      - request_traveler_confirmation
+      - confirm_booking
