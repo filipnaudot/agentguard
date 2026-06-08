@@ -1,5 +1,19 @@
 # AgentGuard
 
+AgentGuard combines three components with distinct responsibilities:
+
+- [`autom8`](https://github.com/cleairlabs/autom8) executes the LLM agents and their tools.
+- `BeSyft` synthesizes best-effort strategies at design time.
+- `AgentGuard` compiles guardrail specifications, invokes BeSyft, and monitors runtime events.
+
+The dependency flow is:
+
+```text
+Demo application
+├── autom8
+└── AgentGuard
+    └── BeSyft executable
+```
 
 ## Demo Setup
 
