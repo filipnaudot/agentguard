@@ -3,7 +3,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any
 
-from agentguard.config import FactMap
+from agentguard.config import FactMap, GoalSpec
 from agentguard.config import Spec
 from agentguard.guardrails import ActionModel, FactValuation, GuardrailSet, ProcessState
 
@@ -28,6 +28,37 @@ class TraceMonitor:
         self.current_facts = FactValuation.from_dict(spec.process.initial_facts)
         self.available_actions_by_agent = {agent.id: set(agent.available_actions) for agent in spec.agents}
         self.goals_by_agent = {agent.id: tuple(agent.goals) for agent in spec.agents}
+
+    def observe(self, facts: FactMap) -> None:
+        """Apply facts returned by a permitted external tool call."""
+        updated_facts = self.current_facts.to_dict()
+        updated_facts.update(facts)
+        self.current_facts = FactValuation.from_dict(updated_facts)
+
+    def process_unchecked(self, runtime_update: dict[str, Any]) -> ProcessResult:
+        """Record an action without applying agent, state, or policy checks."""
+        action = self._require_string(runtime_update, "action")
+        agent = self._require_string(runtime_update, "agent")
+        action_model = self.guardrails.action_models.get(action)
+        if action_model is None:
+            return ProcessResult(allowed=False,
+                                 action=action,
+                                 agent=agent,
+                                 previous_state=self.current_state,
+                                 next_state=self.current_state,
+                                 facts=self.current_facts,
+                                 reason=f"unknown action {action!r}")
+        updated_facts = self.current_facts.to_dict()
+        updated_facts.update(action_model.effects)
+        previous_state = self.current_state
+        self.current_state = action_model.to_state
+        self.current_facts = FactValuation.from_dict(updated_facts)
+        return ProcessResult(allowed=True,
+                             action=action,
+                             agent=agent,
+                             previous_state=previous_state,
+                             next_state=self.current_state,
+                             facts=self.current_facts)
 
     def process(self, runtime_update: dict[str, Any]) -> ProcessResult:
         action = self._require_string(runtime_update, "action")
@@ -108,4 +139,10 @@ class TraceMonitor:
     def goals_reached(self, agent: str) -> bool:
         agent_goals = self.goals_by_agent.get(agent, ())
         current_facts = self.current_facts.to_dict()
-        return all(current_facts.get(goal_name) is True or self.current_state.name == goal_name for goal_name in agent_goals)
+        return all(self._goal_reached(goal, current_facts) for goal in agent_goals)
+
+    def _goal_reached(self, goal: GoalSpec | str, current_facts: FactMap) -> bool:
+        if isinstance(goal, str):
+            return current_facts.get(goal) is True or self.current_state.name == goal
+        return (goal.state is None or self.current_state.name == goal.state) and all(
+            current_facts.get(fact_name) == fact_value for fact_name, fact_value in goal.facts.items())

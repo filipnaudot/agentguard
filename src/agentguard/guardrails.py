@@ -36,13 +36,15 @@ class ActionModel:
     to_state: ProcessState
     required_facts: FactMap
     effects: FactMap
+    possible_outcomes: tuple[FactMap, ...] = ()
 
     def to_dict(self) -> dict[str, object]:
         return {"action_id": self.action_id,
                 "from_state": self.from_state.name,
                 "to_state": self.to_state.name,
                 "required_facts": dict(self.required_facts),
-                "effects": dict(self.effects)}
+                "effects": dict(self.effects),
+                "possible_outcomes": [dict(outcome) for outcome in self.possible_outcomes]}
 
 
 @dataclass(frozen=True)

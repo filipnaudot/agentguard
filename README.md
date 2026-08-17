@@ -1,24 +1,8 @@
 # AgentGuard
 
-AgentGuard combines three components with distinct responsibilities:
-
-- [`autom8`](https://github.com/cleairlabs/autom8) executes the LLM agents and their tools.
-- `BeSyft` synthesizes best-effort strategies at design time.
-- `AgentGuard` compiles guardrail specifications, invokes BeSyft, and monitors runtime events.
-
-The dependency flow is:
-
-```text
-Demo application
-├── autom8
-└── AgentGuard
-    └── BeSyft executable
-```
-
 ## Demo Setup
 
-The current demo uses `autom8` for agent orchestration and `agentguard` for runtime monitoring.
-
+The current demo uses `autom8` to create LLM-based agents and `agentguard` for runtime monitoring.
 
 Install the project in editable mode:
 
@@ -46,9 +30,8 @@ result = monitor.process(...)
 
 There are two YAML files on purpose.
 
-- `examples/booking/booking_agent_config.yaml` is runtime agent configuration for `autom8`.
-  It contains system prompts, model settings, and tool names.
-- `examples/booking/booking_guardrail_config.yaml` is the guardrail specification for `agentguard`.
+- A runtime agent configuration for `autom8`. It contains system prompts, model settings, and tool names.
+- A guardrail specification for `agentguard`.
   It also contains the booking demo inputs and simulated external responses so the scenario can be reviewed in one place.
   The workflow and agent action permissions are used for synthesis and monitoring.
 
@@ -64,10 +47,3 @@ There are two YAML files on purpose.
 - If an action is allowed, the monitor moves the process to `to` and then applies the action's `effects`.
 - Because of that, the effective runtime state is not only the named process state. It is the pair `(process_state, facts)`.
 - This makes the model closer to a finite-state machine with guarded transitions and boolean side effects than to a plain finite-state automaton over states alone.
-
-
-## Fact Ownership
-- Runtime tools may emit `facts` for domain observations or side effects they directly caused.
-- The guardrail config owns deterministic process bookkeeping through action `effects`.
-- The monitor is intentionally fact-name agnostic.
-  It only checks and updates the boolean facts declared by the spec and observed in runtime events.

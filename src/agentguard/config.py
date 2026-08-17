@@ -12,6 +12,7 @@ class ProcessSpec(BaseModel):
     id: str
     initial_state: str
     initial_facts: FactMap = Field(default_factory=dict)
+    max_steps: int = 20
 
 
 class ActionSpec(BaseModel):
@@ -22,6 +23,20 @@ class ActionSpec(BaseModel):
     to_state: str = Field(alias="to")
     preconditions: FactMap = Field(default_factory=dict)
     effects: FactMap = Field(default_factory=dict)
+    possible_outcomes: list[FactMap] = Field(default_factory=list)
+
+
+class GoalSpec(BaseModel):
+    """A success condition that must hold at some point in a process."""
+    model_config = ConfigDict(frozen=True)
+    state: str | None = None
+    facts: FactMap = Field(default_factory=dict)
+
+    @model_validator(mode="after")
+    def validate_goal(self) -> GoalSpec:
+        if self.state is None and not self.facts:
+            raise ValueError("goal must specify state or facts")
+        return self
 
 
 class AgentSpec(BaseModel):
@@ -29,7 +44,7 @@ class AgentSpec(BaseModel):
     model_config = ConfigDict(frozen=True)
     id: str
     available_actions: list[str]
-    goals: list[str]
+    goals: list[GoalSpec | str]
 
 
 class SynthesisSpec(BaseModel):
@@ -64,5 +79,11 @@ class Spec(BaseModel):
             unknown_actions = [action_id for action_id in agent.available_actions if action_id not in action_ids]
             if unknown_actions:
                 raise ValueError(f"agent {agent.id!r} references unknown available_actions: {', '.join(unknown_actions)}")
+            for goal in agent.goals:
+                if isinstance(goal, GoalSpec) and goal.state is not None and goal.state not in state_set:
+                    raise ValueError(f"agent {agent.id!r} goal references unknown state {goal.state!r}")
+
+        if self.process.max_steps < 1:
+            raise ValueError("process.max_steps must be at least 1")
 
         return self
