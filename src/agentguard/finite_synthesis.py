@@ -54,16 +54,25 @@ class StrategyEvaluation:
     traces: tuple[tuple[StrategyEvent, ...], ...]
 
 
-def synthesize_finite_best_effort(spec: Spec,
-                                  action_models: dict[str, ActionModel],
-                                  progress_callback: ProgressCallback) -> StrategyGuardrail:
-    """Synthesize exact winning or best-effort profiles within the bounded finite model."""
+def synthesize_finite_best_effort(spec: Spec, action_models: dict[str, ActionModel], progress_callback: ProgressCallback) -> StrategyGuardrail:
+    """Synthesize an ordered winning or best-effort guardrail for a bounded finite process.
+
+    Args:
+        spec (Spec): The validated process, agent, goal and synthesis specification.
+        action_models (dict[str, ActionModel]): The compiled actions that define valid state and fact transitions.
+        progress_callback (ProgressCallback): A function called with the completed and total evaluation counts.
+
+    Returns:
+        StrategyGuardrail: An ordered automaton containing the retained strategy histories and synthesis metadata.
+    """
+    # First we gather the decisions and environment scenarios that synthesis must consider
     decision_options = _collect_decision_options(spec, action_models)
     environment_scenarios = _build_environment_scenarios(spec, action_models)
     candidate_strategy_count = prod(len(options) for _, options in decision_options)
     total_evaluations = candidate_strategy_count * len(environment_scenarios)
     progress_callback(0, total_evaluations)
 
+    # Evaluate every complete strategy against every environment scenario
     evaluations_by_trace: dict[tuple[tuple[StrategyEvent, ...], ...], StrategyEvaluation] = {}
     completed_evaluations = 0
     option_lists = [options for _, options in decision_options]
@@ -81,6 +90,8 @@ def synthesize_finite_best_effort(spec: Spec,
         trace_tuple = tuple(traces)
         evaluations_by_trace.setdefault(trace_tuple,
                                         StrategyEvaluation(successful_scenarios=frozenset(successful_scenarios), traces=trace_tuple))
+
+    # Finally, we keep every winning strategy, or the non-dominated strategies when no winner exists
     evaluations = tuple(evaluations_by_trace.values())
     winning_evaluations = tuple(evaluation
                                 for evaluation in evaluations
@@ -142,13 +153,9 @@ def _apply_action(action_model: ActionModel, fact_valuation: FactValuation, outc
 
 def _build_environment_scenarios(spec: Spec, action_models: dict[str, ActionModel]) -> tuple[EnvironmentScenario, ...]:
     if spec.synthesis.environment_scenarios:
-        return tuple(EnvironmentScenario(outcomes=tuple(sorted((action_id, FactValuation.from_dict(outcome))
-                                                               for action_id, outcome in scenario.outcomes.items())))
+        return tuple(EnvironmentScenario(outcomes=tuple(sorted((action_id, FactValuation.from_dict(outcome)) for action_id, outcome in scenario.outcomes.items())))
                      for scenario in spec.synthesis.environment_scenarios)
-
-    uncertain_actions = tuple(sorted((action_id, action_model.possible_outcomes)
-                                     for action_id, action_model in action_models.items()
-                                     if action_model.possible_outcomes))
+    uncertain_actions = tuple(sorted((action_id, action_model.possible_outcomes) for action_id, action_model in action_models.items() if action_model.possible_outcomes))
     if not uncertain_actions:
         return (EnvironmentScenario(outcomes=()),)
     scenarios: list[EnvironmentScenario] = []
@@ -160,10 +167,7 @@ def _build_environment_scenarios(spec: Spec, action_models: dict[str, ActionMode
 
 def _build_profile(decision_options: tuple[tuple[Situation, tuple[tuple[str, str], ...]], ...],
                    selected_options: tuple[tuple[str, str], ...]) -> StrategyProfile:
-    decisions = tuple(StrategyDecision(process_state=situation[0],
-                                       fact_valuation=situation[1],
-                                       agent_id=agent_id,
-                                       action_id=action_id)
+    decisions = tuple(StrategyDecision(process_state=situation[0], fact_valuation=situation[1], agent_id=agent_id, action_id=action_id)
                       for (situation, _), (agent_id, action_id) in zip(decision_options, selected_options))
     return StrategyProfile(decisions=decisions)
 

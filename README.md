@@ -26,8 +26,8 @@ result = monitor.process(...)
 ```
 
 
-## Config Split
 
+## Config Split
 There are two YAML files on purpose.
 
 - A runtime agent configuration for `autom8`. It contains system prompts, model settings, and tool names.
@@ -48,9 +48,10 @@ There are two YAML files on purpose.
 - Because of that, the effective runtime state is not only the named process state. It is the pair `(process_state, facts)`.
 - This makes the model closer to a finite-state machine with guarded transitions and boolean side effects than to a plain finite-state automaton over states alone.
 
-## Synthesis Modes
 
-- `basic` permits every action that is available to the agent and enabled by the current state and facts.
+
+## Guardrail Modes
+- `basic` directly checks that an action is available to the agent and enabled by the current state and facts. It does not perform strategy synthesis.
 - `centralized_best_effort` enumerates bounded joint strategies for all agents and evaluates them against the declared uncertain outcomes. A strategy is memoryless over the explicitly modeled `(process state, facts)`.
 - If a joint strategy reaches every agent goal in every environment scenario, all behaviorally distinct winning strategies are retained.
 - Otherwise, strategies whose successful scenarios are a strict subset of another strategy's successful scenarios are removed.

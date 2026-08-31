@@ -90,7 +90,7 @@ class Spec(BaseModel):
             for goal in agent.goals:
                 if isinstance(goal, GoalSpec) and goal.state is not None and goal.state not in state_set:
                     raise ValueError(f"agent {agent.id!r} goal references unknown state {goal.state!r}")
-
+                
         actions_by_id = {action.id: action for action in self.actions}
         uncertain_action_ids = {action.id for action in self.actions if action.possible_outcomes}
         for environment_scenario in self.synthesis.environment_scenarios:
@@ -103,8 +103,6 @@ class Spec(BaseModel):
             for action_id, outcome in environment_scenario.outcomes.items():
                 if outcome not in actions_by_id[action_id].possible_outcomes:
                     raise ValueError(f"environment scenario {environment_scenario.id!r} contains an undeclared outcome for {action_id!r}")
-
         if self.process.max_steps < 1:
             raise ValueError("process.max_steps must be at least 1")
-
         return self

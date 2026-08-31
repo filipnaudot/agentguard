@@ -98,21 +98,14 @@ class StrategyGuardrail:
 
 @dataclass(frozen=True)
 class GuardrailSet:
-    """Synthesized action policies and, when requested, an ordered strategy guardrail."""
+    """Compiled actions and, when requested, an ordered strategy guardrail."""
     process_id: str
     synthesis_mode: str
     action_models: dict[str, ActionModel]
-    policies_by_agent: dict[str, dict[tuple[ProcessState, FactValuation], frozenset[str]]]
     strategy_guardrail: StrategyGuardrail | None = None
 
     def to_dict(self) -> dict[str, object]:
         return {"process_id": self.process_id,
                 "synthesis_mode": self.synthesis_mode,
                 "action_models": {action_id: action_model.to_dict() for action_id, action_model in self.action_models.items()},
-                "policies_by_agent": {agent: [{"state": process_state.name,
-                                               "facts": fact_valuation.to_dict(),
-                                               "allowed_actions": sorted(allowed_actions)}
-                                              for (process_state, fact_valuation), allowed_actions in policy_by_situation.items()
-                                              if allowed_actions]
-                                      for agent, policy_by_situation in self.policies_by_agent.items()},
                 "strategy_guardrail": None if self.strategy_guardrail is None else self.strategy_guardrail.to_dict()}

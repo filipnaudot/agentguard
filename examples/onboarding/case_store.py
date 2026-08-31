@@ -20,8 +20,7 @@ class CaseStore:
 
     def record(self, event: dict[str, Any]) -> None:
         self.events.append(event)
-        if event.get("allowed"):
-            self.latest_result = dict(event.get("result", {}))
+        if event.get("allowed"): self.latest_result = dict(event.get("result", {}))
 
 
 case_store = CaseStore()

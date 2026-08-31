@@ -116,17 +116,6 @@ class TraceMonitor:
                                      next_state=self.current_state,
                                      facts=self.current_facts,
                                      reason=f"action {action!r} is inconsistent with every retained strategy after the observed history")
-        else:
-            policy_by_situation = self.guardrails.policies_by_agent.get(agent, {})
-            allowed_actions_in_situation = policy_by_situation.get((self.current_state, candidate_valuation), frozenset())
-            if action not in allowed_actions_in_situation:
-                return ProcessResult(allowed=False,
-                                     action=action,
-                                     agent=agent,
-                                     previous_state=self.current_state,
-                                     next_state=self.current_state,
-                                     facts=self.current_facts,
-                                     reason=self._explain_rejection(action, action_model, candidate_facts))
 
         candidate_facts.update(action_model.effects)
         previous_state = self.current_state

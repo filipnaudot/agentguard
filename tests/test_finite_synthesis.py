@@ -80,7 +80,6 @@ def test_monitor_does_not_mix_two_ordered_strategies() -> None:
     ordered_guardrails = GuardrailSet(process_id="ordered",
                                       synthesis_mode="centralized_best_effort",
                                       action_models=basic_guardrails.action_models,
-                                      policies_by_agent={},
                                       strategy_guardrail=strategy_guardrail)
     monitor = TraceMonitor(spec, ordered_guardrails)
 

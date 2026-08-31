@@ -21,7 +21,7 @@ def test_centralized_best_effort_preserves_the_approved_vendor_route() -> None:
     assert monitor.process({"agent": "procurement", "action": "select_approved_alternative"}).allowed
 
 
-def test_basic_synthesis_keeps_all_locally_valid_procurement_actions() -> None:
+def test_basic_guardrails_keep_all_locally_valid_procurement_actions() -> None:
     spec = load_spec("examples/onboarding/onboarding_guardrail_config.yaml")
     basic_spec = spec.model_copy(update={"synthesis": spec.synthesis.model_copy(update={"mode": "basic"})})
     guardrails = synthesize_guardrails(basic_spec)
