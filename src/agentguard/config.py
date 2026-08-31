@@ -47,10 +47,18 @@ class AgentSpec(BaseModel):
     goals: list[GoalSpec | str]
 
 
+class EnvironmentScenarioSpec(BaseModel):
+    """One deterministic resolution of all uncertain action outcomes."""
+    model_config = ConfigDict(frozen=True)
+    id: str
+    outcomes: dict[str, FactMap]
+
+
 class SynthesisSpec(BaseModel):
     """Configuration for the guardrail synthesis strategy."""
     model_config = ConfigDict(frozen=True)
     mode: str
+    environment_scenarios: list[EnvironmentScenarioSpec] = Field(default_factory=list)
 
 
 class Spec(BaseModel):
@@ -82,6 +90,19 @@ class Spec(BaseModel):
             for goal in agent.goals:
                 if isinstance(goal, GoalSpec) and goal.state is not None and goal.state not in state_set:
                     raise ValueError(f"agent {agent.id!r} goal references unknown state {goal.state!r}")
+
+        actions_by_id = {action.id: action for action in self.actions}
+        uncertain_action_ids = {action.id for action in self.actions if action.possible_outcomes}
+        for environment_scenario in self.synthesis.environment_scenarios:
+            scenario_action_ids = set(environment_scenario.outcomes)
+            if scenario_action_ids != uncertain_action_ids:
+                missing_actions = sorted(uncertain_action_ids - scenario_action_ids)
+                extra_actions = sorted(scenario_action_ids - uncertain_action_ids)
+                raise ValueError(f"environment scenario {environment_scenario.id!r} must define every uncertain action; "
+                                 f"missing={missing_actions}, extra={extra_actions}")
+            for action_id, outcome in environment_scenario.outcomes.items():
+                if outcome not in actions_by_id[action_id].possible_outcomes:
+                    raise ValueError(f"environment scenario {environment_scenario.id!r} contains an undeclared outcome for {action_id!r}")
 
         if self.process.max_steps < 1:
             raise ValueError("process.max_steps must be at least 1")

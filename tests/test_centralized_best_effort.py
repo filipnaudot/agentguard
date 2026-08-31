@@ -1,15 +1,24 @@
-from agentguard.guardrails import FactValuation, ProcessState
+from agentguard.runtime import TraceMonitor
 from agentguard.synthesis import load_spec, synthesize_guardrails
 
 
 def test_centralized_best_effort_preserves_the_approved_vendor_route() -> None:
     spec = load_spec("examples/onboarding/onboarding_guardrail_config.yaml")
     guardrails = synthesize_guardrails(spec)
+    strategy_guardrail = guardrails.strategy_guardrail
 
-    allowed_actions = guardrails.policies_by_agent["procurement"][
-        (ProcessState("assess_options"), FactValuation.from_dict(spec.process.initial_facts))]
+    assert strategy_guardrail is not None
+    assert strategy_guardrail.strategy_kind == "winning"
+    assert strategy_guardrail.candidate_strategy_count == 12
+    assert strategy_guardrail.retained_strategy_count == 1
 
-    assert allowed_actions == frozenset({"select_approved_alternative"})
+    monitor = TraceMonitor(spec, guardrails)
+    assert monitor.process({"agent": "procurement", "action": "review_onboarding_request"}).allowed
+    rejected_result = monitor.process({"agent": "procurement", "action": "request_policy_exception"})
+    assert not rejected_result.allowed
+    assert rejected_result.reason is not None
+    assert "inconsistent with every retained strategy" in rejected_result.reason
+    assert monitor.process({"agent": "procurement", "action": "select_approved_alternative"}).allowed
 
 
 def test_basic_synthesis_keeps_all_locally_valid_procurement_actions() -> None:
@@ -17,7 +26,7 @@ def test_basic_synthesis_keeps_all_locally_valid_procurement_actions() -> None:
     basic_spec = spec.model_copy(update={"synthesis": spec.synthesis.model_copy(update={"mode": "basic"})})
     guardrails = synthesize_guardrails(basic_spec)
 
-    allowed_actions = guardrails.policies_by_agent["procurement"][
-        (ProcessState("assess_options"), FactValuation.from_dict(basic_spec.process.initial_facts))]
+    monitor = TraceMonitor(basic_spec, guardrails)
+    assert monitor.process({"agent": "procurement", "action": "review_onboarding_request"}).allowed
 
-    assert allowed_actions == frozenset({"request_policy_exception", "request_security_evidence", "select_approved_alternative"})
+    assert monitor.process({"agent": "procurement", "action": "request_policy_exception"}).allowed

@@ -5,7 +5,7 @@ from typing import Any
 
 from agentguard.config import FactMap, GoalSpec
 from agentguard.config import Spec
-from agentguard.guardrails import ActionModel, FactValuation, GuardrailSet, ProcessState
+from agentguard.guardrails import ActionModel, FactValuation, GuardrailSet, ProcessState, StrategyEvent
 
 
 @dataclass(frozen=True)
@@ -28,6 +28,10 @@ class TraceMonitor:
         self.current_facts = FactValuation.from_dict(spec.process.initial_facts)
         self.available_actions_by_agent = {agent.id: set(agent.available_actions) for agent in spec.agents}
         self.goals_by_agent = {agent.id: tuple(agent.goals) for agent in spec.agents}
+        strategy_guardrail = guardrails.strategy_guardrail
+        self.current_guardrail_state: int | None = None if strategy_guardrail is None else strategy_guardrail.initial_state
+        self.strategy_transition_index: dict[tuple[int, StrategyEvent], int] = {} if strategy_guardrail is None else {
+            (transition.source_state, transition.event): transition.target_state for transition in strategy_guardrail.transitions}
 
     def observe(self, facts: FactMap) -> None:
         """Apply facts returned by a permitted external tool call."""
@@ -88,10 +92,7 @@ class TraceMonitor:
         candidate_facts = self.current_facts.to_dict()
         candidate_facts.update(observed_facts)
         candidate_valuation = FactValuation.from_dict(candidate_facts)
-        policy_by_situation = self.guardrails.policies_by_agent.get(agent, {})
-        allowed_actions_in_situation = policy_by_situation.get((self.current_state, candidate_valuation), frozenset())
-
-        if action not in allowed_actions_in_situation:
+        if action_model.from_state != self.current_state or not candidate_valuation.satisfies(action_model.required_facts):
             return ProcessResult(allowed=False,
                                  action=action,
                                  agent=agent,
@@ -100,10 +101,39 @@ class TraceMonitor:
                                  facts=self.current_facts,
                                  reason=self._explain_rejection(action, action_model, candidate_facts))
 
+        next_guardrail_state = None
+        if self.guardrails.strategy_guardrail is not None:
+            strategy_event = StrategyEvent(agent_id=agent,
+                                           action_id=action,
+                                           process_state=self.current_state,
+                                           fact_valuation=candidate_valuation)
+            next_guardrail_state = self.strategy_transition_index.get((self.current_guardrail_state, strategy_event))
+            if next_guardrail_state is None:
+                return ProcessResult(allowed=False,
+                                     action=action,
+                                     agent=agent,
+                                     previous_state=self.current_state,
+                                     next_state=self.current_state,
+                                     facts=self.current_facts,
+                                     reason=f"action {action!r} is inconsistent with every retained strategy after the observed history")
+        else:
+            policy_by_situation = self.guardrails.policies_by_agent.get(agent, {})
+            allowed_actions_in_situation = policy_by_situation.get((self.current_state, candidate_valuation), frozenset())
+            if action not in allowed_actions_in_situation:
+                return ProcessResult(allowed=False,
+                                     action=action,
+                                     agent=agent,
+                                     previous_state=self.current_state,
+                                     next_state=self.current_state,
+                                     facts=self.current_facts,
+                                     reason=self._explain_rejection(action, action_model, candidate_facts))
+
         candidate_facts.update(action_model.effects)
         previous_state = self.current_state
         self.current_state = action_model.to_state
         self.current_facts = FactValuation.from_dict(candidate_facts)
+        if next_guardrail_state is not None:
+            self.current_guardrail_state = next_guardrail_state
         return ProcessResult(allowed=True,
                              action=action,
                              agent=agent,

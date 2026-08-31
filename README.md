@@ -47,3 +47,13 @@ There are two YAML files on purpose.
 - If an action is allowed, the monitor moves the process to `to` and then applies the action's `effects`.
 - Because of that, the effective runtime state is not only the named process state. It is the pair `(process_state, facts)`.
 - This makes the model closer to a finite-state machine with guarded transitions and boolean side effects than to a plain finite-state automaton over states alone.
+
+## Synthesis Modes
+
+- `basic` permits every action that is available to the agent and enabled by the current state and facts.
+- `centralized_best_effort` enumerates bounded joint strategies for all agents and evaluates them against the declared uncertain outcomes. A strategy is memoryless over the explicitly modeled `(process state, facts)`.
+- If a joint strategy reaches every agent goal in every environment scenario, all behaviorally distinct winning strategies are retained.
+- Otherwise, strategies whose successful scenarios are a strict subset of another strategy's successful scenarios are removed.
+- The retained ordered histories are compiled into a prefix automaton. Runtime actions must follow at least one complete retained strategy, so actions from different strategies cannot be mixed arbitrarily.
+
+`possible_outcomes` declares the uncertain results of an action. By default, synthesis evaluates their Cartesian product. Optional `synthesis.environment_scenarios` entries can describe correlated outcomes explicitly. The finite synthesis result is exact for this bounded model; it is not an LTL synthesizer.
