@@ -1,0 +1,346 @@
+process:
+  id: synthetic_best_effort_15_7
+  initial_state: state_000
+  initial_facts:
+    viable: true
+    goal_reached: false
+  max_steps: 15
+states:
+- state_000
+- state_001
+- state_002
+- state_003
+- state_004
+- state_005
+- state_006
+- state_007
+- state_008
+- state_009
+- state_010
+- state_011
+- state_012
+- state_013
+- state_014
+- state_015
+actions:
+- id: action_000_00
+  from: state_000
+  to: state_001
+  preconditions:
+    viable: true
+  effects:
+    viable: true
+  possible_outcomes: []
+- id: action_000_01
+  from: state_000
+  to: state_001
+  preconditions:
+    viable: true
+  effects:
+    viable: true
+  possible_outcomes: []
+- id: action_001_00
+  from: state_001
+  to: state_002
+  preconditions:
+    viable: true
+  effects:
+    viable: true
+  possible_outcomes: []
+- id: action_001_01
+  from: state_001
+  to: state_002
+  preconditions:
+    viable: true
+  effects:
+    viable: true
+  possible_outcomes: []
+- id: action_002_00
+  from: state_002
+  to: state_003
+  preconditions:
+    viable: true
+  effects:
+    viable: true
+  possible_outcomes: []
+- id: action_002_01
+  from: state_002
+  to: state_003
+  preconditions:
+    viable: true
+  effects:
+    viable: false
+  possible_outcomes: []
+- id: action_003_00
+  from: state_003
+  to: state_004
+  preconditions:
+    viable: true
+  effects:
+    viable: true
+  possible_outcomes: []
+- id: action_003_01
+  from: state_003
+  to: state_004
+  preconditions:
+    viable: true
+  effects:
+    viable: false
+  possible_outcomes: []
+- id: action_004_00
+  from: state_004
+  to: state_005
+  preconditions:
+    viable: true
+  effects:
+    viable: true
+  possible_outcomes: []
+- id: action_004_01
+  from: state_004
+  to: state_005
+  preconditions:
+    viable: true
+  effects:
+    viable: false
+  possible_outcomes: []
+- id: action_005_00
+  from: state_005
+  to: state_006
+  preconditions:
+    viable: true
+  effects:
+    viable: true
+  possible_outcomes: []
+- id: action_005_01
+  from: state_005
+  to: state_006
+  preconditions:
+    viable: true
+  effects:
+    viable: false
+  possible_outcomes: []
+- id: action_006_00
+  from: state_006
+  to: state_007
+  preconditions:
+    viable: true
+  effects:
+    viable: true
+  possible_outcomes: []
+- id: action_006_01
+  from: state_006
+  to: state_007
+  preconditions:
+    viable: true
+  effects:
+    viable: true
+  possible_outcomes: []
+- id: action_007_00
+  from: state_007
+  to: state_008
+  preconditions:
+    viable: true
+  effects:
+    viable: true
+  possible_outcomes: []
+- id: action_007_01
+  from: state_007
+  to: state_008
+  preconditions:
+    viable: true
+  effects:
+    viable: false
+  possible_outcomes: []
+- id: action_008_00
+  from: state_008
+  to: state_009
+  preconditions:
+    viable: true
+  effects:
+    viable: true
+  possible_outcomes: []
+- id: action_008_01
+  from: state_008
+  to: state_009
+  preconditions:
+    viable: true
+  effects:
+    viable: false
+  possible_outcomes: []
+- id: action_009_00
+  from: state_009
+  to: state_010
+  preconditions:
+    viable: true
+  effects:
+    viable: true
+  possible_outcomes: []
+- id: action_009_01
+  from: state_009
+  to: state_010
+  preconditions:
+    viable: true
+  effects:
+    viable: false
+  possible_outcomes: []
+- id: action_010_00
+  from: state_010
+  to: state_011
+  preconditions:
+    viable: true
+  effects:
+    viable: true
+  possible_outcomes: []
+- id: action_010_01
+  from: state_010
+  to: state_011
+  preconditions:
+    viable: true
+  effects:
+    viable: true
+  possible_outcomes: []
+- id: action_011_00
+  from: state_011
+  to: state_012
+  preconditions:
+    viable: true
+  effects:
+    viable: true
+  possible_outcomes: []
+- id: action_011_01
+  from: state_011
+  to: state_012
+  preconditions:
+    viable: true
+  effects:
+    viable: false
+  possible_outcomes: []
+- id: action_012_00
+  from: state_012
+  to: state_013
+  preconditions:
+    viable: true
+  effects:
+    viable: true
+  possible_outcomes: []
+- id: action_012_01
+  from: state_012
+  to: state_013
+  preconditions:
+    viable: true
+  effects:
+    viable: false
+  possible_outcomes: []
+- id: action_013_00
+  from: state_013
+  to: state_014
+  preconditions:
+    viable: true
+  effects:
+    viable: true
+  possible_outcomes: []
+- id: action_013_01
+  from: state_013
+  to: state_014
+  preconditions:
+    viable: true
+  effects:
+    viable: false
+  possible_outcomes: []
+- id: action_014_00
+  from: state_014
+  to: state_015
+  preconditions:
+    viable: true
+  effects: {}
+  possible_outcomes:
+  - goal_reached: true
+  - goal_reached: false
+- id: action_014_01
+  from: state_014
+  to: state_015
+  preconditions:
+    viable: true
+  effects: {}
+  possible_outcomes:
+  - goal_reached: true
+  - goal_reached: false
+agents:
+- id: agent_0
+  available_actions:
+  - action_001_00
+  - action_001_01
+  - action_004_00
+  - action_004_01
+  - action_007_00
+  - action_007_01
+  - action_010_00
+  - action_010_01
+  - action_013_00
+  - action_013_01
+  goals:
+  - state: null
+    facts:
+      viable: true
+      goal_reached: true
+- id: agent_1
+  available_actions:
+  - action_002_00
+  - action_002_01
+  - action_005_00
+  - action_005_01
+  - action_008_00
+  - action_008_01
+  - action_011_00
+  - action_011_01
+  - action_014_00
+  - action_014_01
+  goals:
+  - state: null
+    facts:
+      viable: true
+      goal_reached: true
+- id: agent_2
+  available_actions:
+  - action_000_00
+  - action_000_01
+  - action_003_00
+  - action_003_01
+  - action_006_00
+  - action_006_01
+  - action_009_00
+  - action_009_01
+  - action_012_00
+  - action_012_01
+  goals:
+  - state: null
+    facts:
+      viable: true
+      goal_reached: true
+synthesis:
+  mode: centralized_best_effort
+  environment_scenarios:
+  - id: scenario_000
+    outcomes:
+      action_014_00:
+        goal_reached: true
+      action_014_01:
+        goal_reached: false
+  - id: scenario_001
+    outcomes:
+      action_014_00:
+        goal_reached: false
+      action_014_01:
+        goal_reached: true
+  - id: scenario_002
+    outcomes:
+      action_014_00:
+        goal_reached: false
+      action_014_01:
+        goal_reached: true
+  - id: scenario_003
+    outcomes:
+      action_014_00:
+        goal_reached: true
+      action_014_01:
+        goal_reached: false
