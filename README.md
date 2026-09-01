@@ -12,24 +12,9 @@ pip install -e .
 
 Examples are available in the `examples` folder.
 
-## Intended API
-
-```python
-from agentguard import TraceMonitor, load_spec, synthesize_guardrails
-
-spec = load_spec("config.yaml")
-guardrails = synthesize_guardrails(spec)
-
-monitor = TraceMonitor(spec, guardrails)
-
-result = monitor.process(...)
-```
-
-
 
 ## Config Split
 There are two YAML files on purpose.
-
 - A runtime agent configuration for `autom8`. It contains system prompts, model settings, and tool names.
 - A guardrail specification for `agentguard`.
   It also contains the booking demo inputs and simulated external responses so the scenario can be reviewed in one place.
