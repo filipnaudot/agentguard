@@ -19,4 +19,4 @@ With `centralized_best_effort`, the strategy synthesis only permits actions that
 The finite synthesizer evaluates complete joint strategies over the declared process state and facts against every environment scenario.
 It then compiles the retained ordered histories into a runtime guardrail automaton.
 
-The benchmark reports joint goals reached, safe failures, unsafe goal reaches, step-limit reached runs, permitted strategically inferior routes, blocked calls, and average tool calls.
+The benchmark reports joint goals reached, safe failures, unsafe goal reaches, step-limit reached runs, permitted strategically inferior routes, executed Trace violations, blocked calls, and average tool calls.

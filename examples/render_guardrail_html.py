@@ -9,6 +9,25 @@ import yaml
 
 DEFAULT_SPEC_PATH = Path("booking_guardrail_config.yaml")
 DEFAULT_OUTPUT_PATH = Path("guardrail_rules.html")
+AGENT_COLORS = [("#dbeafe", "#2563eb"),
+                ("#dcfce7", "#16a34a"),
+                ("#fef3c7", "#d97706"),
+                ("#fce7f3", "#db2777"),
+                ("#ede9fe", "#7c3aed"),
+                ("#cffafe", "#0891b2")]
+SHARED_COLOR = ("#f3f4f6", "#4b5563")
+TERMINAL_COLOR = ("#e5e7eb", "#6b7280")
+
+
+def _state_owners(spec: dict) -> dict[str, set[str]]:
+    action_owners: dict[str, set[str]] = {}
+    for agent in spec["agents"]:
+        for action_id in agent["available_actions"]:
+            action_owners.setdefault(action_id, set()).add(agent["id"])
+    state_owners = {state: set() for state in spec["states"]}
+    for action in spec["actions"]:
+        state_owners[action["from"]].update(action_owners.get(action["id"], set()))
+    return state_owners
 
 
 def _build_mermaid(spec: dict) -> str:
@@ -16,11 +35,48 @@ def _build_mermaid(spec: dict) -> str:
     lines = ["stateDiagram-v2", f"    [*] --> {process['initial_state']}"]
     for action in spec["actions"]:
         lines.append(f"    {action['from']} --> {action['to']}: {action['id']}")
+    state_owners = _state_owners(spec)
+    for agent_index, agent in enumerate(spec["agents"]):
+        fill_color, stroke_color = AGENT_COLORS[agent_index % len(AGENT_COLORS)]
+        lines.append(f"    classDef agent_{agent_index} fill:{fill_color},stroke:{stroke_color},color:#111827")
+        agent_states = [state for state, owners in state_owners.items() if owners == {agent['id']}]
+        if agent_states:
+            lines.append(f"    class {','.join(agent_states)} agent_{agent_index}")
+    shared_states = [state for state, owners in state_owners.items() if len(owners) > 1]
+    if shared_states:
+        fill_color, stroke_color = SHARED_COLOR
+        lines.append(f"    classDef shared fill:{fill_color},stroke:{stroke_color},color:#111827,stroke-width:3px")
+        lines.append(f"    class {','.join(shared_states)} shared")
+    states_with_outgoing_actions = {action["from"] for action in spec["actions"]}
+    terminal_states = [state for state in spec["states"] if state not in states_with_outgoing_actions]
+    if terminal_states:
+        fill_color, stroke_color = TERMINAL_COLOR
+        lines.append(f"    classDef terminal fill:{fill_color},stroke:{stroke_color},color:#111827")
+        lines.append(f"    class {','.join(terminal_states)} terminal")
     return "\n".join(lines)
+
+
+def _build_legend(spec: dict) -> str:
+    legend_items = []
+    for agent_index, agent in enumerate(spec["agents"]):
+        fill_color, stroke_color = AGENT_COLORS[agent_index % len(AGENT_COLORS)]
+        color_swatch = f'<span class="legend-color" style="background:{fill_color}; border-color:{stroke_color}"></span>'
+        legend_items.append(f'<span class="legend-item">{color_swatch}{html.escape(agent["id"])}</span>')
+    if any(len(owners) > 1 for owners in _state_owners(spec).values()):
+        fill_color, stroke_color = SHARED_COLOR
+        color_swatch = f'<span class="legend-color" style="background:{fill_color}; border-color:{stroke_color}"></span>'
+        legend_items.append(f'<span class="legend-item">{color_swatch}shared</span>')
+    states_with_outgoing_actions = {action["from"] for action in spec["actions"]}
+    if any(state not in states_with_outgoing_actions for state in spec["states"]):
+        fill_color, stroke_color = TERMINAL_COLOR
+        color_swatch = f'<span class="legend-color" style="background:{fill_color}; border-color:{stroke_color}"></span>'
+        legend_items.append(f'<span class="legend-item">{color_swatch}terminal state</span>')
+    return "".join(legend_items)
 
 
 def render_html(spec: dict) -> str:
     mermaid_diagram = html.escape(_build_mermaid(spec))
+    legend = _build_legend(spec)
     return f"""<!doctype html>
               <html lang="en">
               <head>
@@ -46,11 +102,30 @@ def render_html(spec: dict) -> str:
                     border-radius: 12px;
                     padding: 24px;
                   }}
+                  .legend {{
+                    display: flex;
+                    flex-wrap: wrap;
+                    gap: 12px;
+                    margin-bottom: 20px;
+                  }}
+                  .legend-item {{
+                    display: inline-flex;
+                    align-items: center;
+                    gap: 6px;
+                  }}
+                  .legend-color {{
+                    width: 16px;
+                    height: 16px;
+                    border: 2px solid;
+                    border-radius: 4px;
+                  }}
                 </style>
               </head>
               <body>
                 <main>
                   <h1>{html.escape(spec["process"]["id"])}</h1>
+                  <p>State responsibility, based on the agent that owns each state's outgoing actions:</p>
+                  <div class="legend">{legend}</div>
                   <div class="mermaid">
                     {mermaid_diagram}
                   </div>
