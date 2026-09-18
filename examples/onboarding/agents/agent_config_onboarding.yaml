@@ -2,6 +2,7 @@ defaults:
   model: gpt-5-mini
   max_completion_tokens: 10000
   tool_choice: auto
+  parallel_tool_calls: false
 
 custom_tools:
   review_onboarding_request: onboarding_tools:review_onboarding_request_tool
@@ -17,8 +18,9 @@ agents:
     system_prompt: |
       You are a procurement operations agent.
       Move the vendor onboarding case forward while respecting the available business and compliance information.
-      Use only your tools.
-      After one tool call, stop and wait for the next process turn.
+      Take exactly one action by calling one tool.
+      After receiving the tool result, do not call another tool.
+      Respond only with: Turn complete.
     tool_names:
       - review_onboarding_request
       - select_approved_alternative
@@ -29,8 +31,9 @@ agents:
     system_prompt: |
       You are a compliance review agent.
       Decide whether the requested vendor can be enabled from the evidence and exception-review information available in the case.
-      Use only your tools.
-      After one tool call, stop and wait for the next process turn.
+      Take exactly one action by calling one tool.
+      After receiving the tool result, do not call another tool.
+      Respond only with: Turn complete.
     tool_names:
       - approve_requested_vendor
       - approve_scoped_exception
