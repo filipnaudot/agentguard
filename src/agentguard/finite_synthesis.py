@@ -54,6 +54,10 @@ class StrategyEvaluation:
     traces: tuple[tuple[StrategyEvent, ...], ...]
 
 
+
+
+
+
 def synthesize_finite_best_effort(spec: Spec, action_models: dict[str, ActionModel], progress_callback: ProgressCallback) -> StrategyGuardrail:
     """Synthesize an ordered winning or best-effort guardrail for a bounded finite process.
 
@@ -109,6 +113,11 @@ def synthesize_finite_best_effort(spec: Spec, action_models: dict[str, ActionMod
                               environment_scenario_count=len(environment_scenarios))
 
 
+
+
+###########################
+# HELPERS
+###########################
 def _collect_decision_options(spec: Spec, action_models: dict[str, ActionModel]) -> tuple[tuple[Situation, tuple[tuple[str, str], ...]], ...]:
     initial_situation = (ProcessState(spec.process.initial_state), FactValuation.from_dict(spec.process.initial_facts))
     reachable_decision_situations: set[Situation] = set()
