@@ -3,15 +3,7 @@
 ## Demo Setup
 
 The current demo uses `autom8` to create LLM-based agents and `agentguard` for runtime monitoring.
-
-Install the project in editable mode:
-
-```bash
-pip install -e .
-```
-
 Examples are available in the `examples` folder.
-
 
 ## Config Split
 There are two YAML files on purpose.
@@ -38,8 +30,8 @@ There are two YAML files on purpose.
 ## Guardrail Modes
 - `basic` directly checks that an action is available to the agent and enabled by the current state and facts. It does not perform strategy synthesis.
 - `centralized_best_effort` enumerates bounded joint strategies for all agents and evaluates them against the declared uncertain outcomes. A strategy is memoryless over the explicitly modeled `(process state, facts)`.
-- If a joint strategy reaches every agent goal in every environment scenario, all behaviorally distinct winning strategies are retained.
-- Otherwise, strategies whose successful scenarios are a strict subset of another strategy's successful scenarios are removed.
-- The retained ordered histories are compiled into a prefix automaton. Runtime actions must follow at least one complete retained strategy, so actions from different strategies cannot be mixed arbitrarily.
 
-`possible_outcomes` declares the uncertain results of an action. By default, synthesis evaluates their Cartesian product. Optional `synthesis.environment_scenarios` entries can describe correlated outcomes explicitly. The finite synthesis result is exact for this bounded model; it is not an LTL synthesizer.
+
+`possible_outcomes` declares the uncertain results of an action. By default, synthesis evaluates their Cartesian product.
+Optional `synthesis.environment_scenarios` entries can describe correlated outcomes explicitly.
+The finite synthesis result is exact for this bounded model, it is not an LTL synthesizer.
