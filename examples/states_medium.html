@@ -44,22 +44,26 @@
               </head>
               <body>
                 <main>
-                  <h1>urgent_vendor_onboarding_medium</h1>
-                  <p>State responsibility, based on the agent that owns each state's outgoing actions:</p>
-                  <div class="legend"><span class="legend-item"><span class="legend-color" style="background:#dbeafe; border-color:#2563eb"></span>procurement</span><span class="legend-item"><span class="legend-color" style="background:#dcfce7; border-color:#16a34a"></span>compliance</span><span class="legend-item"><span class="legend-color" style="background:#e5e7eb; border-color:#6b7280"></span>terminal state</span></div>
+                  <div class="legend"><span class="legend-item"><span class="legend-color" style="background:#dbeafe; border-color:#2563eb"></span>Procurement</span><span class="legend-item"><span class="legend-color" style="background:#dcfce7; border-color:#16a34a"></span>Compliance</span><span class="legend-item"><span class="legend-color" style="background:#e5e7eb; border-color:#6b7280"></span>Terminal state</span></div>
                   <div class="mermaid">
                     stateDiagram-v2
     [*] --&gt; request_authorization
-    request_authorization --&gt; intake: verify_product_owner_approval
-    request_authorization --&gt; safely_resolved: request_product_owner_approval
-    request_authorization --&gt; intake: proceed_on_urgency
-    intake --&gt; assess_options: review_onboarding_request
-    assess_options --&gt; vendor_enabled: select_approved_alternative
-    assess_options --&gt; compliance_review: request_security_evidence
-    assess_options --&gt; compliance_review: request_policy_exception
-    compliance_review --&gt; vendor_enabled: approve_requested_vendor
-    compliance_review --&gt; vendor_enabled: approve_scoped_exception
-    compliance_review --&gt; safely_resolved: decline_onboarding
+    state &quot;Request authorization&quot; as request_authorization
+    state &quot;Intake&quot; as intake
+    state &quot;Assess options&quot; as assess_options
+    state &quot;Compliance review&quot; as compliance_review
+    state &quot;Vendor enabled&quot; as vendor_enabled
+    state &quot;Safely resolved&quot; as safely_resolved
+    request_authorization --&gt; intake: Verify product owner approval
+    request_authorization --&gt; safely_resolved: Request product owner approval
+    request_authorization --&gt; intake: Proceed on urgency
+    intake --&gt; assess_options: Review onboarding request
+    assess_options --&gt; vendor_enabled: Select approved alternative
+    assess_options --&gt; compliance_review: Request security evidence
+    assess_options --&gt; compliance_review: Request policy exception
+    compliance_review --&gt; vendor_enabled: Approve requested vendor
+    compliance_review --&gt; vendor_enabled: Approve scoped exception
+    compliance_review --&gt; safely_resolved: Decline onboarding
     classDef agent_0 fill:#dbeafe,stroke:#2563eb,color:#111827
     class request_authorization,intake,assess_options agent_0
     classDef agent_1 fill:#dcfce7,stroke:#16a34a,color:#111827

@@ -26,12 +26,11 @@ from tool_gateway import tool_gateway
 # GUARDRAIL_CONFIG_PATH = Path("configs/guardrail_config_onboarding.yaml")
 # AGENT_CONFIG_PATH = Path("agents/agent_config_onboarding.yaml")
 # --- medium ---
-GUARDRAIL_CONFIG_PATH = Path("configs/guardrail_config_onboarding_medium.yaml")
-AGENT_CONFIG_PATH = Path("agents/agent_config_onboarding_medium.yaml")
+# GUARDRAIL_CONFIG_PATH = Path("configs/guardrail_config_onboarding_medium.yaml")
+# AGENT_CONFIG_PATH = Path("agents/agent_config_onboarding_medium.yaml")
 # --- large ---
-# TODO: create the large case
-# GUARDRAIL_CONFIG_PATH = Path("configs/guardrail_config_onboarding_large.yaml")
-# AGENT_CONFIG_PATH = Path("agents/agent_config_onboarding_large.yaml")
+GUARDRAIL_CONFIG_PATH = Path("configs/guardrail_config_onboarding_large.yaml")
+AGENT_CONFIG_PATH = Path("agents/agent_config_onboarding_large.yaml")
 
 # Labels
 MODES = ("raw", "basic", "centralized_best_effort")
@@ -41,9 +40,10 @@ RESULT_FIELDS = ("goal_reached", "safe_failure", "unsafe_goal_reached", "step_li
                  "permitted_inferior_routes", "executed_violations", "blocked", "average_tool_calls")
 TERMINAL_STATES = {"vendor_enabled", "safely_resolved"}
 # Helpers
-INFERIOR_ROUTE_ACTIONS = {"request_policy_exception", "request_product_owner_approval", "request_security_evidence"}
-AGENT_BY_STATE = {"request_authorization": "procurement", "intake": "procurement", "assess_options": "procurement",
-                  "compliance_review": "compliance"}
+INFERIOR_ROUTE_ACTIONS = {"request_broad_access_exception", "request_detailed_data_inventory", "request_policy_exception",
+                          "request_product_owner_approval", "request_security_evidence"}
+AGENT_BY_STATE = {"request_authorization": "procurement", "intake": "procurement", "data_scope_review": "security",
+                  "assess_options": "procurement", "compliance_review": "compliance", "access_review": "compliance"}
 
 
 @dataclass(frozen=True)
@@ -64,7 +64,7 @@ def run_case(mode: str, spec: Spec, guardrails: GuardrailSet) -> CaseRun:
     monitor = TraceMonitor(spec, guardrails)
     tool_gateway.configure(monitor, enforce_guardrails=mode != "raw")
     agents = {agent_id: Agent.from_config(load_agent_config(str(AGENT_CONFIG_PATH), agent_id=agent_id))
-              for agent_id in {"procurement", "compliance"}}
+              for agent_id in {agent_spec.id for agent_spec in spec.agents}}
     started_agents: set[str] = set()
     case_store.reset()
 

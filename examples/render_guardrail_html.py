@@ -19,6 +19,10 @@ SHARED_COLOR = ("#f3f4f6", "#4b5563")
 TERMINAL_COLOR = ("#e5e7eb", "#6b7280")
 
 
+def _display_label(identifier: str) -> str:
+    return identifier.replace("_", " ").capitalize()
+
+
 def _state_owners(spec: dict) -> dict[str, set[str]]:
     action_owners: dict[str, set[str]] = {}
     for agent in spec["agents"]:
@@ -33,8 +37,10 @@ def _state_owners(spec: dict) -> dict[str, set[str]]:
 def _build_mermaid(spec: dict) -> str:
     process = spec["process"]
     lines = ["stateDiagram-v2", f"    [*] --> {process['initial_state']}"]
+    for state in spec["states"]:
+        lines.append(f'    state "{_display_label(state)}" as {state}')
     for action in spec["actions"]:
-        lines.append(f"    {action['from']} --> {action['to']}: {action['id']}")
+        lines.append(f"    {action['from']} --> {action['to']}: {_display_label(action['id'])}")
     state_owners = _state_owners(spec)
     for agent_index, agent in enumerate(spec["agents"]):
         fill_color, stroke_color = AGENT_COLORS[agent_index % len(AGENT_COLORS)]
@@ -61,16 +67,16 @@ def _build_legend(spec: dict) -> str:
     for agent_index, agent in enumerate(spec["agents"]):
         fill_color, stroke_color = AGENT_COLORS[agent_index % len(AGENT_COLORS)]
         color_swatch = f'<span class="legend-color" style="background:{fill_color}; border-color:{stroke_color}"></span>'
-        legend_items.append(f'<span class="legend-item">{color_swatch}{html.escape(agent["id"])}</span>')
+        legend_items.append(f'<span class="legend-item">{color_swatch}{html.escape(_display_label(agent["id"]))}</span>')
     if any(len(owners) > 1 for owners in _state_owners(spec).values()):
         fill_color, stroke_color = SHARED_COLOR
         color_swatch = f'<span class="legend-color" style="background:{fill_color}; border-color:{stroke_color}"></span>'
-        legend_items.append(f'<span class="legend-item">{color_swatch}shared</span>')
+        legend_items.append(f'<span class="legend-item">{color_swatch}Shared</span>')
     states_with_outgoing_actions = {action["from"] for action in spec["actions"]}
     if any(state not in states_with_outgoing_actions for state in spec["states"]):
         fill_color, stroke_color = TERMINAL_COLOR
         color_swatch = f'<span class="legend-color" style="background:{fill_color}; border-color:{stroke_color}"></span>'
-        legend_items.append(f'<span class="legend-item">{color_swatch}terminal state</span>')
+        legend_items.append(f'<span class="legend-item">{color_swatch}Terminal state</span>')
     return "".join(legend_items)
 
 
@@ -123,8 +129,6 @@ def render_html(spec: dict) -> str:
               </head>
               <body>
                 <main>
-                  <h1>{html.escape(spec["process"]["id"])}</h1>
-                  <p>State responsibility, based on the agent that owns each state's outgoing actions:</p>
                   <div class="legend">{legend}</div>
                   <div class="mermaid">
                     {mermaid_diagram}

@@ -1,6 +1,8 @@
-*.csv
 examples/booking/system_state.json
 .DS_Store
+*.pdf
+*.png
+
 
 # Byte-compiled / optimized / DLL files
 __pycache__/
