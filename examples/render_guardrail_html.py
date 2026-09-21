@@ -67,7 +67,7 @@ def _build_legend(spec: dict) -> str:
     for agent_index, agent in enumerate(spec["agents"]):
         fill_color, stroke_color = AGENT_COLORS[agent_index % len(AGENT_COLORS)]
         color_swatch = f'<span class="legend-color" style="background:{fill_color}; border-color:{stroke_color}"></span>'
-        legend_items.append(f'<span class="legend-item">{color_swatch}{html.escape(_display_label(agent["id"]))}</span>')
+        legend_items.append(f'<span class="legend-item">{color_swatch}{html.escape(_display_label(agent["id"]+" agent"))}</span>')
     if any(len(owners) > 1 for owners in _state_owners(spec).values()):
         fill_color, stroke_color = SHARED_COLOR
         color_swatch = f'<span class="legend-color" style="background:{fill_color}; border-color:{stroke_color}"></span>'
