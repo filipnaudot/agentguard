@@ -62,7 +62,7 @@ def main() -> None:
             for outcome in included_outcomes:
                 percentages_by_outcome[outcome].append(100 * int(result[outcome]) / total)
 
-    plt.rcParams.update({"font.size": 8.5, "axes.labelsize": 9, "legend.fontsize": 8, "hatch.linewidth": 0.6})
+    plt.rcParams.update({"font.size": 8.5, "axes.labelsize": 9, "legend.fontsize": 10, "hatch.linewidth": 0.6})
     figure, (axis, violation_axis) = plt.subplots(2, 1, figsize=(7.0, 3.3), sharex=True,
                                                   gridspec_kw={"height_ratios": [4.2, 1.0], "hspace": 0.08})
     bottoms = [0.0] * len(bar_positions)
@@ -105,11 +105,11 @@ def main() -> None:
     for bar_position, violations in zip(bar_positions, violations_per_run):
         if violations > 0:
             violation_axis.annotate(f"{violations:.2f}", xy=(bar_position, violations), xytext=(0, 5), textcoords="offset points",
-                                    ha="center", va="bottom", color="black", fontsize=7, fontweight="bold")
+                                    ha="center", va="bottom", color="black", fontsize=7.5, fontweight="bold")
 
     violation_axis.set_xticks(bar_positions, [MODE_LABELS[mode] for _ in CASE_FILES for mode in MODES])
     violation_axis.tick_params(axis="x", labelsize=7.5, length=0, pad=4)
-    violation_axis.set_ylabel("Violations / run", fontsize=7)
+    violation_axis.set_ylabel("Violations / run", fontsize=9)
     violation_axis.set_ylim(0, max(0.1, max(violations_per_run) * 1.35))
     violation_axis.yaxis.set_major_locator(MaxNLocator(nbins=3))
     violation_axis.grid(axis="y", color="#E3E3E3", linewidth=0.5, zorder=0)
@@ -122,9 +122,9 @@ def main() -> None:
         violation_axis.text(group_center, -0.68, case_label, transform=violation_axis.get_xaxis_transform(), ha="center", va="top",
                             fontsize=9, fontweight="bold")
 
-    run_counts = set(totals)
-    if len(run_counts) == 1:
-        axis.text(1.0, 1.035, f"{totals[0]} runs per mode", transform=axis.transAxes, ha="right", va="bottom", color="black", fontsize=7.5)
+    # run_counts = set(totals)
+    # if len(run_counts) == 1:
+    #     axis.text(1.0, 1.035, f"{totals[0]} runs per mode", transform=axis.transAxes, ha="right", va="bottom", color="black", fontsize=10)
     axis.legend(loc="lower left", bbox_to_anchor=(0.0, 1.01), ncol=len(included_outcomes), frameon=False, borderaxespad=0.0,
                 handlelength=1.5, columnspacing=1.4)
     figure.subplots_adjust(left=0.10, right=0.995, top=0.84, bottom=0.23)
