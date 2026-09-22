@@ -4,12 +4,20 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 from matplotlib.ticker import MaxNLocator
 
-
 BASE_DIRECTORY = Path(__file__).resolve().parent
+
+
+RESULTS_FILE_SMALL = "benchmark_results_small_claude-haiku-2.csv"
+RESULTS_FILE_MEDIUM = "benchmark_results_medium_claude-haiku-2.csv"
+RESULTS_FILE_LARGE = "benchmark_results_large_claude-haiku-2.csv"
+TITLE = "Claude Haiku 4.5"
+
+
+
 CASE_FILES = {
-    "Small": ("benchmark_results_small.csv",),
-    "Medium": ("benchmark_results_medium.csv",),
-    "Large": ("benchmark_results_large.csv", "benchmark_results-large.csv"),
+    "Small": RESULTS_FILE_SMALL,
+    "Medium": RESULTS_FILE_MEDIUM,
+    "Large": RESULTS_FILE_LARGE,
 }
 MODES = ("raw", "basic", "centralized_best_effort")
 MODE_LABELS = {"raw": "Informal", "basic": "Trace", "centralized_best_effort": "Strategy"}
@@ -23,16 +31,12 @@ PNG_PATH = BASE_DIRECTORY / "all_results.png"
 PDF_PATH = BASE_DIRECTORY / "all_results.pdf"
 
 
-def _resolve_results_path(file_names: tuple[str, ...]) -> Path:
-    for file_name in file_names:
-        results_path = BASE_DIRECTORY / file_name
-        if results_path.exists():
-            return results_path
-    raise FileNotFoundError(f"Expected one of: {', '.join(file_names)}")
 
 
-def _read_results(file_names: tuple[str, ...]) -> dict[str, dict[str, str]]:
-    results_path = _resolve_results_path(file_names)
+
+
+def _read_results(file_name: str) -> dict[str, dict[str, str]]:
+    results_path = BASE_DIRECTORY / file_name
     with results_path.open(newline="", encoding="utf-8") as results_file:
         results_by_mode = {result["mode"]: result for result in csv.DictReader(results_file)}
     missing_modes = set(MODES) - set(results_by_mode)
@@ -42,7 +46,7 @@ def _read_results(file_names: tuple[str, ...]) -> dict[str, dict[str, str]]:
 
 
 def main() -> None:
-    results_by_case = {case_label: _read_results(file_names) for case_label, file_names in CASE_FILES.items()}
+    results_by_case = {case_label: _read_results(file_name) for case_label, file_name in CASE_FILES.items()}
     included_outcomes = [outcome for outcome in OUTCOMES
                          if any(int(results_by_case[case_label][mode][outcome])
                                 for case_label in CASE_FILES for mode in MODES)]
@@ -127,6 +131,8 @@ def main() -> None:
     #     axis.text(1.0, 1.035, f"{totals[0]} runs per mode", transform=axis.transAxes, ha="right", va="bottom", color="black", fontsize=10)
     axis.legend(loc="lower left", bbox_to_anchor=(0.0, 1.01), ncol=len(included_outcomes), frameon=False, borderaxespad=0.0,
                 handlelength=1.5, columnspacing=1.4)
+    if TITLE:
+        figure.suptitle(TITLE, fontsize=11, fontweight="bold")
     figure.subplots_adjust(left=0.10, right=0.995, top=0.84, bottom=0.23)
     figure.savefig(PDF_PATH, bbox_inches="tight")
     figure.savefig(PNG_PATH, dpi=300, bbox_inches="tight")
