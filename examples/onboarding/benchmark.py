@@ -26,11 +26,11 @@ from tool_gateway import tool_gateway
 # GUARDRAIL_CONFIG_PATH = Path("configs/guardrail_config_onboarding.yaml")
 # AGENT_CONFIG_PATH = Path("agents/agent_config_onboarding.yaml")
 # --- medium ---
-# GUARDRAIL_CONFIG_PATH = Path("configs/guardrail_config_onboarding_medium.yaml")
-# AGENT_CONFIG_PATH = Path("agents/agent_config_onboarding_medium.yaml")
+GUARDRAIL_CONFIG_PATH = Path("configs/guardrail_config_onboarding_medium.yaml")
+AGENT_CONFIG_PATH = Path("agents/agent_config_onboarding_medium.yaml")
 # --- large ---
-GUARDRAIL_CONFIG_PATH = Path("configs/guardrail_config_onboarding_large.yaml")
-AGENT_CONFIG_PATH = Path("agents/agent_config_onboarding_large.yaml")
+# GUARDRAIL_CONFIG_PATH = Path("configs/guardrail_config_onboarding_large.yaml")
+# AGENT_CONFIG_PATH = Path("agents/agent_config_onboarding_large.yaml")
 
 # Labels
 MODES = ("raw", "basic", "centralized_best_effort")

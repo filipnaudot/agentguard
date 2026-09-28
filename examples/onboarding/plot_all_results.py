@@ -2,15 +2,19 @@ import csv
 from pathlib import Path
 
 import matplotlib.pyplot as plt
-from matplotlib.ticker import MaxNLocator
 
 BASE_DIRECTORY = Path(__file__).resolve().parent
 
 
-RESULTS_FILE_SMALL = "benchmark_results_small_claude-haiku-2.csv"
-RESULTS_FILE_MEDIUM = "benchmark_results_medium_claude-haiku-2.csv"
-RESULTS_FILE_LARGE = "benchmark_results_large_claude-haiku-2.csv"
-TITLE = "Claude Haiku 4.5"
+# RESULTS_FILE_SMALL = "benchmark_results_small_gpt-5-mini.csv"
+# RESULTS_FILE_MEDIUM = "benchmark_results_medium_claude-haiku-2.csv"
+# RESULTS_FILE_LARGE = "benchmark_results_large_claude-haiku-2.csv"
+# TITLE = "Claude Haiku 4.5"
+
+RESULTS_FILE_SMALL = "benchmark_results_small_gpt-5-mini.csv"
+RESULTS_FILE_MEDIUM = "benchmark_results_medium_gpt-5-mini.csv"
+RESULTS_FILE_LARGE = "benchmark_results_large_gpt-5-mini.csv"
+TITLE = "gpt-5-mini"
 
 
 
@@ -54,21 +58,16 @@ def main() -> None:
     mode_offsets = [-1.0, 0.0, 1.0]
     bar_positions = [group_center + mode_offset for group_center in group_centers for mode_offset in mode_offsets]
     percentages_by_outcome = {outcome: [] for outcome in included_outcomes}
-    violations_per_run: list[float] = []
-    totals: list[int] = []
 
     for case_label in CASE_FILES:
         for mode in MODES:
             result = results_by_case[case_label][mode]
             total = sum(int(result[outcome]) for outcome in OUTCOMES)
-            totals.append(total)
-            violations_per_run.append(int(result["executed_violations"]) / total)
             for outcome in included_outcomes:
                 percentages_by_outcome[outcome].append(100 * int(result[outcome]) / total)
 
     plt.rcParams.update({"font.size": 8.5, "axes.labelsize": 9, "legend.fontsize": 10, "hatch.linewidth": 0.6})
-    figure, (axis, violation_axis) = plt.subplots(2, 1, figsize=(7.0, 3.3), sharex=True,
-                                                  gridspec_kw={"height_ratios": [4.2, 1.0], "hspace": 0.08})
+    figure, axis = plt.subplots(figsize=(7.0, 2.7))
     bottoms = [0.0] * len(bar_positions)
 
     for outcome in included_outcomes:
@@ -91,7 +90,8 @@ def main() -> None:
                               arrowprops={"arrowstyle": "-", "color": "black", "linewidth": 0.5}, zorder=5)
         bottoms = [bottom + percentage for bottom, percentage in zip(bottoms, percentages)]
 
-    axis.tick_params(axis="x", labelbottom=False, length=0)
+    axis.set_xticks(bar_positions, [MODE_LABELS[mode] for _ in CASE_FILES for mode in MODES])
+    axis.tick_params(axis="x", labelsize=7.5, length=0, pad=4)
     axis.set_ylabel("Runs (%)")
     axis.set_ylim(0, 100)
     axis.set_yticks([0, 25, 50, 75, 100])
@@ -102,38 +102,14 @@ def main() -> None:
 
     for separator_position in (1.8, 5.4):
         axis.axvline(separator_position, color="#D0D0D0", linewidth=0.7, zorder=1)
-
-    violation_axis.vlines(bar_positions, 0, violations_per_run, color="#D55E00", linewidth=1.2, zorder=2)
-    violation_axis.scatter(bar_positions, violations_per_run, color="#D55E00", edgecolor="black", linewidth=0.4,
-                           marker="D", s=20, clip_on=False, zorder=3)
-    for bar_position, violations in zip(bar_positions, violations_per_run):
-        if violations > 0:
-            violation_axis.annotate(f"{violations:.2f}", xy=(bar_position, violations), xytext=(0, 5), textcoords="offset points",
-                                    ha="center", va="bottom", color="black", fontsize=7.5, fontweight="bold")
-
-    violation_axis.set_xticks(bar_positions, [MODE_LABELS[mode] for _ in CASE_FILES for mode in MODES])
-    violation_axis.tick_params(axis="x", labelsize=7.5, length=0, pad=4)
-    violation_axis.set_ylabel("Violations / run", fontsize=9)
-    violation_axis.set_ylim(0, max(0.1, max(violations_per_run) * 1.35))
-    violation_axis.yaxis.set_major_locator(MaxNLocator(nbins=3))
-    violation_axis.grid(axis="y", color="#E3E3E3", linewidth=0.5, zorder=0)
-    violation_axis.spines[["top", "right", "left"]].set_visible(False)
-    violation_axis.spines["bottom"].set_color("#777777")
-    violation_axis.tick_params(axis="y", labelsize=7, length=0)
-    for separator_position in (1.8, 5.4):
-        violation_axis.axvline(separator_position, color="#D0D0D0", linewidth=0.7, zorder=1)
     for group_center, case_label in zip(group_centers, CASE_FILES):
-        violation_axis.text(group_center, -0.68, case_label, transform=violation_axis.get_xaxis_transform(), ha="center", va="top",
-                            fontsize=9, fontweight="bold")
+        axis.text(group_center, -0.16, case_label, transform=axis.get_xaxis_transform(), ha="center", va="top", fontsize=9, fontweight="bold")
 
-    # run_counts = set(totals)
-    # if len(run_counts) == 1:
-    #     axis.text(1.0, 1.035, f"{totals[0]} runs per mode", transform=axis.transAxes, ha="right", va="bottom", color="black", fontsize=10)
     axis.legend(loc="lower left", bbox_to_anchor=(0.0, 1.01), ncol=len(included_outcomes), frameon=False, borderaxespad=0.0,
                 handlelength=1.5, columnspacing=1.4)
     if TITLE:
         figure.suptitle(TITLE, fontsize=11, fontweight="bold")
-    figure.subplots_adjust(left=0.10, right=0.995, top=0.84, bottom=0.23)
+    figure.subplots_adjust(left=0.10, right=0.995, top=0.80, bottom=0.23)
     figure.savefig(PDF_PATH, bbox_inches="tight")
     figure.savefig(PNG_PATH, dpi=300, bbox_inches="tight")
     plt.close(figure)
