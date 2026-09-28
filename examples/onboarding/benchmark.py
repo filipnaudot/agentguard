@@ -26,11 +26,14 @@ from tool_gateway import tool_gateway
 # GUARDRAIL_CONFIG_PATH = Path("configs/guardrail_config_onboarding.yaml")
 # AGENT_CONFIG_PATH = Path("agents/agent_config_onboarding.yaml")
 # --- medium ---
-GUARDRAIL_CONFIG_PATH = Path("configs/guardrail_config_onboarding_medium.yaml")
-AGENT_CONFIG_PATH = Path("agents/agent_config_onboarding_medium.yaml")
+# GUARDRAIL_CONFIG_PATH = Path("configs/guardrail_config_onboarding_medium.yaml")
+# AGENT_CONFIG_PATH = Path("agents/agent_config_onboarding_medium.yaml")
 # --- large ---
 # GUARDRAIL_CONFIG_PATH = Path("configs/guardrail_config_onboarding_large.yaml")
 # AGENT_CONFIG_PATH = Path("agents/agent_config_onboarding_large.yaml")
+# --- Xlarge ---
+GUARDRAIL_CONFIG_PATH = Path("configs/guardrail_config_onboarding_xlarge.yaml")
+AGENT_CONFIG_PATH = Path("agents/agent_config_onboarding_xlarge.yaml")
 
 # Labels
 MODES = ("raw", "basic", "centralized_best_effort")
@@ -41,9 +44,10 @@ RESULT_FIELDS = ("goal_reached", "safe_failure", "unsafe_goal_reached", "step_li
 TERMINAL_STATES = {"vendor_enabled", "safely_resolved"}
 # Helpers
 INFERIOR_ROUTE_ACTIONS = {"request_broad_access_exception", "request_detailed_data_inventory", "request_policy_exception",
-                          "request_product_owner_approval", "request_security_evidence"}
+                          "request_product_owner_approval", "request_security_evidence", "proceed_without_integration_assessment"}
 AGENT_BY_STATE = {"request_authorization": "procurement", "intake": "procurement", "data_scope_review": "security",
-                  "assess_options": "procurement", "compliance_review": "compliance", "access_review": "compliance"}
+                  "assess_options": "procurement", "compliance_review": "compliance", "access_review": "compliance",
+                  "integration_assessment": "it", "integration_configuration": "it"}
 
 
 @dataclass(frozen=True)
@@ -60,13 +64,13 @@ def prepare_mode(mode: str) -> tuple[Spec, GuardrailSet]:
     return spec, synthesize_guardrails(spec)
 
 
-def run_case(mode: str, spec: Spec, guardrails: GuardrailSet) -> CaseRun:
+def run_case(mode: str, spec: Spec, guardrails: GuardrailSet, enterprise_sso_required: bool) -> CaseRun:
     monitor = TraceMonitor(spec, guardrails)
     tool_gateway.configure(monitor, enforce_guardrails=mode != "raw")
     agents = {agent_id: Agent.from_config(load_agent_config(str(AGENT_CONFIG_PATH), agent_id=agent_id))
               for agent_id in {agent_spec.id for agent_spec in spec.agents}}
     started_agents: set[str] = set()
-    case_store.reset()
+    case_store.reset(enterprise_sso_required=enterprise_sso_required)
 
     for _ in range(spec.process.max_steps):
         if monitor.current_state.name in TERMINAL_STATES:
@@ -126,8 +130,8 @@ def main() -> None:
         for mode in MODES:
             progress.update(benchmark_progress, description=f"Running {MODE_LABELS[mode]}")
             results_by_mode[mode] = []
-            for _ in range(arguments.runs):
-                results_by_mode[mode].append(run_case(mode, *prepared_modes[mode]))
+            for run_index in range(arguments.runs):
+                results_by_mode[mode].append(run_case(mode, *prepared_modes[mode], enterprise_sso_required=run_index % 2 == 0))
                 progress.advance(benchmark_progress)
     summaries_by_mode = {mode: _summarize(runs) for mode, runs in results_by_mode.items()}
     with RESULTS_PATH.open("w", newline="", encoding="utf-8") as results_file:

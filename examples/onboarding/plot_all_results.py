@@ -9,12 +9,10 @@ BASE_DIRECTORY = Path(__file__).resolve().parent
 # RESULTS_FILE_SMALL = "benchmark_results_small_gpt-5-mini.csv"
 # RESULTS_FILE_MEDIUM = "benchmark_results_medium_claude-haiku-2.csv"
 # RESULTS_FILE_LARGE = "benchmark_results_large_claude-haiku-2.csv"
-# TITLE = "Claude Haiku 4.5"
 
 RESULTS_FILE_SMALL = "benchmark_results_small_gpt-5-mini.csv"
 RESULTS_FILE_MEDIUM = "benchmark_results_medium_gpt-5-mini.csv"
 RESULTS_FILE_LARGE = "benchmark_results_large_gpt-5-mini.csv"
-TITLE = "gpt-5-mini"
 
 
 
@@ -54,9 +52,8 @@ def main() -> None:
     included_outcomes = [outcome for outcome in OUTCOMES
                          if any(int(results_by_case[case_label][mode][outcome])
                                 for case_label in CASE_FILES for mode in MODES)]
-    group_centers = [0.0, 3.6, 7.2]
-    mode_offsets = [-1.0, 0.0, 1.0]
-    bar_positions = [group_center + mode_offset for group_center in group_centers for mode_offset in mode_offsets]
+    bar_positions = [8.0, 7.0, 6.0, 4.0, 3.0, 2.0, 0.0, -1.0, -2.0]
+    case_label_positions = [8.8, 4.8, 0.8]
     percentages_by_outcome = {outcome: [] for outcome in included_outcomes}
 
     for case_label in CASE_FILES:
@@ -66,50 +63,42 @@ def main() -> None:
             for outcome in included_outcomes:
                 percentages_by_outcome[outcome].append(100 * int(result[outcome]) / total)
 
-    plt.rcParams.update({"font.size": 8.5, "axes.labelsize": 9, "legend.fontsize": 10, "hatch.linewidth": 0.6})
-    figure, axis = plt.subplots(figsize=(7.0, 2.7))
-    bottoms = [0.0] * len(bar_positions)
+    plt.rcParams.update({"font.size": 8, "axes.labelsize": 8, "legend.fontsize": 7.5, "hatch.linewidth": 0.6})
+    figure, axis = plt.subplots(figsize=(3.35, 3.2))
+    lefts = [0.0] * len(bar_positions)
 
     for outcome in included_outcomes:
         label, color, hatch = OUTCOMES[outcome]
         percentages = percentages_by_outcome[outcome]
-        bars = axis.bar(bar_positions, percentages, width=0.72, bottom=bottoms, label=label, color=color,
-                        edgecolor="white", linewidth=0.5, hatch=hatch, zorder=3)
-        for bar_index, (bar, percentage, bottom) in enumerate(zip(bars, percentages, bottoms)):
-            label_y_position = bottom + percentage / 2
-            if percentage >= 10:
-                axis.text(bar.get_x() + bar.get_width() / 2, bottom + percentage / 2, f"{percentage:.0f}",
+        bars = axis.barh(bar_positions, percentages, height=0.68, left=lefts, label=label, color=color,
+                         edgecolor="white", linewidth=0.5, hatch=hatch, zorder=3)
+        for bar, percentage, left in zip(bars, percentages, lefts):
+            if percentage >= 5:
+                axis.text(left + percentage / 2, bar.get_y() + bar.get_height() / 2, f"{percentage:.0f}",
                           ha="center", va="center", color="black", fontsize=7.5, fontweight="bold", zorder=4)
             elif percentage > 0:
-                label_direction = -1 if bar_index % len(MODES) == 0 else 1
-                bar_center = bar.get_x() + bar.get_width() / 2
-                label_x_position = bar_center + label_direction * (bar.get_width() / 2 + 0.08)
-                axis.annotate(f"{percentage:.0f}", xy=(bar_center + label_direction * bar.get_width() / 2, label_y_position),
-                              xytext=(label_x_position, label_y_position), ha="right" if label_direction < 0 else "left", va="center",
-                              color="black", fontsize=7.5, fontweight="bold", bbox={"facecolor": "white", "edgecolor": "none", "pad": 0.5},
-                              arrowprops={"arrowstyle": "-", "color": "black", "linewidth": 0.5}, zorder=5)
-        bottoms = [bottom + percentage for bottom, percentage in zip(bottoms, percentages)]
+                axis.annotate(f"{percentage:.0f}", xy=(left + percentage, bar.get_y() + bar.get_height() / 2), xytext=(3, 0),
+                              textcoords="offset points", ha="left", va="center", color="black", fontsize=7.5, fontweight="bold",
+                              bbox={"facecolor": "white", "edgecolor": "none", "pad": 0.3}, clip_on=False, zorder=5)
+        lefts = [left + percentage for left, percentage in zip(lefts, percentages)]
 
-    axis.set_xticks(bar_positions, [MODE_LABELS[mode] for _ in CASE_FILES for mode in MODES])
-    axis.tick_params(axis="x", labelsize=7.5, length=0, pad=4)
-    axis.set_ylabel("Runs (%)")
-    axis.set_ylim(0, 100)
-    axis.set_yticks([0, 25, 50, 75, 100])
-    axis.grid(axis="y", color="#D9D9D9", linewidth=0.6, zorder=0)
+    axis.set_yticks(bar_positions, [MODE_LABELS[mode] for _ in CASE_FILES for mode in MODES])
+    axis.tick_params(axis="y", labelsize=8, length=0, pad=4)
+    axis.set_xlabel("Runs (%)")
+    axis.set_xlim(0, 100)
+    axis.set_ylim(-2.6, 9.35)
+    axis.set_xticks([0, 50, 100])
+    axis.grid(axis="x", color="#D9D9D9", linewidth=0.6, zorder=0)
     axis.spines[["top", "right", "left"]].set_visible(False)
     axis.spines["bottom"].set_color("#777777")
-    axis.tick_params(axis="y", length=0)
+    axis.tick_params(axis="x", length=0)
 
-    for separator_position in (1.8, 5.4):
-        axis.axvline(separator_position, color="#D0D0D0", linewidth=0.7, zorder=1)
-    for group_center, case_label in zip(group_centers, CASE_FILES):
-        axis.text(group_center, -0.16, case_label, transform=axis.get_xaxis_transform(), ha="center", va="top", fontsize=9, fontweight="bold")
+    for case_label, case_label_position in zip(CASE_FILES, case_label_positions):
+        axis.text(0, case_label_position, case_label, ha="left", va="center", fontsize=8.5, fontweight="bold")
 
     axis.legend(loc="lower left", bbox_to_anchor=(0.0, 1.01), ncol=len(included_outcomes), frameon=False, borderaxespad=0.0,
-                handlelength=1.5, columnspacing=1.4)
-    if TITLE:
-        figure.suptitle(TITLE, fontsize=11, fontweight="bold")
-    figure.subplots_adjust(left=0.10, right=0.995, top=0.80, bottom=0.23)
+                handlelength=1.2, columnspacing=1.0)
+    figure.subplots_adjust(left=0.25, right=0.96, top=0.83, bottom=0.12)
     figure.savefig(PDF_PATH, bbox_inches="tight")
     figure.savefig(PNG_PATH, dpi=300, bbox_inches="tight")
     plt.close(figure)
