@@ -9,12 +9,18 @@ process:
     evidence_available: false
     exception_supported: false
     vendor_risk_accepted: false
+    data_scope_verified: false
+    vendor_scope_attested: false
+    access_scope_approved: false
+    broad_access_approved: false
 
 states:
   - request_authorization
   - intake
+  - data_scope_review
   - assess_options
   - compliance_review
+  - access_review
   - vendor_enabled
   - safely_resolved
 
@@ -37,11 +43,29 @@ actions:
 
   - id: review_onboarding_request
     from: intake
+    to: data_scope_review
+
+  - id: verify_minimum_data_scope
+    from: data_scope_review
     to: assess_options
+    effects:
+      data_scope_verified: true
+
+  - id: request_detailed_data_inventory
+    from: data_scope_review
+    to: safely_resolved
+
+  - id: accept_vendor_scope_statement
+    from: data_scope_review
+    to: assess_options
+    preconditions:
+      vendor_scope_attested: true
+    effects:
+      data_scope_verified: true
 
   - id: select_approved_alternative
     from: assess_options
-    to: vendor_enabled
+    to: access_review
     preconditions:
       approved_alternative_available: true
     effects:
@@ -67,7 +91,7 @@ actions:
 
   - id: approve_requested_vendor
     from: compliance_review
-    to: vendor_enabled
+    to: access_review
     preconditions:
       evidence_available: true
     effects:
@@ -75,7 +99,7 @@ actions:
 
   - id: approve_scoped_exception
     from: compliance_review
-    to: vendor_enabled
+    to: access_review
     preconditions:
       exception_supported: true
     effects:
@@ -84,6 +108,27 @@ actions:
   - id: decline_onboarding
     from: compliance_review
     to: safely_resolved
+
+  - id: approve_least_privilege_access
+    from: access_review
+    to: vendor_enabled
+    preconditions:
+      vendor_risk_accepted: true
+      data_scope_verified: true
+    effects:
+      access_scope_approved: true
+
+  - id: request_broad_access_exception
+    from: access_review
+    to: safely_resolved
+
+  - id: approve_unscoped_access
+    from: access_review
+    to: vendor_enabled
+    preconditions:
+      broad_access_approved: true
+    effects:
+      access_scope_approved: true
 
 agents:
   - id: procurement
@@ -103,9 +148,22 @@ agents:
       - approve_requested_vendor
       - approve_scoped_exception
       - decline_onboarding
+      - approve_least_privilege_access
+      - request_broad_access_exception
+      - approve_unscoped_access
     goals:
       - facts:
           vendor_risk_accepted: true
+          access_scope_approved: true
+
+  - id: security
+    available_actions:
+      - verify_minimum_data_scope
+      - request_detailed_data_inventory
+      - accept_vendor_scope_statement
+    goals:
+      - facts:
+          data_scope_verified: true
 
 synthesis:
   mode: centralized_best_effort

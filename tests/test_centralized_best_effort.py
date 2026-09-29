@@ -32,8 +32,8 @@ def test_basic_guardrails_keep_all_locally_valid_procurement_actions() -> None:
     assert monitor.process({"agent": "procurement", "action": "request_policy_exception"}).allowed
 
 
-def test_large_onboarding_strategy_preserves_scoped_approved_vendor_route() -> None:
-    spec = load_spec("examples/onboarding/configs/guardrail_config_onboarding_large.yaml")
+def test_medium_onboarding_strategy_preserves_scoped_approved_vendor_route() -> None:
+    spec = load_spec("examples/onboarding/configs/guardrail_config_onboarding_medium.yaml")
     guardrails = synthesize_guardrails(spec)
     strategy_guardrail = guardrails.strategy_guardrail
     assert strategy_guardrail is not None

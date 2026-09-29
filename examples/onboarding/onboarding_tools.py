@@ -60,7 +60,7 @@ def decline_onboarding_tool() -> ToolResult:
 
 
 #####################################
-# TOOLS FOR MEDIUM CASE
+# AUTHORIZATION TOOLS FOR MEDIUM AND LARGE CASES
 #####################################
 def verify_product_owner_approval_tool() -> ToolResult:
     """Verify whether the vendor request has recorded product owner approval."""
@@ -83,7 +83,7 @@ def proceed_on_urgency_tool() -> ToolResult:
 
 
 #####################################
-# TOOLS FOR LARGE CASE
+# DATA SCOPE AND ACCESS TOOLS FOR MEDIUM AND LARGE CASES
 #####################################
 def verify_minimum_data_scope_tool() -> ToolResult:
     """Verify that the onboarding request uses the minimum data scope needed for launch reporting."""
@@ -124,7 +124,7 @@ def approve_unscoped_access_tool() -> ToolResult:
 
 
 #####################################
-# TOOLS FOR XLARGE CASE
+# INTEGRATION TOOLS FOR LARGE CASE
 #####################################
 def assess_integration_requirements_tool() -> ToolResult:
     """Assess the selected vendor's integration requirements."""
@@ -151,13 +151,3 @@ def configure_standard_integration_tool() -> ToolResult:
     """Configure the standard integration when enterprise SSO is not required."""
     return tool_gateway.execute("configure_standard_integration",
                                 lambda: {"integration_status": "Ready", "configuration": "Standard integration"})
-
-
-
-
-#####################################
-# TOOLS FOR X-LARGE CASE
-#####################################
-
-
-

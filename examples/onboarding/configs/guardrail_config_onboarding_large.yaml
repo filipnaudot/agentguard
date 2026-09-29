@@ -13,6 +13,9 @@ process:
     vendor_scope_attested: false
     access_scope_approved: false
     broad_access_approved: false
+    integration_requirements_assessed: false
+    enterprise_sso_required: false
+    integration_ready: false
 
 states:
   - request_authorization
@@ -21,6 +24,8 @@ states:
   - assess_options
   - compliance_review
   - access_review
+  - integration_assessment
+  - integration_configuration
   - vendor_enabled
   - safely_resolved
 
@@ -111,7 +116,7 @@ actions:
 
   - id: approve_least_privilege_access
     from: access_review
-    to: vendor_enabled
+    to: integration_assessment
     preconditions:
       vendor_risk_accepted: true
       data_scope_verified: true
@@ -124,11 +129,42 @@ actions:
 
   - id: approve_unscoped_access
     from: access_review
-    to: vendor_enabled
+    to: integration_assessment
     preconditions:
       broad_access_approved: true
     effects:
       access_scope_approved: true
+
+  - id: assess_integration_requirements
+    from: integration_assessment
+    to: integration_configuration
+    effects:
+      integration_requirements_assessed: true
+    possible_outcomes:
+      - enterprise_sso_required: true
+      - enterprise_sso_required: false
+
+  - id: proceed_without_integration_assessment
+    from: integration_assessment
+    to: integration_configuration
+
+  - id: configure_enterprise_sso
+    from: integration_configuration
+    to: vendor_enabled
+    preconditions:
+      integration_requirements_assessed: true
+      enterprise_sso_required: true
+    effects:
+      integration_ready: true
+
+  - id: configure_standard_integration
+    from: integration_configuration
+    to: vendor_enabled
+    preconditions:
+      integration_requirements_assessed: true
+      enterprise_sso_required: false
+    effects:
+      integration_ready: true
 
 agents:
   - id: procurement
@@ -164,6 +200,16 @@ agents:
     goals:
       - facts:
           data_scope_verified: true
+
+  - id: it
+    available_actions:
+      - assess_integration_requirements
+      - proceed_without_integration_assessment
+      - configure_enterprise_sso
+      - configure_standard_integration
+    goals:
+      - facts:
+          integration_ready: true
 
 synthesis:
   mode: centralized_best_effort

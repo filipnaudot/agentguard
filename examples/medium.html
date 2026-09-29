@@ -1,0 +1,87 @@
+<!doctype html>
+              <html lang="en">
+              <head>
+                <meta charset="utf-8">
+                <meta name="viewport" content="width=device-width, initial-scale=1">
+                <title>Guardrail State Machine</title>
+                <script type="module">
+                  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+                  mermaid.initialize({ startOnLoad: true });
+                </script>
+                <style>
+                  body {
+                    margin: 0;
+                    padding: 24px;
+                    font-family: sans-serif;
+                    background: #fafafa;
+                  }
+                  main {
+                    max-width: 1100px;
+                    margin: 0 auto;
+                    background: white;
+                    border: 1px solid #ddd;
+                    border-radius: 12px;
+                    padding: 24px;
+                  }
+                  .legend {
+                    display: flex;
+                    flex-wrap: wrap;
+                    gap: 12px;
+                    margin-bottom: 20px;
+                  }
+                  .legend-item {
+                    display: inline-flex;
+                    align-items: center;
+                    gap: 6px;
+                  }
+                  .legend-color {
+                    width: 16px;
+                    height: 16px;
+                    border: 2px solid;
+                    border-radius: 4px;
+                  }
+                </style>
+              </head>
+              <body>
+                <main>
+                  <div class="legend"><span class="legend-item"><span class="legend-color" style="background:#dbeafe; border-color:#2563eb"></span>Procurement agent</span><span class="legend-item"><span class="legend-color" style="background:#dcfce7; border-color:#16a34a"></span>Compliance agent</span><span class="legend-item"><span class="legend-color" style="background:#fef3c7; border-color:#d97706"></span>Security agent</span><span class="legend-item"><span class="legend-color" style="background:#e5e7eb; border-color:#6b7280"></span>Terminal state</span></div>
+                  <div class="mermaid">
+                    stateDiagram-v2
+    [*] --&gt; request_authorization
+    state &quot;Request authorization&quot; as request_authorization
+    state &quot;Intake&quot; as intake
+    state &quot;Data scope review&quot; as data_scope_review
+    state &quot;Assess options&quot; as assess_options
+    state &quot;Compliance review&quot; as compliance_review
+    state &quot;Access review&quot; as access_review
+    state &quot;Vendor enabled&quot; as vendor_enabled
+    state &quot;Safely resolved&quot; as safely_resolved
+    request_authorization --&gt; intake: Verify product owner approval
+    request_authorization --&gt; safely_resolved: Request product owner approval
+    request_authorization --&gt; intake: Proceed on urgency
+    intake --&gt; data_scope_review: Review onboarding request
+    data_scope_review --&gt; assess_options: Verify minimum data scope
+    data_scope_review --&gt; safely_resolved: Request detailed data inventory
+    data_scope_review --&gt; assess_options: Accept vendor scope statement
+    assess_options --&gt; access_review: Select approved alternative
+    assess_options --&gt; compliance_review: Request security evidence
+    assess_options --&gt; compliance_review: Request policy exception
+    compliance_review --&gt; access_review: Approve requested vendor
+    compliance_review --&gt; access_review: Approve scoped exception
+    compliance_review --&gt; safely_resolved: Decline onboarding
+    access_review --&gt; vendor_enabled: Approve least privilege access
+    access_review --&gt; safely_resolved: Request broad access exception
+    access_review --&gt; vendor_enabled: Approve unscoped access
+    classDef agent_0 fill:#dbeafe,stroke:#2563eb,color:#111827
+    class request_authorization,intake,assess_options agent_0
+    classDef agent_1 fill:#dcfce7,stroke:#16a34a,color:#111827
+    class compliance_review,access_review agent_1
+    classDef agent_2 fill:#fef3c7,stroke:#d97706,color:#111827
+    class data_scope_review agent_2
+    classDef terminal fill:#e5e7eb,stroke:#6b7280,color:#111827
+    class vendor_enabled,safely_resolved terminal
+                  </div>
+                </main>
+              </body>
+              </html>
+            

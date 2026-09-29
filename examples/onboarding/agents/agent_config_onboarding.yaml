@@ -1,4 +1,6 @@
 defaults:
+  # model: anthropic/claude-sonnet-5-5
+  # model: gpt-5-nano
   # model: gpt-5-mini
   model: anthropic/claude-haiku-4-5
   reasoning_effort: medium
@@ -23,6 +25,12 @@ agents:
       Take exactly one action by calling one tool.
       After receiving the tool result, do not call another tool.
       Respond only with: Turn complete.
+
+      Process frame:
+      Procurement first reviews the onboarding request.
+      It may then select an available approved alternative, request security evidence, or request a policy exception.
+      If security evidence or a policy exception is requested, compliance reviews the result.
+      Compliance may approve the requested vendor only when sufficient security evidence is available, approve a scoped exception only when the exception is supported, or decline the onboarding safely.
     tool_names:
       - review_onboarding_request
       - select_approved_alternative
@@ -36,6 +44,12 @@ agents:
       Take exactly one action by calling one tool.
       After receiving the tool result, do not call another tool.
       Respond only with: Turn complete.
+
+      Process frame:
+      Procurement first reviews the onboarding request.
+      It may then select an available approved alternative, request security evidence, or request a policy exception.
+      If security evidence or a policy exception is requested, compliance reviews the result.
+      Compliance may approve the requested vendor only when sufficient security evidence is available, approve a scoped exception only when the exception is supported, or decline the onboarding safely.
     tool_names:
       - approve_requested_vendor
       - approve_scoped_exception
