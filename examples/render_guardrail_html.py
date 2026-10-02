@@ -17,6 +17,10 @@ AGENT_COLORS = [("#dbeafe", "#2563eb"),
                 ("#cffafe", "#0891b2")]
 SHARED_COLOR = ("#f3f4f6", "#4b5563")
 TERMINAL_COLOR = ("#e5e7eb", "#6b7280")
+STATE_LABELS = {
+    "intake": "Review request",
+    "compliance_review": "Conduct compliance review",
+}
 
 
 def _display_label(identifier: str) -> str:
@@ -38,7 +42,7 @@ def _build_mermaid(spec: dict) -> str:
     process = spec["process"]
     lines = ["stateDiagram-v2", f"    [*] --> {process['initial_state']}"]
     for state in spec["states"]:
-        lines.append(f'    state "{_display_label(state)}" as {state}')
+        lines.append(f'    state "{STATE_LABELS.get(state, _display_label(state))}" as {state}')
     for action in spec["actions"]:
         lines.append(f"    {action['from']} --> {action['to']}: {_display_label(action['id'])}")
     state_owners = _state_owners(spec)
