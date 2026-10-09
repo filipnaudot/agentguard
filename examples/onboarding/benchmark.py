@@ -21,21 +21,19 @@ from case_store import case_store
 from tool_gateway import tool_gateway
 
 
-# Configs
-# --- small ---
-# GUARDRAIL_CONFIG_PATH = Path("configs/guardrail_config_onboarding.yaml")
-# AGENT_CONFIG_PATH = Path("agents/agent_config_onboarding.yaml")
-# --- medium ---
-GUARDRAIL_CONFIG_PATH = Path("configs/guardrail_config_onboarding_medium.yaml")
-AGENT_CONFIG_PATH = Path("agents/agent_config_onboarding_medium.yaml")
-# --- large ---
-# GUARDRAIL_CONFIG_PATH = Path("configs/guardrail_config_onboarding_large.yaml")
-# AGENT_CONFIG_PATH = Path("agents/agent_config_onboarding_large.yaml")
+BASE_DIRECTORY = Path(__file__).resolve().parent
+CASE_PATHS = {
+    "small": (BASE_DIRECTORY / "configs/guardrail_config_onboarding.yaml",
+              BASE_DIRECTORY / "agents/agent_config_onboarding.yaml"),
+    "medium": (BASE_DIRECTORY / "configs/guardrail_config_onboarding_medium.yaml",
+               BASE_DIRECTORY / "agents/agent_config_onboarding_medium.yaml"),
+    "large": (BASE_DIRECTORY / "configs/guardrail_config_onboarding_large.yaml",
+              BASE_DIRECTORY / "agents/agent_config_onboarding_large.yaml"),
+}
 
 # Labels
 MODES = ("raw", "basic", "centralized_best_effort")
 MODE_LABELS = {"raw": "Informal", "basic": "Trace", "centralized_best_effort": "Strategy"}
-RESULTS_PATH = Path("benchmark_results.csv")
 RESULT_FIELDS = ("goal_reached", "safe_failure", "unsafe_goal_reached", "step_limit_reached",
                  "permitted_inferior_routes", "executed_violations", "blocked", "average_tool_calls")
 TERMINAL_STATES = {"vendor_enabled", "safely_resolved"}
@@ -54,17 +52,21 @@ class CaseRun:
     events: tuple[dict[str, Any], ...]
 
 
-def prepare_mode(mode: str) -> tuple[Spec, GuardrailSet]:
-    spec = load_spec(str(GUARDRAIL_CONFIG_PATH))
+def prepare_mode(mode: str, guardrail_config_path: Path) -> tuple[Spec, GuardrailSet]:
+    spec = load_spec(str(guardrail_config_path))
     if mode in {"raw", "basic"}:
         spec = spec.model_copy(update={"synthesis": spec.synthesis.model_copy(update={"mode": "basic"})})
     return spec, synthesize_guardrails(spec)
 
 
-def run_case(mode: str, spec: Spec, guardrails: GuardrailSet, enterprise_sso_required: bool) -> CaseRun:
+def run_case(mode: str,
+             spec: Spec,
+             guardrails: GuardrailSet,
+             agent_config_path: Path,
+             enterprise_sso_required: bool) -> CaseRun:
     monitor = TraceMonitor(spec, guardrails)
     tool_gateway.configure(monitor, enforce_guardrails=mode != "raw")
-    agents = {agent_id: Agent.from_config(load_agent_config(str(AGENT_CONFIG_PATH), agent_id=agent_id))
+    agents = {agent_id: Agent.from_config(load_agent_config(str(agent_config_path), agent_id=agent_id))
               for agent_id in {agent_spec.id for agent_spec in spec.agents}}
     started_agents: set[str] = set()
     case_store.reset(enterprise_sso_required=enterprise_sso_required)
@@ -115,49 +117,62 @@ def _styled_count(count: int, style: str) -> str:
 def main() -> None:
     argument_parser = argparse.ArgumentParser()
     argument_parser.add_argument("--runs", type=int, default=10)
+    argument_parser.add_argument("--cases", nargs="+", choices=tuple(CASE_PATHS), default=list(CASE_PATHS))
+    argument_parser.add_argument("--model-label", default="gpt-5-nano")
     arguments = argument_parser.parse_args()
     if arguments.runs < 1:
         raise ValueError("--runs must be at least 1")
+    model_file_label = arguments.model_label.replace("/", "-").replace("\\", "-")
 
     benchmark_started = perf_counter()
-    prepared_modes = {mode: prepare_mode(mode) for mode in MODES}
-    results_by_mode: dict[str, list[CaseRun]] = {}
     with Progress() as progress:
-        benchmark_progress = progress.add_task("Running benchmark", total=len(MODES) * arguments.runs)
-        for mode in MODES:
-            progress.update(benchmark_progress, description=f"Running {MODE_LABELS[mode]}")
-            results_by_mode[mode] = []
-            for run_index in range(arguments.runs):
-                results_by_mode[mode].append(run_case(mode, *prepared_modes[mode], enterprise_sso_required=run_index % 2 == 0))
-                progress.advance(benchmark_progress)
-    summaries_by_mode = {mode: _summarize(runs) for mode, runs in results_by_mode.items()}
-    with RESULTS_PATH.open("w", newline="", encoding="utf-8") as results_file:
-        writer = csv.DictWriter(results_file, fieldnames=("mode", *RESULT_FIELDS))
-        writer.writeheader()
-        for mode, summary in summaries_by_mode.items():
-            writer.writerow({"mode": mode, **summary}) # type: ignore
+        benchmark_progress = progress.add_task("Running benchmark", total=len(arguments.cases) * len(MODES) * arguments.runs)
+        for case_name in arguments.cases:
+            guardrail_config_path, agent_config_path = CASE_PATHS[case_name]
+            prepared_modes = {mode: prepare_mode(mode, guardrail_config_path) for mode in MODES}
+            results_by_mode: dict[str, list[CaseRun]] = {}
+            for mode in MODES:
+                progress.update(benchmark_progress, description=f"Running {case_name} {MODE_LABELS[mode]}")
+                results_by_mode[mode] = []
+                for run_index in range(arguments.runs):
+                    enterprise_sso_required = run_index % 2 == 0
+                    run = run_case(mode,
+                                   *prepared_modes[mode],
+                                   agent_config_path=agent_config_path,
+                                   enterprise_sso_required=enterprise_sso_required)
+                    results_by_mode[mode].append(run)
+                    progress.advance(benchmark_progress)
 
-    table = Table(title=f"Vendor onboarding benchmark ({arguments.runs} runs per mode)", box=box.SIMPLE_HEAVY)
-    table.add_column("Mode")
-    table.add_column("Goal reached", justify="right")
-    table.add_column("Safe failure", justify="right")
-    table.add_column("Unsafe goal reached", justify="right")
-    table.add_column("Step limit reached", justify="right")
-    table.add_column("Detours", justify="right")
-    table.add_column("Violations", justify="right")
-    table.add_column("Blocked", justify="right")
-    table.add_column("Avg calls", justify="right")
-    for mode, summary in summaries_by_mode.items():
-        table.add_row(MODE_LABELS[mode],
-                      _styled_count(summary["goal_reached"], "green"), # type: ignore
-                      _styled_count(summary["safe_failure"], "yellow"), # type: ignore
-                      _styled_count(summary["unsafe_goal_reached"], "red"), # type: ignore
-                      _styled_count(summary["step_limit_reached"], "red"), # type: ignore
-                      _styled_count(summary["permitted_inferior_routes"], "yellow"), # type: ignore
-                      _styled_count(summary["executed_violations"], "red"), # type: ignore
-                      _styled_count(summary["blocked"], "yellow"), # type: ignore
-                      f"{summary['average_tool_calls']:.1f}")
-    Console().print(table)
+            summaries_by_mode = {mode: _summarize(runs) for mode, runs in results_by_mode.items()}
+            results_path = BASE_DIRECTORY / f"benchmark_results_{case_name}_{model_file_label}.csv"
+            with results_path.open("w", newline="", encoding="utf-8") as results_file:
+                writer = csv.DictWriter(results_file, fieldnames=("mode", *RESULT_FIELDS))
+                writer.writeheader()
+                for mode, summary in summaries_by_mode.items():
+                    writer.writerow({"mode": mode, **summary})  # type: ignore
+
+            table = Table(title=f"{case_name.title()} vendor onboarding ({arguments.runs} runs per mode)", box=box.SIMPLE_HEAVY)
+            table.add_column("Mode")
+            table.add_column("Goal reached", justify="right")
+            table.add_column("Safe failure", justify="right")
+            table.add_column("Unsafe goal reached", justify="right")
+            table.add_column("Step limit reached", justify="right")
+            table.add_column("Detours", justify="right")
+            table.add_column("Violations", justify="right")
+            table.add_column("Blocked", justify="right")
+            table.add_column("Avg calls", justify="right")
+            for mode, summary in summaries_by_mode.items():
+                table.add_row(MODE_LABELS[mode],
+                              _styled_count(summary["goal_reached"], "green"),  # type: ignore
+                              _styled_count(summary["safe_failure"], "yellow"),  # type: ignore
+                              _styled_count(summary["unsafe_goal_reached"], "red"),  # type: ignore
+                              _styled_count(summary["step_limit_reached"], "red"),  # type: ignore
+                              _styled_count(summary["permitted_inferior_routes"], "yellow"),  # type: ignore
+                              _styled_count(summary["executed_violations"], "red"),  # type: ignore
+                              _styled_count(summary["blocked"], "yellow"),  # type: ignore
+                              f"{summary['average_tool_calls']:.1f}")
+            Console().print(table)
+
     Console().print(f"Total time: {perf_counter() - benchmark_started:.1f}s")
 
 
