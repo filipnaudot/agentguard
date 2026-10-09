@@ -9,9 +9,7 @@ description = "Runtime monitoring of behavioral guardrails for agentic process s
 readme = "README.md"
 requires-python = ">=3.11"
 license = "MIT"
-authors = [
-  { name = "Filip Naudot" }
-]
+
 keywords = [
   "agents",
   "multi-agent-systems",
@@ -57,10 +55,6 @@ benchmark = [
   "networkx>=3.3"
 ]
 
-[project.urls]
-Homepage = "https://github.com/filipnaudot/agentguard"
-Repository = "https://github.com/filipnaudot/agentguard"
-Issues = "https://github.com/filipnaudot/agentguard/issues"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/agentguard"]

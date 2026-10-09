@@ -6,8 +6,7 @@ It may select a suitable approved alternative or spend the remaining time pursui
 Compliance controls the eventual approval decision.
 
 Run it from this directory with `python benchmark.py --runs 10`.
-The benchmark writes its summary to `benchmark_results.csv`.
-Run `python plot_results.py` to create `benchmark_results.png`.
+The benchmark runs all three cases and writes one summary CSV per case.
 "Step limit reached" means the process used all configured steps without reaching a terminal state.
 The comparison modes are Informal (`raw`), Trace (`basic`), and Strategy (`centralized_best_effort`).
 Informal mode records calls but does not block them; Trace mode performs ordinary action validation.
