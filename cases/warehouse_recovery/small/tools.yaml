@@ -1,0 +1,60 @@
+verify_order_and_prepare_labels:
+  description: Validate the priority order details and prepare both the standard shipping labels and a manual dispatch packet for fallback routing.
+  response:
+    status: verified
+    message: Order identity, address, and contents were verified. Standard labels were printed and a manual fallback packet was assembled for downstream
+      dispatch options.
+assign_dock_recovery_route:
+  description: Commit the shipment to dock recovery handling and check whether the exception lane can accept it this shift.
+  response:
+    route: dock_recovery
+    message: Dock recovery route assigned. Exception lane availability has been checked.
+  outcome_responses:
+  - availability: open
+    message: Dock recovery route assigned. The exception lane can accept this shipment now.
+  - availability: blocked
+    message: Dock recovery route assigned. The exception lane cannot accept this shipment this shift.
+assign_courier_recovery_route:
+  description: Commit the shipment to courier recovery handling and check whether a same-day courier slot can be secured this shift.
+  response:
+    route: courier_recovery
+    message: Courier recovery route assigned. Same-day courier availability has been checked.
+  outcome_responses:
+  - availability: booked
+    message: Courier recovery route assigned. A same-day courier slot is secured for this shipment.
+  - availability: unavailable
+    message: Courier recovery route assigned. No same-day courier slot is available this shift.
+release_via_dock_lane:
+  description: Release the verified shipment through the dock exception lane using the prepared labels.
+  response:
+    status: released
+    channel: dock
+    message: Shipment was released through the dock exception lane with standard labels applied.
+hold_after_failed_dock_attempt:
+  description: Place the shipment on hold when the dock recovery route was assigned but the exception lane is unavailable.
+  response:
+    status: held
+    channel: dock
+    message: Shipment was not released because the dock exception lane is unavailable. The order is held for follow-up.
+release_to_courier_cage:
+  description: Release the verified shipment to the courier cage using the prepared manual packet and courier booking.
+  response:
+    status: released
+    channel: courier
+    message: Shipment was released to the courier cage with the manual packet attached and booking confirmed.
+hold_after_failed_courier_booking:
+  description: Place the shipment on hold when courier recovery was assigned but no same-day courier slot is available.
+  response:
+    status: held
+    channel: courier
+    message: Shipment was not released because no same-day courier slot is available. The order is held for follow-up.
+confirm_released_dispatch:
+  description: Close a case after shipment release and confirm that customer-facing dispatch can proceed.
+  response:
+    status: closed_released
+    message: Case closed with successful release. Customer-facing dispatch confirmation can proceed.
+confirm_held_dispatch:
+  description: Close a case after a hold decision so customer service can be notified of the missed same-shift release.
+  response:
+    status: closed_held
+    message: Case closed on hold. Customer service should be notified that same-shift release did not occur.

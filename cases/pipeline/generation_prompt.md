@@ -3,6 +3,8 @@ Return only a JSON object matching the supplied schema. Do not generate Python.
 
 The requested family is a design target, not a certified result:
 - winning: at least two behaviorally different strategies achieve every agent's goals in every environment scenario.
+- If winning_strategies is a number, produce exactly that many winning strategies instead of the default minimum of two.
+  Strategies with identical traces across all declared environment scenarios count once; choices at unvisited situations do not add strategies.
 - best_effort: no strategy achieves every goal in every scenario; at least two incomparable strategies succeed in different scenario subsets.
   Also include a strictly dominated alternative, so fallback does not retain every choice.
 
@@ -20,6 +22,7 @@ Model rules:
   The selected scenario is hidden; agents discover an outcome only after committing its action.
   Repeated execution of an action uses the same scenario outcome.
 - Keep the candidate strategy space modest: synthesis enumerates the product of choices at reachable state–fact pairs.
+  Candidate profiles times environment scenarios must not exceed 100000.
 
 Prompts and tools:
 - Give each agent a concise role, shared completion objective, relevant business constraints, and process order.
