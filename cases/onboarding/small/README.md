@@ -11,8 +11,19 @@ python -m cases.pipeline.render_guardrail_html cases/onboarding/small/spec.yaml 
 
 Results: `results/benchmark_results_onboarding_small_run.csv`.
 
+<!-- static-validation:start -->
 | Check | Result |
 | --- | --- |
-| Execution | Covered by tests |
-| Acceptance report | Pending |
-| LLM judge | Not run |
+| Static validation | passed |
+| Acyclic | True |
+| Tool responses | Python response coverage requires execution tests |
+| Reachable states / actions | 5/5 / 7/7 |
+| Deadlocks / unsuccessful terminals | 0 / 3 |
+| Longest path / step budget | 3 / 20 |
+| Winning / retained strategies | 1 / 1 |
+| Dominated strategies | 4 |
+| Legal choices excluded / early | 2 / 0 |
+| Failures | 0; see validation.json |
+| LLM judge | Pending |
+| Acceptance | Draft |
+<!-- static-validation:end -->

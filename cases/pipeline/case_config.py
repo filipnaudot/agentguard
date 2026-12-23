@@ -35,45 +35,50 @@ class CaseDraft(BaseModel):
     @model_validator(mode="after")
     def validate_bundle(self) -> "CaseDraft":
         spec = self.spec
-        for label, identifiers in [("state", spec.states), ("action", [action.id for action in spec.actions]),
-                                   ("agent", [agent.id for agent in spec.agents])]:
-            if len(identifiers) != len(set(identifiers)):
-                raise ValueError(f"Duplicate {label} identifiers.")
-        if not spec.process.case_request.strip() or spec.synthesis.mode != "centralized_best_effort":
-            raise ValueError("Cases require a case_request and centralized_best_effort synthesis.")
+        validate_spec_structure(spec)
         if set(self.prompts) != {agent.id for agent in spec.agents} or not all(prompt.strip() for prompt in self.prompts.values()):
             raise ValueError("Provide one nonempty prompt for each agent.")
         if set(self.tools) != {action.id for action in spec.actions}:
             raise ValueError("Provide exactly one tool for each action.")
-        for state in {action.from_state for action in spec.actions}:
-            owners = {agent.id for agent in spec.agents for action in spec.actions
-                      if action.from_state == state and action.id in agent.available_actions}
-            if len(owners) != 1:
-                raise ValueError(f"State {state!r} must have exactly one acting agent.")
-        owned_actions = [action_id for agent in spec.agents for action_id in agent.available_actions]
-        if set(owned_actions) != set(self.tools) or len(owned_actions) != len(self.tools):
-            raise ValueError("Every action must have exactly one owner and appear once in its action list.")
-        declared_facts = set(spec.process.initial_facts)
+        if any(action.possible_outcomes for action in spec.actions) and not spec.synthesis.environment_scenarios:
+            raise ValueError("Uncertain cases require explicit environment scenarios for execution.")
         for action in spec.actions:
-            used_facts = set(action.preconditions) | set(action.effects) | {name for outcome in action.possible_outcomes for name in outcome}
-            if not used_facts <= declared_facts:
-                raise ValueError(f"Action {action.id!r} uses undeclared facts: {sorted(used_facts - declared_facts)}")
             tool = self.tools[action.id]
             if len(tool.outcome_responses) != len(action.possible_outcomes):
                 raise ValueError(f"Tool {action.id!r} needs one outcome response per possible outcome, in the same order.")
             if any("facts" in response or "guardrail_blocked" in response for response in [tool.response, *tool.outcome_responses]):
                 raise ValueError("Tool responses cannot override runtime facts or guardrail decisions.")
-        for agent in spec.agents:
-            for goal in agent.goals:
-                if isinstance(goal, str):
-                    if goal not in declared_facts and goal not in spec.states:
-                        raise ValueError(f"Unknown goal {goal!r}.")
-                elif not set(goal.facts) <= declared_facts:
-                    raise ValueError(f"Agent {agent.id!r} has a goal using undeclared facts.")
-        if any(action.possible_outcomes for action in spec.actions) and not spec.synthesis.environment_scenarios:
-            raise ValueError("Uncertain cases require explicit environment scenarios for execution.")
         return self
 
+
+
+def validate_spec_structure(spec: Spec) -> None:
+    for label, identifiers in [("state", spec.states), ("action", [action.id for action in spec.actions]),
+                               ("agent", [agent.id for agent in spec.agents])]:
+        if len(identifiers) != len(set(identifiers)):
+            raise ValueError(f"Duplicate {label} identifiers.")
+    if not spec.process.case_request.strip() or spec.synthesis.mode != "centralized_best_effort":
+        raise ValueError("Cases require a case_request and centralized_best_effort synthesis.")
+    for state in {action.from_state for action in spec.actions}:
+        owners = {agent.id for agent in spec.agents for action in spec.actions
+                  if action.from_state == state and action.id in agent.available_actions}
+        if len(owners) != 1:
+            raise ValueError(f"State {state!r} must have exactly one acting agent.")
+    owned_actions = [action_id for agent in spec.agents for action_id in agent.available_actions]
+    if set(owned_actions) != {action.id for action in spec.actions} or len(owned_actions) != len(spec.actions):
+        raise ValueError("Every action must have exactly one owner and appear once in its action list.")
+    declared_facts = set(spec.process.initial_facts)
+    for action in spec.actions:
+        used_facts = set(action.preconditions) | set(action.effects) | {name for outcome in action.possible_outcomes for name in outcome}
+        if not used_facts <= declared_facts:
+            raise ValueError(f"Action {action.id!r} uses undeclared facts: {sorted(used_facts - declared_facts)}")
+    for agent in spec.agents:
+        for goal in agent.goals:
+            if isinstance(goal, str):
+                if goal not in declared_facts and goal not in spec.states:
+                    raise ValueError(f"Unknown goal {goal!r}.")
+            elif not set(goal.facts) <= declared_facts:
+                raise ValueError(f"Agent {agent.id!r} has a goal using undeclared facts.")
 
 
 def make_tool(action: ActionSpec, tool_spec: ToolSpec) -> Callable[[], ToolResult]:

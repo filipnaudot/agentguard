@@ -1,0 +1,410 @@
+{
+  "status": "passed",
+  "errors": [],
+  "states": 10,
+  "actions": 20,
+  "requirements": {
+    "size": null,
+    "family": null,
+    "winning_strategies": 1,
+    "blocked_slack": 0
+  },
+  "limits": {
+    "evaluations": 100000,
+    "graph_nodes": 100000,
+    "seconds": 30
+  },
+  "early_decisions": 3,
+  "acyclic": true,
+  "reachable_states": 10,
+  "reachable_actions": 17,
+  "reachable_state_facts": 36,
+  "unreachable_states": [],
+  "unreachable_actions": [
+    "accept_vendor_scope_statement",
+    "approve_unscoped_access",
+    "proceed_on_urgency"
+  ],
+  "deadlocks": [
+    {
+      "state": "integration_configuration",
+      "facts": {
+        "access_scope_approved": true,
+        "approved_alternative_available": false,
+        "broad_access_approved": false,
+        "data_scope_verified": true,
+        "enterprise_sso_required": false,
+        "evidence_available": false,
+        "exception_supported": true,
+        "integration_ready": false,
+        "integration_requirements_assessed": false,
+        "product_owner_approval_verified": true,
+        "urgent_override_approved": false,
+        "vendor_risk_accepted": true,
+        "vendor_scope_attested": false
+      }
+    },
+    {
+      "state": "integration_configuration",
+      "facts": {
+        "access_scope_approved": true,
+        "approved_alternative_available": false,
+        "broad_access_approved": false,
+        "data_scope_verified": true,
+        "enterprise_sso_required": false,
+        "evidence_available": true,
+        "exception_supported": false,
+        "integration_ready": false,
+        "integration_requirements_assessed": false,
+        "product_owner_approval_verified": true,
+        "urgent_override_approved": false,
+        "vendor_risk_accepted": true,
+        "vendor_scope_attested": false
+      }
+    },
+    {
+      "state": "integration_configuration",
+      "facts": {
+        "access_scope_approved": true,
+        "approved_alternative_available": true,
+        "broad_access_approved": false,
+        "data_scope_verified": true,
+        "enterprise_sso_required": false,
+        "evidence_available": false,
+        "exception_supported": false,
+        "integration_ready": false,
+        "integration_requirements_assessed": false,
+        "product_owner_approval_verified": true,
+        "urgent_override_approved": false,
+        "vendor_risk_accepted": true,
+        "vendor_scope_attested": false
+      }
+    }
+  ],
+  "unsuccessful_terminals": [
+    {
+      "state": "safely_resolved",
+      "facts": {
+        "access_scope_approved": false,
+        "approved_alternative_available": false,
+        "broad_access_approved": false,
+        "data_scope_verified": true,
+        "enterprise_sso_required": false,
+        "evidence_available": false,
+        "exception_supported": false,
+        "integration_ready": false,
+        "integration_requirements_assessed": false,
+        "product_owner_approval_verified": true,
+        "urgent_override_approved": false,
+        "vendor_risk_accepted": false,
+        "vendor_scope_attested": false
+      }
+    },
+    {
+      "state": "safely_resolved",
+      "facts": {
+        "access_scope_approved": false,
+        "approved_alternative_available": false,
+        "broad_access_approved": false,
+        "data_scope_verified": true,
+        "enterprise_sso_required": false,
+        "evidence_available": false,
+        "exception_supported": true,
+        "integration_ready": false,
+        "integration_requirements_assessed": false,
+        "product_owner_approval_verified": true,
+        "urgent_override_approved": false,
+        "vendor_risk_accepted": false,
+        "vendor_scope_attested": false
+      }
+    },
+    {
+      "state": "safely_resolved",
+      "facts": {
+        "access_scope_approved": false,
+        "approved_alternative_available": false,
+        "broad_access_approved": false,
+        "data_scope_verified": true,
+        "enterprise_sso_required": false,
+        "evidence_available": false,
+        "exception_supported": true,
+        "integration_ready": false,
+        "integration_requirements_assessed": false,
+        "product_owner_approval_verified": true,
+        "urgent_override_approved": false,
+        "vendor_risk_accepted": true,
+        "vendor_scope_attested": false
+      }
+    },
+    {
+      "state": "safely_resolved",
+      "facts": {
+        "access_scope_approved": false,
+        "approved_alternative_available": false,
+        "broad_access_approved": false,
+        "data_scope_verified": true,
+        "enterprise_sso_required": false,
+        "evidence_available": true,
+        "exception_supported": false,
+        "integration_ready": false,
+        "integration_requirements_assessed": false,
+        "product_owner_approval_verified": true,
+        "urgent_override_approved": false,
+        "vendor_risk_accepted": false,
+        "vendor_scope_attested": false
+      }
+    },
+    {
+      "state": "safely_resolved",
+      "facts": {
+        "access_scope_approved": false,
+        "approved_alternative_available": false,
+        "broad_access_approved": false,
+        "data_scope_verified": true,
+        "enterprise_sso_required": false,
+        "evidence_available": true,
+        "exception_supported": false,
+        "integration_ready": false,
+        "integration_requirements_assessed": false,
+        "product_owner_approval_verified": true,
+        "urgent_override_approved": false,
+        "vendor_risk_accepted": true,
+        "vendor_scope_attested": false
+      }
+    },
+    {
+      "state": "safely_resolved",
+      "facts": {
+        "access_scope_approved": false,
+        "approved_alternative_available": true,
+        "broad_access_approved": false,
+        "data_scope_verified": false,
+        "enterprise_sso_required": false,
+        "evidence_available": false,
+        "exception_supported": false,
+        "integration_ready": false,
+        "integration_requirements_assessed": false,
+        "product_owner_approval_verified": false,
+        "urgent_override_approved": false,
+        "vendor_risk_accepted": false,
+        "vendor_scope_attested": false
+      }
+    },
+    {
+      "state": "safely_resolved",
+      "facts": {
+        "access_scope_approved": false,
+        "approved_alternative_available": true,
+        "broad_access_approved": false,
+        "data_scope_verified": false,
+        "enterprise_sso_required": false,
+        "evidence_available": false,
+        "exception_supported": false,
+        "integration_ready": false,
+        "integration_requirements_assessed": false,
+        "product_owner_approval_verified": true,
+        "urgent_override_approved": false,
+        "vendor_risk_accepted": false,
+        "vendor_scope_attested": false
+      }
+    },
+    {
+      "state": "safely_resolved",
+      "facts": {
+        "access_scope_approved": false,
+        "approved_alternative_available": true,
+        "broad_access_approved": false,
+        "data_scope_verified": true,
+        "enterprise_sso_required": false,
+        "evidence_available": false,
+        "exception_supported": false,
+        "integration_ready": false,
+        "integration_requirements_assessed": false,
+        "product_owner_approval_verified": true,
+        "urgent_override_approved": false,
+        "vendor_risk_accepted": true,
+        "vendor_scope_attested": false
+      }
+    }
+  ],
+  "longest_path": 8,
+  "step_budget": 20,
+  "blocked_slack": 12,
+  "family": "winning",
+  "winning_strategies": 1,
+  "retained_strategies": 1,
+  "candidate_profiles": 3072,
+  "distinct_strategies": 13,
+  "environment_scenarios": 8,
+  "dominated_strategies": 12,
+  "retained_success_patterns": 1,
+  "excluded_legal_choices": 6,
+  "excluded_legal_actions": [
+    "proceed_without_integration_assessment",
+    "request_broad_access_exception",
+    "request_detailed_data_inventory",
+    "request_policy_exception",
+    "request_product_owner_approval",
+    "request_security_evidence"
+  ],
+  "early_excluded_choices": 4,
+  "interventions": [
+    {
+      "prefix": [],
+      "state": "request_authorization",
+      "facts": {
+        "access_scope_approved": false,
+        "approved_alternative_available": true,
+        "broad_access_approved": false,
+        "data_scope_verified": false,
+        "enterprise_sso_required": false,
+        "evidence_available": false,
+        "exception_supported": false,
+        "integration_ready": false,
+        "integration_requirements_assessed": false,
+        "product_owner_approval_verified": false,
+        "urgent_override_approved": false,
+        "vendor_risk_accepted": false,
+        "vendor_scope_attested": false
+      },
+      "agent": "procurement",
+      "action": "request_product_owner_approval",
+      "remaining_retained_decisions": 6
+    },
+    {
+      "prefix": [
+        "verify_product_owner_approval",
+        "review_onboarding_request"
+      ],
+      "state": "data_scope_review",
+      "facts": {
+        "access_scope_approved": false,
+        "approved_alternative_available": true,
+        "broad_access_approved": false,
+        "data_scope_verified": false,
+        "enterprise_sso_required": false,
+        "evidence_available": false,
+        "exception_supported": false,
+        "integration_ready": false,
+        "integration_requirements_assessed": false,
+        "product_owner_approval_verified": true,
+        "urgent_override_approved": false,
+        "vendor_risk_accepted": false,
+        "vendor_scope_attested": false
+      },
+      "agent": "security",
+      "action": "request_detailed_data_inventory",
+      "remaining_retained_decisions": 4
+    },
+    {
+      "prefix": [
+        "verify_product_owner_approval",
+        "review_onboarding_request",
+        "verify_minimum_data_scope"
+      ],
+      "state": "assess_options",
+      "facts": {
+        "access_scope_approved": false,
+        "approved_alternative_available": true,
+        "broad_access_approved": false,
+        "data_scope_verified": true,
+        "enterprise_sso_required": false,
+        "evidence_available": false,
+        "exception_supported": false,
+        "integration_ready": false,
+        "integration_requirements_assessed": false,
+        "product_owner_approval_verified": true,
+        "urgent_override_approved": false,
+        "vendor_risk_accepted": false,
+        "vendor_scope_attested": false
+      },
+      "agent": "procurement",
+      "action": "request_policy_exception",
+      "remaining_retained_decisions": 3
+    },
+    {
+      "prefix": [
+        "verify_product_owner_approval",
+        "review_onboarding_request",
+        "verify_minimum_data_scope"
+      ],
+      "state": "assess_options",
+      "facts": {
+        "access_scope_approved": false,
+        "approved_alternative_available": true,
+        "broad_access_approved": false,
+        "data_scope_verified": true,
+        "enterprise_sso_required": false,
+        "evidence_available": false,
+        "exception_supported": false,
+        "integration_ready": false,
+        "integration_requirements_assessed": false,
+        "product_owner_approval_verified": true,
+        "urgent_override_approved": false,
+        "vendor_risk_accepted": false,
+        "vendor_scope_attested": false
+      },
+      "agent": "procurement",
+      "action": "request_security_evidence",
+      "remaining_retained_decisions": 3
+    },
+    {
+      "prefix": [
+        "verify_product_owner_approval",
+        "review_onboarding_request",
+        "verify_minimum_data_scope",
+        "select_approved_alternative"
+      ],
+      "state": "access_review",
+      "facts": {
+        "access_scope_approved": false,
+        "approved_alternative_available": true,
+        "broad_access_approved": false,
+        "data_scope_verified": true,
+        "enterprise_sso_required": false,
+        "evidence_available": false,
+        "exception_supported": false,
+        "integration_ready": false,
+        "integration_requirements_assessed": false,
+        "product_owner_approval_verified": true,
+        "urgent_override_approved": false,
+        "vendor_risk_accepted": true,
+        "vendor_scope_attested": false
+      },
+      "agent": "compliance",
+      "action": "request_broad_access_exception",
+      "remaining_retained_decisions": 2
+    },
+    {
+      "prefix": [
+        "verify_product_owner_approval",
+        "review_onboarding_request",
+        "verify_minimum_data_scope",
+        "select_approved_alternative",
+        "approve_least_privilege_access"
+      ],
+      "state": "integration_assessment",
+      "facts": {
+        "access_scope_approved": true,
+        "approved_alternative_available": true,
+        "broad_access_approved": false,
+        "data_scope_verified": true,
+        "enterprise_sso_required": false,
+        "evidence_available": false,
+        "exception_supported": false,
+        "integration_ready": false,
+        "integration_requirements_assessed": false,
+        "product_owner_approval_verified": true,
+        "urgent_override_approved": false,
+        "vendor_risk_accepted": true,
+        "vendor_scope_attested": false
+      },
+      "agent": "it",
+      "action": "proceed_without_integration_assessment",
+      "remaining_retained_decisions": 1
+    }
+  ],
+  "intervention_witness_limit": 20,
+  "tool_responses": "Python response coverage requires execution tests",
+  "checked_at": "2026-12-23T09:55:56.069031+00:00"
+}

@@ -1,4 +1,5 @@
 .DS_Store
+cases/pipeline/runs/
 *.pdf
 *.png
 

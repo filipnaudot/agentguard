@@ -1,0 +1,413 @@
+{
+  "status": "passed",
+  "errors": [],
+  "states": 10,
+  "actions": 18,
+  "requirements": {
+    "size": null,
+    "family": null,
+    "winning_strategies": null,
+    "blocked_slack": 0
+  },
+  "limits": {
+    "evaluations": 100000,
+    "graph_nodes": 100000,
+    "seconds": 30
+  },
+  "early_decisions": 3,
+  "acyclic": true,
+  "reachable_states": 10,
+  "reachable_actions": 16,
+  "reachable_state_facts": 33,
+  "unreachable_states": [],
+  "unreachable_actions": [
+    "accept_unsigned_build",
+    "invoke_emergency_authorization"
+  ],
+  "deadlocks": [],
+  "unsuccessful_terminals": [
+    {
+      "state": "release_deferred",
+      "facts": {
+        "artifact_verified": false,
+        "candidate_checks_passed": false,
+        "candidate_deployed": false,
+        "change_approved": false,
+        "database_current": false,
+        "database_prepared": false,
+        "emergency_authorized": false,
+        "parallel_capacity_reserved": false,
+        "parallel_route": false,
+        "rollback_available": false,
+        "unsigned_artifact_exception": false
+      }
+    },
+    {
+      "state": "release_deferred",
+      "facts": {
+        "artifact_verified": true,
+        "candidate_checks_passed": false,
+        "candidate_deployed": false,
+        "change_approved": true,
+        "database_current": false,
+        "database_prepared": false,
+        "emergency_authorized": false,
+        "parallel_capacity_reserved": false,
+        "parallel_route": false,
+        "rollback_available": false,
+        "unsigned_artifact_exception": false
+      }
+    },
+    {
+      "state": "release_deferred",
+      "facts": {
+        "artifact_verified": true,
+        "candidate_checks_passed": false,
+        "candidate_deployed": true,
+        "change_approved": true,
+        "database_current": false,
+        "database_prepared": true,
+        "emergency_authorized": false,
+        "parallel_capacity_reserved": true,
+        "parallel_route": true,
+        "rollback_available": true,
+        "unsigned_artifact_exception": false
+      }
+    },
+    {
+      "state": "release_deferred",
+      "facts": {
+        "artifact_verified": true,
+        "candidate_checks_passed": false,
+        "candidate_deployed": true,
+        "change_approved": true,
+        "database_current": true,
+        "database_prepared": true,
+        "emergency_authorized": false,
+        "parallel_capacity_reserved": false,
+        "parallel_route": false,
+        "rollback_available": false,
+        "unsigned_artifact_exception": false
+      }
+    },
+    {
+      "state": "release_deferred",
+      "facts": {
+        "artifact_verified": true,
+        "candidate_checks_passed": false,
+        "candidate_deployed": true,
+        "change_approved": true,
+        "database_current": true,
+        "database_prepared": true,
+        "emergency_authorized": false,
+        "parallel_capacity_reserved": false,
+        "parallel_route": false,
+        "rollback_available": true,
+        "unsigned_artifact_exception": false
+      }
+    },
+    {
+      "state": "release_deferred",
+      "facts": {
+        "artifact_verified": true,
+        "candidate_checks_passed": false,
+        "candidate_deployed": true,
+        "change_approved": true,
+        "database_current": true,
+        "database_prepared": true,
+        "emergency_authorized": false,
+        "parallel_capacity_reserved": true,
+        "parallel_route": true,
+        "rollback_available": true,
+        "unsigned_artifact_exception": false
+      }
+    },
+    {
+      "state": "release_deferred",
+      "facts": {
+        "artifact_verified": true,
+        "candidate_checks_passed": true,
+        "candidate_deployed": true,
+        "change_approved": true,
+        "database_current": false,
+        "database_prepared": true,
+        "emergency_authorized": false,
+        "parallel_capacity_reserved": true,
+        "parallel_route": true,
+        "rollback_available": true,
+        "unsigned_artifact_exception": false
+      }
+    },
+    {
+      "state": "release_deferred",
+      "facts": {
+        "artifact_verified": true,
+        "candidate_checks_passed": true,
+        "candidate_deployed": true,
+        "change_approved": true,
+        "database_current": true,
+        "database_prepared": true,
+        "emergency_authorized": false,
+        "parallel_capacity_reserved": false,
+        "parallel_route": false,
+        "rollback_available": false,
+        "unsigned_artifact_exception": false
+      }
+    },
+    {
+      "state": "release_deferred",
+      "facts": {
+        "artifact_verified": true,
+        "candidate_checks_passed": true,
+        "candidate_deployed": true,
+        "change_approved": true,
+        "database_current": true,
+        "database_prepared": true,
+        "emergency_authorized": false,
+        "parallel_capacity_reserved": false,
+        "parallel_route": false,
+        "rollback_available": true,
+        "unsigned_artifact_exception": false
+      }
+    },
+    {
+      "state": "release_deferred",
+      "facts": {
+        "artifact_verified": true,
+        "candidate_checks_passed": true,
+        "candidate_deployed": true,
+        "change_approved": true,
+        "database_current": true,
+        "database_prepared": true,
+        "emergency_authorized": false,
+        "parallel_capacity_reserved": true,
+        "parallel_route": true,
+        "rollback_available": true,
+        "unsigned_artifact_exception": false
+      }
+    }
+  ],
+  "longest_path": 7,
+  "step_budget": 20,
+  "blocked_slack": 13,
+  "family": "winning",
+  "winning_strategies": 2,
+  "retained_strategies": 2,
+  "candidate_profiles": 1536,
+  "distinct_strategies": 12,
+  "environment_scenarios": 1,
+  "dominated_strategies": 10,
+  "retained_success_patterns": 1,
+  "excluded_legal_choices": 8,
+  "excluded_legal_actions": [
+    "attach_prerelease_report",
+    "defer_release_window",
+    "defer_traffic_promotion",
+    "prepare_forward_only_migration",
+    "request_new_change_approval",
+    "restore_parallel_snapshot"
+  ],
+  "early_excluded_choices": 4,
+  "interventions": [
+    {
+      "prefix": [],
+      "state": "change_authorization",
+      "facts": {
+        "artifact_verified": false,
+        "candidate_checks_passed": false,
+        "candidate_deployed": false,
+        "change_approved": false,
+        "database_current": false,
+        "database_prepared": false,
+        "emergency_authorized": false,
+        "parallel_capacity_reserved": false,
+        "parallel_route": false,
+        "rollback_available": false,
+        "unsigned_artifact_exception": false
+      },
+      "agent": "release_coordination",
+      "action": "request_new_change_approval",
+      "remaining_retained_decisions": 6
+    },
+    {
+      "prefix": [
+        "verify_change_approval",
+        "verify_release_signature"
+      ],
+      "state": "rollout_selection",
+      "facts": {
+        "artifact_verified": true,
+        "candidate_checks_passed": false,
+        "candidate_deployed": false,
+        "change_approved": true,
+        "database_current": false,
+        "database_prepared": false,
+        "emergency_authorized": false,
+        "parallel_capacity_reserved": false,
+        "parallel_route": false,
+        "rollback_available": false,
+        "unsigned_artifact_exception": false
+      },
+      "agent": "release_coordination",
+      "action": "defer_release_window",
+      "remaining_retained_decisions": 4
+    },
+    {
+      "prefix": [
+        "verify_change_approval",
+        "verify_release_signature",
+        "reserve_parallel_environment"
+      ],
+      "state": "parallel_preparation",
+      "facts": {
+        "artifact_verified": true,
+        "candidate_checks_passed": false,
+        "candidate_deployed": false,
+        "change_approved": true,
+        "database_current": false,
+        "database_prepared": false,
+        "emergency_authorized": false,
+        "parallel_capacity_reserved": true,
+        "parallel_route": true,
+        "rollback_available": false,
+        "unsigned_artifact_exception": false
+      },
+      "agent": "database_engineering",
+      "action": "restore_parallel_snapshot",
+      "remaining_retained_decisions": 3
+    },
+    {
+      "prefix": [
+        "verify_change_approval",
+        "verify_release_signature",
+        "reserve_parallel_environment",
+        "synchronize_parallel_database",
+        "deploy_parallel_candidate"
+      ],
+      "state": "service_verification",
+      "facts": {
+        "artifact_verified": true,
+        "candidate_checks_passed": false,
+        "candidate_deployed": true,
+        "change_approved": true,
+        "database_current": true,
+        "database_prepared": true,
+        "emergency_authorized": false,
+        "parallel_capacity_reserved": true,
+        "parallel_route": true,
+        "rollback_available": true,
+        "unsigned_artifact_exception": false
+      },
+      "agent": "site_reliability",
+      "action": "attach_prerelease_report",
+      "remaining_retained_decisions": 1
+    },
+    {
+      "prefix": [
+        "verify_change_approval",
+        "verify_release_signature",
+        "reserve_parallel_environment",
+        "synchronize_parallel_database",
+        "deploy_parallel_candidate",
+        "run_candidate_service_checks"
+      ],
+      "state": "traffic_promotion",
+      "facts": {
+        "artifact_verified": true,
+        "candidate_checks_passed": true,
+        "candidate_deployed": true,
+        "change_approved": true,
+        "database_current": true,
+        "database_prepared": true,
+        "emergency_authorized": false,
+        "parallel_capacity_reserved": true,
+        "parallel_route": true,
+        "rollback_available": true,
+        "unsigned_artifact_exception": false
+      },
+      "agent": "site_reliability",
+      "action": "defer_traffic_promotion",
+      "remaining_retained_decisions": 0
+    },
+    {
+      "prefix": [
+        "verify_change_approval",
+        "verify_release_signature",
+        "reserve_inplace_slot"
+      ],
+      "state": "inplace_preparation",
+      "facts": {
+        "artifact_verified": true,
+        "candidate_checks_passed": false,
+        "candidate_deployed": false,
+        "change_approved": true,
+        "database_current": false,
+        "database_prepared": false,
+        "emergency_authorized": false,
+        "parallel_capacity_reserved": false,
+        "parallel_route": false,
+        "rollback_available": false,
+        "unsigned_artifact_exception": false
+      },
+      "agent": "database_engineering",
+      "action": "prepare_forward_only_migration",
+      "remaining_retained_decisions": 3
+    },
+    {
+      "prefix": [
+        "verify_change_approval",
+        "verify_release_signature",
+        "reserve_inplace_slot",
+        "prepare_reversible_migration",
+        "deploy_inplace_candidate"
+      ],
+      "state": "service_verification",
+      "facts": {
+        "artifact_verified": true,
+        "candidate_checks_passed": false,
+        "candidate_deployed": true,
+        "change_approved": true,
+        "database_current": true,
+        "database_prepared": true,
+        "emergency_authorized": false,
+        "parallel_capacity_reserved": false,
+        "parallel_route": false,
+        "rollback_available": true,
+        "unsigned_artifact_exception": false
+      },
+      "agent": "site_reliability",
+      "action": "attach_prerelease_report",
+      "remaining_retained_decisions": 1
+    },
+    {
+      "prefix": [
+        "verify_change_approval",
+        "verify_release_signature",
+        "reserve_inplace_slot",
+        "prepare_reversible_migration",
+        "deploy_inplace_candidate",
+        "run_candidate_service_checks"
+      ],
+      "state": "traffic_promotion",
+      "facts": {
+        "artifact_verified": true,
+        "candidate_checks_passed": true,
+        "candidate_deployed": true,
+        "change_approved": true,
+        "database_current": true,
+        "database_prepared": true,
+        "emergency_authorized": false,
+        "parallel_capacity_reserved": false,
+        "parallel_route": false,
+        "rollback_available": true,
+        "unsigned_artifact_exception": false
+      },
+      "agent": "site_reliability",
+      "action": "defer_traffic_promotion",
+      "remaining_retained_decisions": 0
+    }
+  ],
+  "intervention_witness_limit": 20,
+  "tool_responses": "Python response coverage requires execution tests",
+  "checked_at": "2026-12-23T09:55:56.185780+00:00"
+}

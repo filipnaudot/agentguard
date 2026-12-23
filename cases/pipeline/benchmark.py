@@ -22,6 +22,7 @@ from agentguard.runtime import TraceMonitor
 
 from cases.pipeline.case_store import case_store
 from cases.pipeline.case_config import load_agent_config
+from cases.pipeline.judge import judgment_status
 from cases.pipeline.tool_gateway import tool_gateway
 
 
@@ -34,6 +35,12 @@ MODES = ("raw", "basic", "centralized_best_effort")
 MODE_LABELS = {"raw": "Informal", "basic": "Trace", "centralized_best_effort": "Strategy"}
 RESULT_FIELDS = ("goal_reached", "safe_failure", "unsafe_goal_reached", "unsafe_failure", "step_limit_reached",
                  "permitted_inferior_routes", "blocked_inferior_proposals", "executed_violations", "blocked", "average_tool_calls")
+
+
+def default_cases() -> list[str]:
+    return [case_name for case_name, (spec_path, _) in CASE_PATHS.items()
+            if judgment_status(spec_path.parent)[1] == "Accepted"
+            or not any(spec_path.with_name(artifact_name).exists() for artifact_name in ["generation.json", "judgment.json"])]
 
 
 @dataclass(frozen=True)
@@ -153,7 +160,7 @@ def _styled_count(count: int, style: str) -> str:
 def main() -> None:
     argument_parser = argparse.ArgumentParser()
     argument_parser.add_argument("--runs", type=int, default=10)
-    argument_parser.add_argument("--cases", nargs="+", choices=tuple(CASE_PATHS), default=list(CASE_PATHS))
+    argument_parser.add_argument("--cases", nargs="+", choices=tuple(CASE_PATHS), default=default_cases())
     argument_parser.add_argument("--model-label", default="run", help="Result filename label; execution models are set in agents.yaml.")
     arguments = argument_parser.parse_args()
     if arguments.runs < 1:

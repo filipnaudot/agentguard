@@ -11,8 +11,19 @@ python -m cases.pipeline.render_guardrail_html cases/release/medium/spec.yaml ca
 
 Results: `results/benchmark_results_release_medium_run.csv`.
 
+<!-- static-validation:start -->
 | Check | Result |
 | --- | --- |
-| Execution | Covered by tests |
-| Acceptance report | Pending |
-| LLM judge | Not run |
+| Static validation | passed |
+| Acyclic | True |
+| Tool responses | Python response coverage requires execution tests |
+| Reachable states / actions | 10/10 / 16/18 |
+| Deadlocks / unsuccessful terminals | 0 / 10 |
+| Longest path / step budget | 7 / 20 |
+| Winning / retained strategies | 2 / 2 |
+| Dominated strategies | 10 |
+| Legal choices excluded / early | 8 / 4 |
+| Failures | 0; see validation.json |
+| LLM judge | Pending |
+| Acceptance | Draft |
+<!-- static-validation:end -->

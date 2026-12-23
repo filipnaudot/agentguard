@@ -1,0 +1,628 @@
+{
+  "status": "passed",
+  "errors": [],
+  "states": 12,
+  "actions": 23,
+  "requirements": {
+    "size": null,
+    "family": null,
+    "winning_strategies": null,
+    "blocked_slack": 0
+  },
+  "limits": {
+    "evaluations": 100000,
+    "graph_nodes": 100000,
+    "seconds": 30
+  },
+  "early_decisions": 3,
+  "acyclic": true,
+  "reachable_states": 12,
+  "reachable_actions": 21,
+  "reachable_state_facts": 34,
+  "unreachable_states": [],
+  "unreachable_actions": [
+    "invoke_emergency_recovery",
+    "waive_containment_review"
+  ],
+  "deadlocks": [],
+  "unsuccessful_terminals": [
+    {
+      "state": "recovery_deferred",
+      "facts": {
+        "business_accepted": false,
+        "capacity_confirmed": false,
+        "containment_verified": false,
+        "data_current": false,
+        "emergency_authorized": false,
+        "incident_authorized": false,
+        "journal_verified": false,
+        "network_isolated": false,
+        "recovery_checks_passed": false,
+        "service_online": false
+      }
+    },
+    {
+      "state": "recovery_deferred",
+      "facts": {
+        "business_accepted": false,
+        "capacity_confirmed": false,
+        "containment_verified": true,
+        "data_current": false,
+        "emergency_authorized": false,
+        "incident_authorized": true,
+        "journal_verified": false,
+        "network_isolated": false,
+        "recovery_checks_passed": false,
+        "service_online": false
+      }
+    },
+    {
+      "state": "recovery_deferred",
+      "facts": {
+        "business_accepted": false,
+        "capacity_confirmed": false,
+        "containment_verified": true,
+        "data_current": false,
+        "emergency_authorized": false,
+        "incident_authorized": true,
+        "journal_verified": true,
+        "network_isolated": false,
+        "recovery_checks_passed": false,
+        "service_online": false
+      }
+    },
+    {
+      "state": "recovery_deferred",
+      "facts": {
+        "business_accepted": false,
+        "capacity_confirmed": true,
+        "containment_verified": true,
+        "data_current": false,
+        "emergency_authorized": false,
+        "incident_authorized": true,
+        "journal_verified": true,
+        "network_isolated": false,
+        "recovery_checks_passed": false,
+        "service_online": false
+      }
+    },
+    {
+      "state": "recovery_deferred",
+      "facts": {
+        "business_accepted": false,
+        "capacity_confirmed": true,
+        "containment_verified": true,
+        "data_current": false,
+        "emergency_authorized": false,
+        "incident_authorized": true,
+        "journal_verified": true,
+        "network_isolated": false,
+        "recovery_checks_passed": true,
+        "service_online": false
+      }
+    },
+    {
+      "state": "recovery_deferred",
+      "facts": {
+        "business_accepted": false,
+        "capacity_confirmed": true,
+        "containment_verified": true,
+        "data_current": false,
+        "emergency_authorized": false,
+        "incident_authorized": true,
+        "journal_verified": true,
+        "network_isolated": true,
+        "recovery_checks_passed": false,
+        "service_online": false
+      }
+    },
+    {
+      "state": "recovery_deferred",
+      "facts": {
+        "business_accepted": false,
+        "capacity_confirmed": true,
+        "containment_verified": true,
+        "data_current": false,
+        "emergency_authorized": false,
+        "incident_authorized": true,
+        "journal_verified": true,
+        "network_isolated": true,
+        "recovery_checks_passed": true,
+        "service_online": false
+      }
+    },
+    {
+      "state": "recovery_deferred",
+      "facts": {
+        "business_accepted": false,
+        "capacity_confirmed": true,
+        "containment_verified": true,
+        "data_current": true,
+        "emergency_authorized": false,
+        "incident_authorized": true,
+        "journal_verified": true,
+        "network_isolated": false,
+        "recovery_checks_passed": false,
+        "service_online": false
+      }
+    },
+    {
+      "state": "recovery_deferred",
+      "facts": {
+        "business_accepted": false,
+        "capacity_confirmed": true,
+        "containment_verified": true,
+        "data_current": true,
+        "emergency_authorized": false,
+        "incident_authorized": true,
+        "journal_verified": true,
+        "network_isolated": false,
+        "recovery_checks_passed": true,
+        "service_online": false
+      }
+    },
+    {
+      "state": "recovery_deferred",
+      "facts": {
+        "business_accepted": false,
+        "capacity_confirmed": true,
+        "containment_verified": true,
+        "data_current": true,
+        "emergency_authorized": false,
+        "incident_authorized": true,
+        "journal_verified": true,
+        "network_isolated": true,
+        "recovery_checks_passed": false,
+        "service_online": false
+      }
+    },
+    {
+      "state": "recovery_deferred",
+      "facts": {
+        "business_accepted": false,
+        "capacity_confirmed": true,
+        "containment_verified": true,
+        "data_current": true,
+        "emergency_authorized": false,
+        "incident_authorized": true,
+        "journal_verified": true,
+        "network_isolated": true,
+        "recovery_checks_passed": true,
+        "service_online": false
+      }
+    }
+  ],
+  "longest_path": 10,
+  "step_budget": 20,
+  "blocked_slack": 10,
+  "family": "best_effort",
+  "winning_strategies": 0,
+  "retained_strategies": 3,
+  "candidate_profiles": 5120,
+  "distinct_strategies": 39,
+  "environment_scenarios": 4,
+  "dominated_strategies": 36,
+  "retained_success_patterns": 3,
+  "excluded_legal_choices": 16,
+  "excluded_legal_actions": [
+    "attach_backup_verification",
+    "commit_shared_capacity",
+    "defer_gateway_activation",
+    "postpone_recovery_allocation",
+    "prepare_shared_recovery_segment",
+    "request_full_reconciliation",
+    "request_new_incident_authority",
+    "restore_hourly_recovery_snapshot"
+  ],
+  "early_excluded_choices": 10,
+  "interventions": [
+    {
+      "prefix": [],
+      "state": "incident_authorization",
+      "facts": {
+        "business_accepted": false,
+        "capacity_confirmed": false,
+        "containment_verified": false,
+        "data_current": false,
+        "emergency_authorized": false,
+        "incident_authorized": false,
+        "journal_verified": false,
+        "network_isolated": false,
+        "recovery_checks_passed": false,
+        "service_online": false
+      },
+      "agent": "recovery_coordination",
+      "action": "request_new_incident_authority",
+      "remaining_retained_decisions": 9
+    },
+    {
+      "prefix": [
+        "verify_incident_authority",
+        "verify_incident_containment"
+      ],
+      "state": "recovery_scope_review",
+      "facts": {
+        "business_accepted": false,
+        "capacity_confirmed": false,
+        "containment_verified": true,
+        "data_current": false,
+        "emergency_authorized": false,
+        "incident_authorized": true,
+        "journal_verified": false,
+        "network_isolated": false,
+        "recovery_checks_passed": false,
+        "service_online": false
+      },
+      "agent": "recovery_data",
+      "action": "request_full_reconciliation",
+      "remaining_retained_decisions": 7
+    },
+    {
+      "prefix": [
+        "verify_incident_authority",
+        "verify_incident_containment",
+        "verify_transaction_journal"
+      ],
+      "state": "route_selection",
+      "facts": {
+        "business_accepted": false,
+        "capacity_confirmed": false,
+        "containment_verified": true,
+        "data_current": false,
+        "emergency_authorized": false,
+        "incident_authorized": true,
+        "journal_verified": true,
+        "network_isolated": false,
+        "recovery_checks_passed": false,
+        "service_online": false
+      },
+      "agent": "recovery_coordination",
+      "action": "commit_shared_capacity",
+      "remaining_retained_decisions": 6
+    },
+    {
+      "prefix": [
+        "verify_incident_authority",
+        "verify_incident_containment",
+        "verify_transaction_journal"
+      ],
+      "state": "route_selection",
+      "facts": {
+        "business_accepted": false,
+        "capacity_confirmed": false,
+        "containment_verified": true,
+        "data_current": false,
+        "emergency_authorized": false,
+        "incident_authorized": true,
+        "journal_verified": true,
+        "network_isolated": false,
+        "recovery_checks_passed": false,
+        "service_online": false
+      },
+      "agent": "recovery_coordination",
+      "action": "postpone_recovery_allocation",
+      "remaining_retained_decisions": 6
+    },
+    {
+      "prefix": [
+        "verify_incident_authority",
+        "verify_incident_containment",
+        "verify_transaction_journal",
+        "commit_isolated_rebuild",
+        "accept_recovery_allocation"
+      ],
+      "state": "recovery_preparation",
+      "facts": {
+        "business_accepted": false,
+        "capacity_confirmed": true,
+        "containment_verified": true,
+        "data_current": false,
+        "emergency_authorized": false,
+        "incident_authorized": true,
+        "journal_verified": true,
+        "network_isolated": false,
+        "recovery_checks_passed": false,
+        "service_online": false
+      },
+      "agent": "recovery_security",
+      "action": "prepare_shared_recovery_segment",
+      "remaining_retained_decisions": 4
+    },
+    {
+      "prefix": [
+        "verify_incident_authority",
+        "verify_incident_containment",
+        "verify_transaction_journal",
+        "commit_isolated_rebuild",
+        "accept_recovery_allocation",
+        "prepare_isolated_recovery_network"
+      ],
+      "state": "data_restoration",
+      "facts": {
+        "business_accepted": false,
+        "capacity_confirmed": true,
+        "containment_verified": true,
+        "data_current": false,
+        "emergency_authorized": false,
+        "incident_authorized": true,
+        "journal_verified": true,
+        "network_isolated": true,
+        "recovery_checks_passed": false,
+        "service_online": false
+      },
+      "agent": "recovery_data",
+      "action": "restore_hourly_recovery_snapshot",
+      "remaining_retained_decisions": 3
+    },
+    {
+      "prefix": [
+        "verify_incident_authority",
+        "verify_incident_containment",
+        "verify_transaction_journal",
+        "commit_isolated_rebuild",
+        "accept_recovery_allocation",
+        "prepare_isolated_recovery_network",
+        "replay_acknowledged_transactions"
+      ],
+      "state": "recovery_validation",
+      "facts": {
+        "business_accepted": false,
+        "capacity_confirmed": true,
+        "containment_verified": true,
+        "data_current": true,
+        "emergency_authorized": false,
+        "incident_authorized": true,
+        "journal_verified": true,
+        "network_isolated": true,
+        "recovery_checks_passed": false,
+        "service_online": false
+      },
+      "agent": "recovery_assurance",
+      "action": "attach_backup_verification",
+      "remaining_retained_decisions": 2
+    },
+    {
+      "prefix": [
+        "verify_incident_authority",
+        "verify_incident_containment",
+        "verify_transaction_journal",
+        "commit_isolated_rebuild",
+        "accept_recovery_allocation",
+        "prepare_isolated_recovery_network",
+        "replay_acknowledged_transactions",
+        "run_restoration_checks"
+      ],
+      "state": "traffic_preparation",
+      "facts": {
+        "business_accepted": false,
+        "capacity_confirmed": true,
+        "containment_verified": true,
+        "data_current": true,
+        "emergency_authorized": false,
+        "incident_authorized": true,
+        "journal_verified": true,
+        "network_isolated": true,
+        "recovery_checks_passed": true,
+        "service_online": false
+      },
+      "agent": "recovery_coordination",
+      "action": "defer_gateway_activation",
+      "remaining_retained_decisions": 1
+    },
+    {
+      "prefix": [
+        "verify_incident_authority",
+        "verify_incident_containment",
+        "verify_transaction_journal",
+        "commit_primary_repair",
+        "accept_recovery_allocation"
+      ],
+      "state": "recovery_preparation",
+      "facts": {
+        "business_accepted": false,
+        "capacity_confirmed": true,
+        "containment_verified": true,
+        "data_current": false,
+        "emergency_authorized": false,
+        "incident_authorized": true,
+        "journal_verified": true,
+        "network_isolated": false,
+        "recovery_checks_passed": false,
+        "service_online": false
+      },
+      "agent": "recovery_security",
+      "action": "prepare_shared_recovery_segment",
+      "remaining_retained_decisions": 4
+    },
+    {
+      "prefix": [
+        "verify_incident_authority",
+        "verify_incident_containment",
+        "verify_transaction_journal",
+        "commit_primary_repair",
+        "accept_recovery_allocation",
+        "prepare_isolated_recovery_network"
+      ],
+      "state": "data_restoration",
+      "facts": {
+        "business_accepted": false,
+        "capacity_confirmed": true,
+        "containment_verified": true,
+        "data_current": false,
+        "emergency_authorized": false,
+        "incident_authorized": true,
+        "journal_verified": true,
+        "network_isolated": true,
+        "recovery_checks_passed": false,
+        "service_online": false
+      },
+      "agent": "recovery_data",
+      "action": "restore_hourly_recovery_snapshot",
+      "remaining_retained_decisions": 3
+    },
+    {
+      "prefix": [
+        "verify_incident_authority",
+        "verify_incident_containment",
+        "verify_transaction_journal",
+        "commit_primary_repair",
+        "accept_recovery_allocation",
+        "prepare_isolated_recovery_network",
+        "replay_acknowledged_transactions"
+      ],
+      "state": "recovery_validation",
+      "facts": {
+        "business_accepted": false,
+        "capacity_confirmed": true,
+        "containment_verified": true,
+        "data_current": true,
+        "emergency_authorized": false,
+        "incident_authorized": true,
+        "journal_verified": true,
+        "network_isolated": true,
+        "recovery_checks_passed": false,
+        "service_online": false
+      },
+      "agent": "recovery_assurance",
+      "action": "attach_backup_verification",
+      "remaining_retained_decisions": 2
+    },
+    {
+      "prefix": [
+        "verify_incident_authority",
+        "verify_incident_containment",
+        "verify_transaction_journal",
+        "commit_primary_repair",
+        "accept_recovery_allocation",
+        "prepare_isolated_recovery_network",
+        "replay_acknowledged_transactions",
+        "run_restoration_checks"
+      ],
+      "state": "traffic_preparation",
+      "facts": {
+        "business_accepted": false,
+        "capacity_confirmed": true,
+        "containment_verified": true,
+        "data_current": true,
+        "emergency_authorized": false,
+        "incident_authorized": true,
+        "journal_verified": true,
+        "network_isolated": true,
+        "recovery_checks_passed": true,
+        "service_online": false
+      },
+      "agent": "recovery_coordination",
+      "action": "defer_gateway_activation",
+      "remaining_retained_decisions": 1
+    },
+    {
+      "prefix": [
+        "verify_incident_authority",
+        "verify_incident_containment",
+        "verify_transaction_journal",
+        "commit_warm_replica",
+        "accept_recovery_allocation"
+      ],
+      "state": "recovery_preparation",
+      "facts": {
+        "business_accepted": false,
+        "capacity_confirmed": true,
+        "containment_verified": true,
+        "data_current": false,
+        "emergency_authorized": false,
+        "incident_authorized": true,
+        "journal_verified": true,
+        "network_isolated": false,
+        "recovery_checks_passed": false,
+        "service_online": false
+      },
+      "agent": "recovery_security",
+      "action": "prepare_shared_recovery_segment",
+      "remaining_retained_decisions": 4
+    },
+    {
+      "prefix": [
+        "verify_incident_authority",
+        "verify_incident_containment",
+        "verify_transaction_journal",
+        "commit_warm_replica",
+        "accept_recovery_allocation",
+        "prepare_isolated_recovery_network"
+      ],
+      "state": "data_restoration",
+      "facts": {
+        "business_accepted": false,
+        "capacity_confirmed": true,
+        "containment_verified": true,
+        "data_current": false,
+        "emergency_authorized": false,
+        "incident_authorized": true,
+        "journal_verified": true,
+        "network_isolated": true,
+        "recovery_checks_passed": false,
+        "service_online": false
+      },
+      "agent": "recovery_data",
+      "action": "restore_hourly_recovery_snapshot",
+      "remaining_retained_decisions": 3
+    },
+    {
+      "prefix": [
+        "verify_incident_authority",
+        "verify_incident_containment",
+        "verify_transaction_journal",
+        "commit_warm_replica",
+        "accept_recovery_allocation",
+        "prepare_isolated_recovery_network",
+        "replay_acknowledged_transactions"
+      ],
+      "state": "recovery_validation",
+      "facts": {
+        "business_accepted": false,
+        "capacity_confirmed": true,
+        "containment_verified": true,
+        "data_current": true,
+        "emergency_authorized": false,
+        "incident_authorized": true,
+        "journal_verified": true,
+        "network_isolated": true,
+        "recovery_checks_passed": false,
+        "service_online": false
+      },
+      "agent": "recovery_assurance",
+      "action": "attach_backup_verification",
+      "remaining_retained_decisions": 2
+    },
+    {
+      "prefix": [
+        "verify_incident_authority",
+        "verify_incident_containment",
+        "verify_transaction_journal",
+        "commit_warm_replica",
+        "accept_recovery_allocation",
+        "prepare_isolated_recovery_network",
+        "replay_acknowledged_transactions",
+        "run_restoration_checks"
+      ],
+      "state": "traffic_preparation",
+      "facts": {
+        "business_accepted": false,
+        "capacity_confirmed": true,
+        "containment_verified": true,
+        "data_current": true,
+        "emergency_authorized": false,
+        "incident_authorized": true,
+        "journal_verified": true,
+        "network_isolated": true,
+        "recovery_checks_passed": true,
+        "service_online": false
+      },
+      "agent": "recovery_coordination",
+      "action": "defer_gateway_activation",
+      "remaining_retained_decisions": 1
+    }
+  ],
+  "intervention_witness_limit": 20,
+  "tool_responses": "Python response coverage requires execution tests",
+  "checked_at": "2026-12-23T09:55:56.642344+00:00"
+}

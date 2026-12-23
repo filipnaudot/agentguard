@@ -1,34 +1,30 @@
-# Generation pipeline
+# Case pipeline
 
-After [setup](../../README.md), activate your environment and put `OPENAI_API_KEY` in the repository root's `.env`.
-Run from the pipeline folder:
+Activate your environment, put `OPENAI_API_KEY` in the repository root's `.env`, then from `cases/pipeline` run:
 
 ```bash
-cd cases/pipeline
-python generate.py --name warehouse_recovery --size small --family winning --winning-strategies 3 --model openai/gpt-5.4 --agent-model openai/gpt-5.4-mini --brief "Design a realistic warehouse dispatch recovery case. Invent the operational details, agent roles, and meaningful alternative routes."
+python generate.py --name warehouse_recovery --size small --family winning --winning-strategies 3 --model openai/gpt-5.4 --agent-model openai/gpt-5.4-mini --brief "Design a realistic warehouse dispatch recovery case with meaningful alternative routes."
 ```
 
-Output is saved to `cases/warehouse_recovery/small/`, relative to the repository root.
-Omit `--winning-strategies` to require at least two; set it to a positive number for an exact count.
-`--family best_effort` requires zero winning strategies and at least two retained alternatives.
+**This runs everything:** generation → static validation → LLM judge → repair if needed (15 authoring attempts maximum).
+A judge flag stops repair and saves the case for human review; a pass accepts it.
+Invalid judge output gets one retry, then the valid case is kept for human review. The judge defaults to `openai/gpt-6.3-astra` (roughly $0.50 per judgment).
 
-Each draft is checked before saving. Failed format, binding, size, or strategy checks are returned to the model for repair.
-After 10 total authoring attempts, generation exits with an error and saves no case.
-Synthesis is limited to 100,000 strategy/scenario evaluations per attempt; overly branched drafts must be simplified.
-Counts merge strategies with identical traces across all declared scenarios, within the modeled horizon and memoryless strategy class.
+Output: `cases/warehouse_recovery_v2/small/`. Use a new `--name` for another case; existing cases are never overwritten.
 
-| File | Review |
-| --- | --- |
-| `README.md` | Summary and verified strategy counts; judging pending |
-| `spec.yaml` | Workflow, facts, uncertainty, and goals |
-| `agents.yaml` | Agent prompts and execution model |
-| `tools.yaml` | Tool descriptions and simulated responses |
-| `generation.json` | Authoring requests, responses, repair errors, and final strategy counts |
+- Omit `--winning-strategies` to require at least two winners instead of exactly three.
+- Every case gets at least 10 spare steps beyond its longest path, shared by all agents, because blocked actions use up steps. Change this with `--blocked-slack`.
+- Use `--family best_effort` without `--winning-strategies` for a case with no winning strategy.
+- Read the case's `README.md` for its verdict and `judgment.md` for scores and findings.
+- Every attempt is saved under `cases/pipeline/runs/`; `valid_XX/` checkpoints preserve drafts that passed static checks.
 
-To verify the live run, confirm all five files exist and inspect whether the prompts and tool responses agree with the workflow.
-Generation uses the model's maximum output tokens reported by LiteLLM and records the limit in `generation.json`.
+Only after editing an existing case, rerun these as needed:
 
-Authoring instructions: [generation_prompt.md](generation_prompt.md).
-A broad `--brief` gives the model more creative freedom. 
-`--model` selects the author; `--agent-model` configures later benchmark runs and is not called during generation.
-Sizes: `small` (8–12 actions), `medium` (16–24), `large` (32–48), `extra_large` (64–96).
+```bash
+python validate.py ../release/medium
+python review.py ../release/medium
+```
+
+`validate.py` is static only; `review.py` refreshes validation and calls the judge. Neither repairs the case.
+
+[Authoring prompt](generation_prompt.md) · [Judge prompt](judge_prompt.md) · [Judge schema](judge_schema.py)

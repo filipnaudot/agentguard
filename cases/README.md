@@ -37,9 +37,12 @@ python generate.py --name warehouse_recovery --size small --family best_effort -
 Sizes target action counts, not difficulty or synthesis time; exhaustive synthesis may be expensive for larger cases.
 The existing onboarding size labels predate these generation targets.
 
-Generation checks format, bindings, size, and strategy counts before saving. Failed checks trigger repair, up to 10 total authoring attempts.
+Generation checks acyclicity, bindings, size, execution budget, environment scenarios, and strategic structure before saving. Failed checks trigger repair, up to 15 total authoring attempts.
 Use `--winning-strategies N` for an exact count; winning cases otherwise require at least two.
-It never overwrites a case. `generation.json` records all attempts and final strategy counts; LLM judging remains pending.
-The README ends with a compact acceptance table; pending checks stay pending.
+Generation also runs a tool-free semantic judge: defects trigger repair; concerns save the case as needing human review; clean cases are accepted.
+It never overwrites a case. `generation.json` records all attempts; `judgment.md` is the readable review, with the full audit in `judgment.json`. Failed work remains in `pipeline/runs/`.
+Run `python validate.py ../release/medium` from `pipeline/` to recheck an existing case without an LLM.
+Run `python review.py ../release/medium` from `pipeline/` for an LLM review of an existing case.
+`validation.json` holds the static report; the README ends with its acceptance table. Deadlocks are measured, not rejected.
 
 [Abstract benchmark, no LLM](synthetic/README.md)
