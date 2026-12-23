@@ -11,6 +11,7 @@ class ProcessSpec(BaseModel):
     model_config = ConfigDict(frozen=True)
     id: str
     initial_state: str
+    case_request: str = ""
     initial_facts: FactMap = Field(default_factory=dict)
     max_steps: int = 20
 
@@ -48,10 +49,11 @@ class AgentSpec(BaseModel):
 
 
 class EnvironmentScenarioSpec(BaseModel):
-    """One deterministic resolution of all uncertain action outcomes."""
+    """One deterministic resolution of all uncertain action outcomes, with an evaluation-only weight."""
     model_config = ConfigDict(frozen=True)
     id: str
     outcomes: dict[str, FactMap]
+    weight: float = Field(default=1.0, gt=0, allow_inf_nan=False)
 
 
 class SynthesisSpec(BaseModel):

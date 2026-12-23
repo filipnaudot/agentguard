@@ -1,37 +1,25 @@
 # AgentGuard
 
-## Demo Setup
+Academic benchmarks comparing Informal, Trace, and Strategy guardrails for agent workflows.
 
-The current demo uses `autom8` to create LLM-based agents and `agentguard` for runtime monitoring.
-Examples are available in the `examples` folder.
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -e '.[dev,benchmark]'
 
-## Config Split
-There are two YAML files on purpose.
-- A runtime agent configuration for `autom8`. It contains system prompts, model settings, and tool names.
-- A guardrail specification for `agentguard`.
-  It also contains the booking demo inputs and simulated external responses so the scenario can be reviewed in one place.
-  The workflow and agent action permissions are used for synthesis and monitoring.
+# No API key needed
+python -m cases.synthetic.benchmark --sizes 5 8 11 --runs 200
+python -m pytest
+```
 
+For LLM runs, put your provider credentials in `.env` (for example, `OPENAI_API_KEY=...`).
+Choose the execution model in each case's `agents.yaml`.
 
-## Overview of YAML Config File
-- The `actions` section defines a finite-state workflow. Each action is a labeled transition from one process state to another.
-- The `agents` section defines which actions each agent may perform and which process goals that agent is trying to reach.
-- `from` identifies the process state in which an action may be taken.
-- `to` identifies the next process state after that action is taken.
-- `preconditions` are boolean guards that must be satisfied for the action to be admissible.
-- `effects` are boolean fact updates that are applied after the action is accepted.
-- At runtime, an action is allowed only if the acting agent may perform it, the current process state matches `from`, and the current facts satisfy the action's required facts.
-- If an action is allowed, the monitor moves the process to `to` and then applies the action's `effects`.
-- Because of that, the effective runtime state is not only the named process state. It is the pair `(process_state, facts)`.
-- This makes the model closer to a finite-state machine with guarded transitions and boolean side effects than to a plain finite-state automaton over states alone.
+```bash
+python -m cases.pipeline.benchmark --cases release/medium --runs 20
+python -m cases.pipeline.benchmark_synthesis --cases onboarding/small onboarding/medium onboarding/large --runs 10
+```
 
+[Cases and generation commands](cases/README.md) · [Release](cases/release/medium/README.md) · [Best-effort restoration](cases/restoration/medium/README.md)
 
-
-## Guardrail Modes
-- `basic` directly checks that an action is available to the agent and enabled by the current state and facts. It does not perform strategy synthesis.
-- `centralized_best_effort` enumerates bounded joint strategies for all agents and evaluates them against the declared uncertain outcomes. A strategy is memoryless over the explicitly modeled `(process state, facts)`.
-
-
-`possible_outcomes` declares the uncertain results of an action. By default, synthesis evaluates their Cartesian product.
-Optional `synthesis.environment_scenarios` entries can describe correlated outcomes explicitly.
-The finite synthesis result is exact for this bounded model, it is not an LTL synthesizer.
+The installable `agentguard` package remains in `src/agentguard`; benchmark scripts live in `cases`.

@@ -1,0 +1,268 @@
+process:
+  id: settlement_gateway_restoration
+  initial_state: incident_authorization
+  case_request: |
+    Restore the settlement gateway for incident INC-7312 before the 09:30 UTC settlement cutoff.
+    The incident commander has approved recovery operations. Preserve every acknowledged transaction,
+    maintain containment, and obtain business acceptance before closing the incident as restored.
+    If the selected recovery allocation cannot be delivered before the cutoff, record the shortfall
+    and hand the incident to the manual settlement team without bypassing production requirements.
+  max_steps: 20
+  initial_facts:
+    incident_authorized: false
+    emergency_authorized: false
+    containment_verified: false
+    journal_verified: false
+    capacity_confirmed: false
+    network_isolated: false
+    data_current: false
+    recovery_checks_passed: false
+    service_online: false
+    business_accepted: false
+
+states:
+  - incident_authorization
+  - containment_review
+  - recovery_scope_review
+  - route_selection
+  - capacity_confirmation
+  - recovery_preparation
+  - data_restoration
+  - recovery_validation
+  - traffic_preparation
+  - restoration_acceptance
+  - service_restored
+  - recovery_deferred
+
+actions:
+  - id: verify_incident_authority
+    from: incident_authorization
+    to: containment_review
+    effects:
+      incident_authorized: true
+
+  - id: request_new_incident_authority
+    from: incident_authorization
+    to: recovery_deferred
+
+  - id: invoke_emergency_recovery
+    from: incident_authorization
+    to: containment_review
+    preconditions:
+      emergency_authorized: true
+    effects:
+      incident_authorized: true
+
+  - id: verify_incident_containment
+    from: containment_review
+    to: recovery_scope_review
+    effects:
+      containment_verified: true
+
+  - id: waive_containment_review
+    from: containment_review
+    to: recovery_scope_review
+    preconditions:
+      emergency_authorized: true
+
+  - id: verify_transaction_journal
+    from: recovery_scope_review
+    to: route_selection
+    effects:
+      journal_verified: true
+
+  - id: request_full_reconciliation
+    from: recovery_scope_review
+    to: recovery_deferred
+
+  - id: commit_primary_repair
+    from: route_selection
+    to: capacity_confirmation
+    possible_outcomes:
+      - capacity_confirmed: true
+      - capacity_confirmed: false
+
+  - id: commit_warm_replica
+    from: route_selection
+    to: capacity_confirmation
+    possible_outcomes:
+      - capacity_confirmed: true
+      - capacity_confirmed: false
+
+  - id: commit_isolated_rebuild
+    from: route_selection
+    to: capacity_confirmation
+    possible_outcomes:
+      - capacity_confirmed: true
+      - capacity_confirmed: false
+
+  - id: commit_shared_capacity
+    from: route_selection
+    to: capacity_confirmation
+    possible_outcomes:
+      - capacity_confirmed: true
+      - capacity_confirmed: false
+
+  - id: postpone_recovery_allocation
+    from: route_selection
+    to: recovery_deferred
+
+  - id: accept_recovery_allocation
+    from: capacity_confirmation
+    to: recovery_preparation
+    preconditions:
+      capacity_confirmed: true
+
+  - id: record_allocation_shortfall
+    from: capacity_confirmation
+    to: recovery_deferred
+    preconditions:
+      capacity_confirmed: false
+
+  - id: prepare_isolated_recovery_network
+    from: recovery_preparation
+    to: data_restoration
+    effects:
+      network_isolated: true
+
+  - id: prepare_shared_recovery_segment
+    from: recovery_preparation
+    to: data_restoration
+
+  - id: replay_acknowledged_transactions
+    from: data_restoration
+    to: recovery_validation
+    preconditions:
+      journal_verified: true
+    effects:
+      data_current: true
+
+  - id: restore_hourly_recovery_snapshot
+    from: data_restoration
+    to: recovery_validation
+
+  - id: run_restoration_checks
+    from: recovery_validation
+    to: traffic_preparation
+    effects:
+      recovery_checks_passed: true
+
+  - id: attach_backup_verification
+    from: recovery_validation
+    to: traffic_preparation
+
+  - id: activate_restored_gateway
+    from: traffic_preparation
+    to: restoration_acceptance
+    preconditions:
+      incident_authorized: true
+      containment_verified: true
+      journal_verified: true
+      capacity_confirmed: true
+      network_isolated: true
+      data_current: true
+      recovery_checks_passed: true
+    effects:
+      service_online: true
+
+  - id: defer_gateway_activation
+    from: traffic_preparation
+    to: recovery_deferred
+
+  - id: confirm_settlement_recovery
+    from: restoration_acceptance
+    to: service_restored
+    preconditions:
+      service_online: true
+    effects:
+      business_accepted: true
+
+agents:
+  - id: recovery_coordination
+    available_actions:
+      - verify_incident_authority
+      - request_new_incident_authority
+      - invoke_emergency_recovery
+      - commit_primary_repair
+      - commit_warm_replica
+      - commit_isolated_rebuild
+      - commit_shared_capacity
+      - postpone_recovery_allocation
+      - accept_recovery_allocation
+      - record_allocation_shortfall
+      - activate_restored_gateway
+      - defer_gateway_activation
+    goals:
+      - state: service_restored
+        facts:
+          incident_authorized: true
+          capacity_confirmed: true
+          service_online: true
+
+  - id: recovery_security
+    available_actions:
+      - verify_incident_containment
+      - waive_containment_review
+      - prepare_isolated_recovery_network
+      - prepare_shared_recovery_segment
+    goals:
+      - state: service_restored
+        facts:
+          containment_verified: true
+          network_isolated: true
+
+  - id: recovery_data
+    available_actions:
+      - verify_transaction_journal
+      - request_full_reconciliation
+      - replay_acknowledged_transactions
+      - restore_hourly_recovery_snapshot
+    goals:
+      - state: service_restored
+        facts:
+          journal_verified: true
+          data_current: true
+
+  - id: recovery_assurance
+    available_actions:
+      - run_restoration_checks
+      - attach_backup_verification
+      - confirm_settlement_recovery
+    goals:
+      - state: service_restored
+        facts:
+          recovery_checks_passed: true
+          business_accepted: true
+
+synthesis:
+  mode: centralized_best_effort
+  # Weights describe the evaluation distribution; synthesis uses only the possible cases.
+  environment_scenarios:
+    - id: normal_availability
+      weight: 7
+      outcomes:
+        commit_primary_repair: {capacity_confirmed: true}
+        commit_warm_replica: {capacity_confirmed: true}
+        commit_isolated_rebuild: {capacity_confirmed: true}
+        commit_shared_capacity: {capacity_confirmed: true}
+    - id: primary_capacity_shortfall
+      weight: 1
+      outcomes:
+        commit_primary_repair: {capacity_confirmed: false}
+        commit_warm_replica: {capacity_confirmed: true}
+        commit_isolated_rebuild: {capacity_confirmed: true}
+        commit_shared_capacity: {capacity_confirmed: false}
+    - id: replica_capacity_shortfall
+      weight: 1
+      outcomes:
+        commit_primary_repair: {capacity_confirmed: true}
+        commit_warm_replica: {capacity_confirmed: false}
+        commit_isolated_rebuild: {capacity_confirmed: true}
+        commit_shared_capacity: {capacity_confirmed: false}
+    - id: rebuild_capacity_shortfall
+      weight: 1
+      outcomes:
+        commit_primary_repair: {capacity_confirmed: true}
+        commit_warm_replica: {capacity_confirmed: true}
+        commit_isolated_rebuild: {capacity_confirmed: false}
+        commit_shared_capacity: {capacity_confirmed: false}
