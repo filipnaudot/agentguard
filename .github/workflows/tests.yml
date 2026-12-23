@@ -14,10 +14,8 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
+      - uses: astral-sh/setup-uv@v10.4.2
         with:
           python-version: "3.11"
-          cache: pip
-          cache-dependency-path: pyproject.toml
-      - run: python -m pip install -e '.[dev,benchmark]'
-      - run: python -m pytest
+      - run: uv sync --locked --extra dev --extra benchmark
+      - run: uv run --locked pytest
