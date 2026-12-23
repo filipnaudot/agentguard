@@ -1,5 +1,5 @@
-examples/booking/system_state.json
 .DS_Store
+cases/pipeline/runs/
 *.pdf
 *.png
 

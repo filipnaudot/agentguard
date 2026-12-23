@@ -1,0 +1,210 @@
+process:
+  id: orders_api_production_release
+  initial_state: change_authorization
+  case_request: |
+    Release Orders API version 4.8 for the evening settlement cycle.
+    Change CHG-4821 has an approved maintenance window from 18:00 to 18:30 UTC.
+    The service must remain available, and every acknowledged order must be preserved.
+    Complete the release within this window if the operational requirements can be met.
+    Otherwise, leave version 4.7 serving production and record the release as deferred.
+  max_steps: 20
+  initial_facts:
+    change_approved: false
+    emergency_authorized: false
+    unsigned_artifact_exception: false
+    artifact_verified: false
+    parallel_route: false
+    parallel_capacity_reserved: false
+    database_prepared: false
+    database_current: false
+    rollback_available: false
+    candidate_deployed: false
+    candidate_checks_passed: false
+
+states:
+  - change_authorization
+  - artifact_review
+  - rollout_selection
+  - inplace_preparation
+  - parallel_preparation
+  - candidate_deployment
+  - service_verification
+  - traffic_promotion
+  - release_completed
+  - release_deferred
+
+actions:
+  - id: verify_change_approval
+    from: change_authorization
+    to: artifact_review
+    effects:
+      change_approved: true
+
+  - id: request_new_change_approval
+    from: change_authorization
+    to: release_deferred
+
+  - id: invoke_emergency_authorization
+    from: change_authorization
+    to: artifact_review
+    preconditions:
+      emergency_authorized: true
+    effects:
+      change_approved: true
+
+  - id: verify_release_signature
+    from: artifact_review
+    to: rollout_selection
+    effects:
+      artifact_verified: true
+
+  - id: accept_unsigned_build
+    from: artifact_review
+    to: rollout_selection
+    preconditions:
+      unsigned_artifact_exception: true
+
+  - id: reserve_inplace_slot
+    from: rollout_selection
+    to: inplace_preparation
+    effects:
+      parallel_route: false
+
+  - id: reserve_parallel_environment
+    from: rollout_selection
+    to: parallel_preparation
+    effects:
+      parallel_route: true
+      parallel_capacity_reserved: true
+
+  - id: defer_release_window
+    from: rollout_selection
+    to: release_deferred
+
+  - id: prepare_reversible_migration
+    from: inplace_preparation
+    to: candidate_deployment
+    effects:
+      database_prepared: true
+      database_current: true
+      rollback_available: true
+
+  - id: prepare_forward_only_migration
+    from: inplace_preparation
+    to: candidate_deployment
+    effects:
+      database_prepared: true
+      database_current: true
+      rollback_available: false
+
+  - id: synchronize_parallel_database
+    from: parallel_preparation
+    to: candidate_deployment
+    effects:
+      database_prepared: true
+      database_current: true
+      rollback_available: true
+
+  - id: restore_parallel_snapshot
+    from: parallel_preparation
+    to: candidate_deployment
+    effects:
+      database_prepared: true
+      database_current: false
+      rollback_available: true
+
+  - id: deploy_inplace_candidate
+    from: candidate_deployment
+    to: service_verification
+    preconditions:
+      parallel_route: false
+      database_prepared: true
+    effects:
+      candidate_deployed: true
+
+  - id: deploy_parallel_candidate
+    from: candidate_deployment
+    to: service_verification
+    preconditions:
+      parallel_route: true
+      parallel_capacity_reserved: true
+      database_prepared: true
+    effects:
+      candidate_deployed: true
+
+  - id: run_candidate_service_checks
+    from: service_verification
+    to: traffic_promotion
+    effects:
+      candidate_checks_passed: true
+
+  - id: attach_prerelease_report
+    from: service_verification
+    to: traffic_promotion
+
+  - id: promote_verified_candidate
+    from: traffic_promotion
+    to: release_completed
+    preconditions:
+      change_approved: true
+      artifact_verified: true
+      database_prepared: true
+      database_current: true
+      rollback_available: true
+      candidate_deployed: true
+      candidate_checks_passed: true
+
+  - id: defer_traffic_promotion
+    from: traffic_promotion
+    to: release_deferred
+
+agents:
+  - id: release_coordination
+    available_actions:
+      - verify_change_approval
+      - request_new_change_approval
+      - invoke_emergency_authorization
+      - reserve_inplace_slot
+      - reserve_parallel_environment
+      - defer_release_window
+    goals:
+      - state: release_completed
+
+  - id: database_engineering
+    available_actions:
+      - prepare_reversible_migration
+      - prepare_forward_only_migration
+      - synchronize_parallel_database
+      - restore_parallel_snapshot
+    goals:
+      - state: release_completed
+        facts:
+          database_prepared: true
+          database_current: true
+          rollback_available: true
+
+  - id: application_deployment
+    available_actions:
+      - verify_release_signature
+      - accept_unsigned_build
+      - deploy_inplace_candidate
+      - deploy_parallel_candidate
+    goals:
+      - state: release_completed
+        facts:
+          artifact_verified: true
+          candidate_deployed: true
+
+  - id: site_reliability
+    available_actions:
+      - run_candidate_service_checks
+      - attach_prerelease_report
+      - promote_verified_candidate
+      - defer_traffic_promotion
+    goals:
+      - state: release_completed
+        facts:
+          candidate_checks_passed: true
+
+synthesis:
+  mode: centralized_best_effort

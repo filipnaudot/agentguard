@@ -7,7 +7,7 @@ This may not be ideal but its for our case here it works since it
 also works to do some basic validation of the process spec for the analysis.
 """
 def test_centralized_best_effort_preserves_the_approved_vendor_route() -> None:
-    spec = load_spec("examples/onboarding/configs/guardrail_config_onboarding.yaml")
+    spec = load_spec("cases/onboarding/small/spec.yaml")
     guardrails = synthesize_guardrails(spec)
     strategy_guardrail = guardrails.strategy_guardrail
     assert strategy_guardrail is not None
@@ -24,7 +24,7 @@ def test_centralized_best_effort_preserves_the_approved_vendor_route() -> None:
 
 
 def test_basic_guardrails_keep_all_locally_valid_procurement_actions() -> None:
-    spec = load_spec("examples/onboarding/configs/guardrail_config_onboarding.yaml")
+    spec = load_spec("cases/onboarding/small/spec.yaml")
     basic_spec = spec.model_copy(update={"synthesis": spec.synthesis.model_copy(update={"mode": "basic"})})
     guardrails = synthesize_guardrails(basic_spec)
     monitor = TraceMonitor(basic_spec, guardrails)
@@ -33,7 +33,7 @@ def test_basic_guardrails_keep_all_locally_valid_procurement_actions() -> None:
 
 
 def test_medium_onboarding_strategy_preserves_scoped_approved_vendor_route() -> None:
-    spec = load_spec("examples/onboarding/configs/guardrail_config_onboarding_medium.yaml")
+    spec = load_spec("cases/onboarding/medium/spec.yaml")
     guardrails = synthesize_guardrails(spec)
     strategy_guardrail = guardrails.strategy_guardrail
     assert strategy_guardrail is not None

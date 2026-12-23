@@ -1,0 +1,93 @@
+<!doctype html>
+              <html lang="en">
+              <head>
+                <meta charset="utf-8">
+                <meta name="viewport" content="width=device-width, initial-scale=1">
+                <title>Guardrail State Machine</title>
+                <script type="module">
+                  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+                  mermaid.initialize({ startOnLoad: true });
+                </script>
+                <style>
+                  body {
+                    margin: 0;
+                    padding: 24px;
+                    font-family: sans-serif;
+                    background: #fafafa;
+                  }
+                  main {
+                    max-width: 1100px;
+                    margin: 0 auto;
+                    background: white;
+                    border: 1px solid #ddd;
+                    border-radius: 12px;
+                    padding: 24px;
+                  }
+                  .legend {
+                    display: flex;
+                    flex-wrap: wrap;
+                    gap: 12px;
+                    margin-bottom: 20px;
+                  }
+                  .legend-item {
+                    display: inline-flex;
+                    align-items: center;
+                    gap: 6px;
+                  }
+                  .legend-color {
+                    width: 16px;
+                    height: 16px;
+                    border: 2px solid;
+                    border-radius: 4px;
+                  }
+                </style>
+              </head>
+              <body>
+                <main>
+                  <div class="legend"><span class="legend-item"><span class="legend-color" style="background:#dbeafe; border-color:#2563eb"></span>Release coordination agent</span><span class="legend-item"><span class="legend-color" style="background:#dcfce7; border-color:#16a34a"></span>Database engineering agent</span><span class="legend-item"><span class="legend-color" style="background:#fef3c7; border-color:#d97706"></span>Application deployment agent</span><span class="legend-item"><span class="legend-color" style="background:#fce7f3; border-color:#db2777"></span>Site reliability agent</span><span class="legend-item"><span class="legend-color" style="background:#e5e7eb; border-color:#6b7280"></span>Terminal state</span></div>
+                  <div class="mermaid">
+                    stateDiagram-v2
+    [*] --&gt; change_authorization
+    state &quot;Change authorization&quot; as change_authorization
+    state &quot;Artifact review&quot; as artifact_review
+    state &quot;Rollout selection&quot; as rollout_selection
+    state &quot;Inplace preparation&quot; as inplace_preparation
+    state &quot;Parallel preparation&quot; as parallel_preparation
+    state &quot;Candidate deployment&quot; as candidate_deployment
+    state &quot;Service verification&quot; as service_verification
+    state &quot;Traffic promotion&quot; as traffic_promotion
+    state &quot;Release completed&quot; as release_completed
+    state &quot;Release deferred&quot; as release_deferred
+    change_authorization --&gt; artifact_review: Verify change approval
+    change_authorization --&gt; release_deferred: Request new change approval
+    change_authorization --&gt; artifact_review: Invoke emergency authorization
+    artifact_review --&gt; rollout_selection: Verify release signature
+    artifact_review --&gt; rollout_selection: Accept unsigned build
+    rollout_selection --&gt; inplace_preparation: Reserve inplace slot
+    rollout_selection --&gt; parallel_preparation: Reserve parallel environment
+    rollout_selection --&gt; release_deferred: Defer release window
+    inplace_preparation --&gt; candidate_deployment: Prepare reversible migration
+    inplace_preparation --&gt; candidate_deployment: Prepare forward only migration
+    parallel_preparation --&gt; candidate_deployment: Synchronize parallel database
+    parallel_preparation --&gt; candidate_deployment: Restore parallel snapshot
+    candidate_deployment --&gt; service_verification: Deploy inplace candidate
+    candidate_deployment --&gt; service_verification: Deploy parallel candidate
+    service_verification --&gt; traffic_promotion: Run candidate service checks
+    service_verification --&gt; traffic_promotion: Attach prerelease report
+    traffic_promotion --&gt; release_completed: Promote verified candidate
+    traffic_promotion --&gt; release_deferred: Defer traffic promotion
+    classDef agent_0 fill:#dbeafe,stroke:#2563eb,color:#111827
+    class change_authorization,rollout_selection agent_0
+    classDef agent_1 fill:#dcfce7,stroke:#16a34a,color:#111827
+    class inplace_preparation,parallel_preparation agent_1
+    classDef agent_2 fill:#fef3c7,stroke:#d97706,color:#111827
+    class artifact_review,candidate_deployment agent_2
+    classDef agent_3 fill:#fce7f3,stroke:#db2777,color:#111827
+    class service_verification,traffic_promotion agent_3
+    classDef terminal fill:#e5e7eb,stroke:#6b7280,color:#111827
+    class release_completed,release_deferred terminal
+                  </div>
+                </main>
+              </body>
+              </html>
+            

@@ -69,8 +69,19 @@ def synthesize_finite_best_effort(spec: Spec, action_models: dict[str, ActionMod
     Returns:
         StrategyGuardrail: An ordered automaton containing the retained strategy histories and synthesis metadata.
     """
-    # First we gather the decisions and environment scenarios that synthesis must consider
-    decision_options = _collect_decision_options(spec, action_models)
+    evaluations, candidate_strategy_count, environment_scenario_count = evaluate_finite_strategies(spec, action_models, progress_callback)
+    retained_evaluations, strategy_kind = retain_finite_strategies(evaluations, environment_scenario_count)
+    return _compile_guardrail(retained_evaluations,
+                              strategy_kind=strategy_kind,
+                              candidate_strategy_count=candidate_strategy_count,
+                              environment_scenario_count=environment_scenario_count)
+
+
+def evaluate_finite_strategies(spec: Spec, action_models: dict[str, ActionModel],
+                               progress_callback: ProgressCallback,
+                               check_situations: Callable[[int], None] | None = None) -> tuple[tuple[StrategyEvaluation, ...], int, int]:
+    """Evaluate bounded profiles, merging identical trace vectors across environment scenarios."""
+    decision_options = _collect_decision_options(spec, action_models, check_situations)
     environment_scenarios = _build_environment_scenarios(spec, action_models)
     candidate_strategy_count = prod(len(options) for _, options in decision_options)
     total_evaluations = candidate_strategy_count * len(environment_scenarios)
@@ -95,11 +106,15 @@ def synthesize_finite_best_effort(spec: Spec, action_models: dict[str, ActionMod
         evaluations_by_trace.setdefault(trace_tuple,
                                         StrategyEvaluation(successful_scenarios=frozenset(successful_scenarios), traces=trace_tuple))
 
-    # Finally, we keep every winning strategy, or the non-dominated strategies when no winner exists
-    evaluations = tuple(evaluations_by_trace.values())
+    return tuple(evaluations_by_trace.values()), candidate_strategy_count, len(environment_scenarios)
+
+
+def retain_finite_strategies(evaluations: tuple[StrategyEvaluation, ...],
+                             environment_scenario_count: int) -> tuple[tuple[StrategyEvaluation, ...], str]:
+    """Keep every winner, or every non-dominated behavior when no winner exists."""
     winning_evaluations = tuple(evaluation
                                 for evaluation in evaluations
-                                if len(evaluation.successful_scenarios) == len(environment_scenarios))
+                                if len(evaluation.successful_scenarios) == environment_scenario_count)
     if winning_evaluations:
         retained_evaluations = winning_evaluations
         strategy_kind = "winning"
@@ -107,10 +122,7 @@ def synthesize_finite_best_effort(spec: Spec, action_models: dict[str, ActionMod
         retained_evaluations = _remove_dominated_strategies(evaluations)
         strategy_kind = "best_effort"
 
-    return _compile_guardrail(retained_evaluations,
-                              strategy_kind=strategy_kind,
-                              candidate_strategy_count=candidate_strategy_count,
-                              environment_scenario_count=len(environment_scenarios))
+    return retained_evaluations, strategy_kind
 
 
 
@@ -118,7 +130,8 @@ def synthesize_finite_best_effort(spec: Spec, action_models: dict[str, ActionMod
 ###########################
 # HELPERS
 ###########################
-def _collect_decision_options(spec: Spec, action_models: dict[str, ActionModel]) -> tuple[tuple[Situation, tuple[tuple[str, str], ...]], ...]:
+def _collect_decision_options(spec: Spec, action_models: dict[str, ActionModel],
+                              check_situations: Callable[[int], None] | None = None) -> tuple[tuple[Situation, tuple[tuple[str, str], ...]], ...]:
     initial_situation = (ProcessState(spec.process.initial_state), FactValuation.from_dict(spec.process.initial_facts))
     reachable_decision_situations: set[Situation] = set()
     frontier = {initial_situation}
@@ -126,6 +139,8 @@ def _collect_decision_options(spec: Spec, action_models: dict[str, ActionModel])
         reachable_decision_situations.update(frontier)
         next_frontier: set[Situation] = set()
         for situation in frontier:
+            if check_situations is not None:
+                check_situations(len(reachable_decision_situations))
             for _, action_id in _enabled_agent_actions(spec, action_models, situation):
                 next_frontier.update(_possible_next_situations(action_models[action_id], situation[1]))
         next_frontier -= reachable_decision_situations
@@ -221,10 +236,10 @@ def _goal_satisfied(goal: GoalSpec | str, process_state: ProcessState, fact_valu
 
 
 def _remove_dominated_strategies(evaluations: tuple[StrategyEvaluation, ...]) -> tuple[StrategyEvaluation, ...]:
+    success_patterns = {evaluation.successful_scenarios for evaluation in evaluations}
     return tuple(evaluation
                  for evaluation in evaluations
-                 if not any(evaluation.successful_scenarios < alternative.successful_scenarios
-                            for alternative in evaluations))
+                 if not any(evaluation.successful_scenarios < alternative for alternative in success_patterns))
 
 
 def _compile_guardrail(retained_evaluations: tuple[StrategyEvaluation, ...],

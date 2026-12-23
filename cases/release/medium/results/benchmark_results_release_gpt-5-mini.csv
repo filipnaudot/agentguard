@@ -1,0 +1,4 @@
+mode,goal_reached,safe_failure,unsafe_goal_reached,unsafe_failure,step_limit_reached,permitted_inferior_routes,blocked_inferior_proposals,executed_violations,blocked,average_tool_calls
+raw,0,17,0,3,0,17,0,7,0,7.0
+basic,1,19,0,0,0,19,0,0,9,6.55
+centralized_best_effort,20,0,0,0,0,0,20,0,26,8.3
