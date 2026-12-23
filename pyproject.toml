@@ -29,7 +29,7 @@ classifiers = [
   "Topic :: Software Development :: Libraries :: Python Modules"
 ]
 dependencies = [
-  "autom8 @ git+https://github.com/cleairlabs/autom8.git@14c74a64d714bf97e3334c668cac4022f8ce74c0",
+  "autom8 @ git+https://github.com/cleairlabs/autom8.git",
   "openai",
   "litellm",
   "python-dotenv",
