@@ -7,7 +7,7 @@ from types import SimpleNamespace
 
 import pytest
 import yaml
-from autom8 import Agent
+from autom8 import Agent, ToolRequest
 from pydantic import ValidationError
 
 from cases.pipeline import benchmark, generate, validate
@@ -167,10 +167,10 @@ def test_generated_case_runs_all_modes_and_scenario_outcomes(draft_data, monkeyp
             agent.tools = configuration["tool_registry"]
             return agent
 
-        def invoke(self, context, chat_id, on_tool_call):
+        def invoke(self, context, chat_id, on_item):
             state = benchmark.tool_gateway.monitor.current_state.name
             action = "commit_0" if state == "stage_3" else f"prepare_{state[-1]}_0"
-            on_tool_call(action, {})
+            on_item(ToolRequest(action, {}))
             result = self.tools[action]()
             if action == "commit_0":
                 ready = benchmark.case_store.environment_outcomes[action]["ready"]

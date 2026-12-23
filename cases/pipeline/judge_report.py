@@ -22,7 +22,7 @@ def render_judgment(record: dict) -> str:
             text += "The following scores and findings are **unverified**.\n\n"
     else:
         text += f"**{ACCEPTANCE[judgment['verdict']]}**\n\n"
-    text += f"Model: `{record['model']}`. Full audit and usage: `judgment.json`.\n"
+    text += f"Model: `{record['model']}`. Full audit and cost: `judgment.json`.\n"
     if not judgment:
         return text
     text += "\n| Criterion | Score | Motivation |\n| --- | ---: | --- |\n"

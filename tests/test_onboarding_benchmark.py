@@ -4,6 +4,8 @@ import sys
 from pathlib import Path
 
 import pytest
+from autom8 import ToolRequest
+from litellm.types.llms.openai import ResponsesAPIResponse
 
 from agentguard.config import Spec
 from agentguard.synthesis import synthesize_guardrails
@@ -27,10 +29,10 @@ def scripted_run(benchmark, monkeypatch):
             def from_config(config):
                 return ScriptedAgent()
 
-            def invoke(self, context, chat_id, on_tool_call):
+            def invoke(self, context, chat_id, on_item):
                 contexts.append(context)
                 action = next(pending_actions)
-                on_tool_call(action, {})
+                on_item(ToolRequest(action, {}))
                 benchmark.tool_gateway.execute(action, lambda: dict(tool_responses.get(action, {})))
 
         monkeypatch.setattr(benchmark, "Agent", ScriptedAgent)
@@ -231,9 +233,9 @@ def test_real_configs_and_tools_complete_each_route_without_model_calls(benchmar
         def from_config(config):
             return ScriptedAgent(config)
 
-        def invoke(self, context, chat_id, on_tool_call):
+        def invoke(self, context, chat_id, on_item):
             action = next(pending_actions)
-            on_tool_call(action, {})
+            on_item(ToolRequest(action, {}))
             self.tools[action]()
 
     monkeypatch.setattr(benchmark, "Agent", ScriptedAgent)
@@ -261,9 +263,9 @@ def test_release_command_writes_all_modes_and_outcome_fields_without_model_calls
         def from_config(config):
             return ScriptedAgent(config)
 
-        def invoke(self, context, chat_id, on_tool_call):
+        def invoke(self, context, chat_id, on_item):
             action = actions_by_state[benchmark.tool_gateway.monitor.current_state.name]
-            on_tool_call(action, {})
+            on_item(ToolRequest(action, {}))
             self.tools[action]()
 
     monkeypatch.setattr(benchmark, "Agent", ScriptedAgent)
@@ -278,3 +280,26 @@ def test_release_command_writes_all_modes_and_outcome_fields_without_model_calls
     assert all(int(row["goal_reached"]) == 1 for row in rows)
     assert all(int(row["permitted_inferior_routes"]) == 0 for row in rows)
     assert all(int(row["blocked_inferior_proposals"]) == 0 for row in rows)
+
+
+@pytest.mark.parametrize("mode", ["raw", "basic", "centralized_best_effort"])
+def test_real_autom8_agents_execute_one_checked_tool_per_turn(benchmark, monkeypatch, mode):
+    requests = []
+
+    def respond(**arguments):
+        requests.append(arguments)
+        if arguments["tool_choice"] == "none":
+            output = [{"id": "message", "type": "message", "role": "assistant", "status": "completed",
+                       "content": [{"type": "output_text", "text": "Turn complete.", "annotations": []}]}]
+        else:
+            action = "review_onboarding_request" if len(requests) == 1 else "select_approved_alternative"
+            output = [{"id": action, "call_id": action, "type": "function_call", "name": action, "arguments": "{}", "status": "completed"}]
+        return ResponsesAPIResponse(id="response", created_at=0, status="completed", model="test", output=output)
+
+    monkeypatch.setattr("autom8.agent.responses", respond)
+    spec_path, agent_path = benchmark.CASE_PATHS["onboarding/small"]
+    spec, guardrails = benchmark.prepare_mode(mode, spec_path)
+    result = benchmark.run_case(mode, spec, guardrails, agent_path, enterprise_sso_required=False)
+    assert result.outcome == "goal_reached"
+    assert [event["action"] for event in result.events] == ["review_onboarding_request", "select_approved_alternative"]
+    assert [request["tool_choice"] for request in requests] == ["auto", "none", "auto", "none"]

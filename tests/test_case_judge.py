@@ -4,8 +4,8 @@ from copy import deepcopy
 from types import SimpleNamespace
 
 import pytest
-from autom8 import Agent
-from openai.types.chat import ChatCompletion
+from litellm import APIConnectionError
+from litellm.types.llms.openai import ResponsesAPIResponse
 from pydantic import ValidationError
 
 from cases.pipeline import benchmark, generate, judge, review, validate
@@ -51,16 +51,15 @@ def provider(monkeypatch):
         value = pending.pop(0) if len(pending) > 1 else pending[0]
         if isinstance(value, Exception):
             raise value
-        message = {"role": "assistant", "content": json.dumps(value)}
-        choice = {"index": 0, "finish_reason": "stop", "message": message}
-        if isinstance(value, tuple):
-            content, finish_reason, refusal, tool_calls = value
-            message.update({"content": content, "refusal": refusal, "tool_calls": tool_calls})
-            choice["finish_reason"] = finish_reason
-        return ChatCompletion.model_validate({"id": "judge-test", "object": "chat.completion", "created": 0, "model": "gpt-6.3-astra-test",
-                                              "choices": [choice], "usage": {"prompt_tokens": 100, "completion_tokens": 20, "total_tokens": 120}})
+        text, status = value if isinstance(value, tuple) else (json.dumps(value), "completed")
+        content = [{"type": "refusal", "refusal": "Refused"}] if text is None else [{"type": "output_text", "text": text, "annotations": []}]
+        output = [{"id": "message", "type": "message", "role": "assistant", "status": status, "content": content}]
+        if status == "tool_call" and arguments["input"][-1].get("type") != "function_call_output":
+            output = [{"id": "call", "call_id": "call", "type": "function_call", "name": "write_file", "arguments": "{}", "status": "completed"}]
+        return ResponsesAPIResponse(id="judge-test", created_at=0, status="incomplete" if status == "incomplete" else "completed",
+                                    model="gpt-6.3-astra-test", output=output)
 
-    monkeypatch.setattr(judge, "OpenAI", lambda: SimpleNamespace(chat=SimpleNamespace(completions=SimpleNamespace(create=create))))
+    monkeypatch.setattr("autom8.agent.responses", create)
     return calls, pending
 
 
@@ -68,16 +67,15 @@ def test_autom8_judge_has_no_tools_and_requests_strict_output(draft, provider):
     calls, _ = provider
     analysis = validate.validate_case(draft.spec)
     record = judge.judge_case(draft.model_dump(by_alias=True, mode="json"), analysis)
-    assert issubclass(judge.JudgeAgent, Agent)
     assert record["judgment"]["verdict"] == "pass"
     assert len(calls) == 1 and "tools" not in calls[0]
-    assert calls[0]["reasoning_effort"] == "medium"
-    assert calls[0]["response_format"]["json_schema"]["strict"] is True
-    schema = calls[0]["response_format"]["json_schema"]["schema"]
+    assert calls[0]["reasoning"] == {"effort": "medium"}
+    assert calls[0]["text_format"]["json_schema"]["strict"] is True
+    schema = calls[0]["text_format"]["json_schema"]["schema"]
     for definition in [schema, *schema["$defs"].values()]:
         assert definition["additionalProperties"] is False
         assert set(definition["required"]) == set(definition["properties"])
-    assert record["response"]["usage"]["total_tokens"] == 120
+    assert record["response"]["items"][0]["status"] == "completed" and "cost_usd" in record["response"]
     assert "deadlocks are intentional" in record["prompt"]
     assert "not weighted success probabilities" in record["prompt"]
     assert "no tools" in record["prompt"]
@@ -110,7 +108,7 @@ def test_inconsistent_or_unstructured_judgments_are_rejected(defect):
         Judgment.model_validate_json(json.dumps(data))
 
 
-@pytest.mark.parametrize("defect", ["location", "evidence", "truncation", "refusal", "tool_call", "invalid_json", "inconsistent_scores"])
+@pytest.mark.parametrize("defect", ["location", "evidence", "truncation", "refusal", "tool_call", "invalid_json", "inconsistent_scores", "api_error"])
 def test_invalid_judge_executions_never_become_verdicts(draft, provider, defect):
     _, pending = provider
     data = judgment_data("flag")
@@ -120,10 +118,11 @@ def test_invalid_judge_executions_never_become_verdicts(draft, provider, defect)
         data["findings"][0]["evidence"] = "An invented quote"
     elif defect == "inconsistent_scores":
         data["verdict"] = "pass"
+    elif defect == "api_error":
+        data = APIConnectionError(message="Connection lost", llm_provider="openai", model="gpt-6.3-astra")
     else:
-        tool_calls = [{"id": "call", "type": "function", "function": {"name": "write_file", "arguments": "{}"}}] if defect == "tool_call" else None
-        data = ("not JSON" if defect == "invalid_json" else json.dumps(judgment_data()), "length" if defect == "truncation" else "stop",
-                "Refused" if defect == "refusal" else None, tool_calls)
+        data = {"truncation": (json.dumps(judgment_data()), "incomplete"), "refusal": (None, "completed"),
+                "tool_call": (json.dumps(judgment_data()), "tool_call"), "invalid_json": ("not JSON", "completed")}[defect]
     pending[:] = [data]
     record = judge.judge_case(draft.model_dump(by_alias=True, mode="json"), validate.validate_case(draft.spec))
     assert record["status"] == "error" and record["judgment"] is None
@@ -177,7 +176,7 @@ def test_one_score_saves_for_human_review_without_repairing(draft, monkeypatch, 
 
 def test_judge_errors_preserve_the_case_without_spending_author_repair_attempts(draft, monkeypatch, tmp_path, provider):
     _, pending = provider
-    pending[:] = [("invalid JSON", "stop", None, None)]
+    pending[:] = [("invalid JSON", "completed")]
     calls = configure_generation(draft, monkeypatch, tmp_path)
     with pytest.raises(SystemExit) as result:
         generate.main()
@@ -301,7 +300,7 @@ def test_judge_corrects_its_own_evidence_without_regenerating_the_case(draft, mo
     author_calls = configure_generation(draft, monkeypatch, tmp_path)
     generate.main()
     assert len(author_calls) == 1 and len(judge_calls) == 2
-    assert "Correct only your structured review" in judge_calls[1]["messages"][-1]["content"]
+    assert "Correct only your structured review" in judge_calls[1]["input"][-1]["content"]
     record = json.loads((tmp_path / "dispatch/small/judgment.json").read_text())
     assert record["status"] == "completed" and "error" not in record
     assert record["attempts"][0]["error"] and record["attempts"][1]["error"] is None
@@ -327,7 +326,7 @@ def test_bad_evidence_is_preserved_as_an_unverified_human_readable_review(draft,
 
 def test_valid_draft_is_on_disk_before_the_first_judge_call(draft, monkeypatch, tmp_path, provider):
     _, pending = provider
-    pending[:] = [("invalid JSON", "stop", None, None)]
+    pending[:] = [("invalid JSON", "completed")]
     configure_generation(draft, monkeypatch, tmp_path)
     original_judge = generate.judge_case
 
@@ -391,7 +390,7 @@ def test_standalone_judge_failure_preserves_a_readable_review(draft, monkeypatch
     generate.main()
     folder = tmp_path / "dispatch/small"
     before = (folder / "spec.yaml").read_bytes()
-    pending[:] = [("invalid JSON", "stop", None, None)]
+    pending[:] = [("invalid JSON", "completed")]
     monkeypatch.setattr(sys, "argv", ["review.py", str(folder)])
     with pytest.raises(SystemExit) as result:
         review.main()

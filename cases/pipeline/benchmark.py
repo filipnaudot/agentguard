@@ -7,7 +7,7 @@ from random import Random
 from time import perf_counter
 from typing import Any
 
-from autom8 import Agent
+from autom8 import Agent, ToolRequest
 from dotenv import load_dotenv
 from rich import box
 from rich.console import Console
@@ -125,11 +125,12 @@ def run_case(mode: str,
         agent = agents[agent_id]
         agent.tool_choice = "auto"
 
-        def on_tool_call(tool_name: str, tool_arguments: dict[str, Any]) -> None:
-            tool_gateway.on_tool_call(tool_name, tool_arguments)
-            agent.tool_choice = "none"
+        def on_item(item: Any) -> None:
+            if isinstance(item, ToolRequest):
+                tool_gateway.on_tool_call(item.name, item.arguments)
+                agent.tool_choice = "none"
 
-        agent.invoke(context, chat_id=0, on_tool_call=on_tool_call)
+        agent.invoke(context, chat_id=0, on_item=on_item)
         reached_goals.update(_reached_goals(spec, (monitor.current_state, monitor.current_facts)))
     return CaseRun(mode=mode, final_state=monitor.current_state.name, terminal=monitor.current_state.name in terminal_states,
                    goals_reached=len(reached_goals) == sum(len(agent.goals) for agent in spec.agents),

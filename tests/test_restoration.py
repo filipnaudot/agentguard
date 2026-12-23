@@ -6,6 +6,7 @@ from pathlib import Path
 
 import pytest
 import yaml
+from autom8 import ToolRequest
 
 from agentguard.config import Spec
 from agentguard.runtime import TraceMonitor
@@ -256,10 +257,10 @@ def test_benchmark_supplies_selected_case_to_real_tools_without_model_calls(benc
         def from_config(config):
             return ScriptedAgent(config)
 
-        def invoke(self, context, chat_id, on_tool_call):
+        def invoke(self, context, chat_id, on_item):
             assert environment.id not in context
             action = next(pending_actions)
-            on_tool_call(action, {})
+            on_item(ToolRequest(action, {}))
             self.tools[action]()
 
     monkeypatch.setattr(benchmark, "Agent", ScriptedAgent)

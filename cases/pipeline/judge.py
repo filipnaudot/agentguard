@@ -1,12 +1,12 @@
-"""A tool-free autom8 judge with strict output and an auditable OpenAI response."""
+"""A tool-free autom8 judge with strict output and an auditable response."""
 
 import json
 from copy import deepcopy
 from datetime import datetime, timezone
 from pathlib import Path
 
-from autom8 import Agent
-from openai import OpenAI, OpenAIError
+from autom8 import Agent, AgentResult
+from openai import OpenAIError
 
 from cases.pipeline.judge_schema import Judgment
 from cases.pipeline.judge_report import ACCEPTANCE, judgment_status, save_judgment
@@ -22,21 +22,10 @@ class JudgeError(RuntimeError):
 
 
 
-class JudgeAgent(Agent):
-    def _execute_llm_call(self, prompt, model, response_format):
-        # autom8 discards finish reasons and usage; retain them and reject incomplete replies before its turn loop continues.
-        self.completion_response = None
-        try:
-            self.completion_response = OpenAI().chat.completions.create(model=model.removeprefix("openai/"), messages=prompt,
-                                                                       max_completion_tokens=self.max_completion_tokens,
-                                                                       reasoning_effort=self.reasoning_effort, response_format=response_format)
-        except OpenAIError as error:
-            raise JudgeError(f"Judge API request failed: {error}") from error
-        choice = self.completion_response.choices[0]
-        if choice.finish_reason != "stop" or choice.message.refusal or choice.message.tool_calls or not choice.message.content:
-            raise JudgeError("Judge returned an incomplete response, refusal, empty reply, or tool call; no verdict was accepted.")
-        return choice.message
-
+def check_complete(result: AgentResult) -> None:
+    # A refusal has no output text, so it is rejected as an empty reply.
+    if result.tool_calls or not result.response or any(item.get("status") == "incomplete" for item in result.response_items):
+        raise JudgeError("Judge returned an incomplete response, refusal, empty reply, or tool call; no verdict was accepted.")
 
 
 def check_evidence(judgment: Judgment, payload: dict) -> None:
@@ -63,21 +52,23 @@ def judge_case(case: dict, analysis: dict, model: str = DEFAULT_JUDGE_MODEL) -> 
     instructions = Path(__file__).with_name("judge_prompt.md").read_text(encoding="utf-8")
     payload = deepcopy({"case": case, "static_report": analysis})
     response_format = {"type": "json_schema", "json_schema": {"name": "case_judgment", "strict": True, "schema": Judgment.model_json_schema()}}
-    agent = JudgeAgent(model=model, system_prompt=instructions, tool_registry={}, max_completion_tokens=JUDGE_MAX_TOKENS, reasoning_effort="medium")
+    agent = Agent(model=model, system_prompt=instructions, tool_registry={}, max_completion_tokens=JUDGE_MAX_TOKENS, reasoning_effort="medium")
     record = {"checked_at": datetime.now(timezone.utc).isoformat(), "model": model, "reasoning_effort": "medium",
               "max_completion_tokens": JUDGE_MAX_TOKENS, "prompt": instructions, "input": payload, "response_format": response_format,
               "status": "error", "judgment": None, "attempts": []}
     message = json.dumps(payload, ensure_ascii=False, sort_keys=True)
     for _ in range(2):
-        judgment, error_message = None, None
+        result, judgment, error_message = None, None, None
         try:
             result = agent.invoke(message, response_format=response_format)
+            check_complete(result)
             judgment = Judgment.model_validate_json(result.response)
             check_evidence(judgment, payload)
+        except OpenAIError as error:
+            error_message = f"Judge API request failed: {error}"
         except (JudgeError, ValueError) as error:
             error_message = str(error)
-        response = getattr(agent, "completion_response", None)
-        record["response"] = response.model_dump(mode="json") if response else None
+        record["response"] = {"items": result.response_items, "cost_usd": result.cost_usd} if result else None
         candidate = judgment.model_dump(mode="json") if judgment else None
         record["attempts"].append({"response": record["response"], "judgment": candidate, "error": error_message})
         if error_message is None:
@@ -85,8 +76,6 @@ def judge_case(case: dict, analysis: dict, model: str = DEFAULT_JUDGE_MODEL) -> 
             record.pop("error", None)
             return record
         record["error"] = error_message
-        if response and response.choices[0].message.content and agent.sessions[0][-1]["role"] != "assistant":
-            agent.sessions[0].append({"role": "assistant", "content": response.choices[0].message.content})
         message = (f"Your review failed validation: {error_message}\nCorrect only your structured review, not the case. "
                    "Preserve supported assessments, correct citations or inconsistent scores, and copy evidence exactly from the supplied case.")
     return record

@@ -1,5 +1,7 @@
 # AgentGuard
 
+[![Tests](https://github.com/filipnaudot/agentguard/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/filipnaudot/agentguard/actions/workflows/tests.yml)
+
 Academic benchmarks comparing Informal, Trace, and Strategy guardrails for agent workflows.
 
 ```bash
