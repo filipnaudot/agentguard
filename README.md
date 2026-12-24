@@ -28,13 +28,6 @@ The installable `agentguard` package remains in `src/agentguard`; benchmark scri
 
 ## Supported by
 
-<a href="https://www.sap.com/">
-  <img src="docs/assets/sap.svg" alt="SAP" height="60">
-</a>
+<a href="https://www.sap.com/"><img src="docs/assets/sap.svg" alt="SAP" height="60"></a>
 &nbsp;&nbsp;&nbsp;&nbsp;
-<a href="https://www.umu.se/en/">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/umea-university-dark.svg">
-    <img src="docs/assets/umea-university-light.svg" alt="Umeå University" height="60">
-  </picture>
-</a>
+<a href="https://www.umu.se/en/"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/umea-university-dark.svg"><img src="docs/assets/umea-university-light.svg" alt="Umeå University" height="60"></picture></a>
