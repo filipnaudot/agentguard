@@ -26,8 +26,12 @@ python -m cases.pipeline.benchmark_synthesis --cases onboarding/small onboarding
 
 The installable `agentguard` package remains in `src/agentguard`; benchmark scripts live in `cases`.
 
-## Supported by
+## Acknowledgments
+
+This work was partially supported by the Wallenberg AI, Autonomous Systems and Software Program (WASP) funded by the Knut and Alice Wallenberg Foundation, Umeå University, and SAP.
 
 <a href="https://www.sap.com/"><img src="docs/assets/sap.svg" alt="SAP" height="60"></a>
+&nbsp;&nbsp;&nbsp;&nbsp;
+<a href="https://wasp-sweden.org/"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/wasp-dark.svg"><img src="docs/assets/wasp-light.svg" alt="WASP" width="280"></picture></a>
 &nbsp;&nbsp;&nbsp;&nbsp;
 <a href="https://www.umu.se/en/"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/umea-university-dark.svg"><img src="docs/assets/umea-university-light.svg" alt="Umeå University" height="60"></picture></a>
