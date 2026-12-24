@@ -25,3 +25,16 @@ python -m cases.pipeline.benchmark_synthesis --cases onboarding/small onboarding
 [Cases and generation commands](cases/README.md) · [Release](cases/release/medium/README.md) · [Best-effort restoration](cases/restoration/medium/README.md)
 
 The installable `agentguard` package remains in `src/agentguard`; benchmark scripts live in `cases`.
+
+## Supported by
+
+<a href="https://www.sap.com/">
+  <img src="docs/assets/sap.svg" alt="SAP" height="60">
+</a>
+&nbsp;&nbsp;&nbsp;&nbsp;
+<a href="https://www.umu.se/en/">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/umea-university-dark.svg">
+    <img src="docs/assets/umea-university-light.svg" alt="Umeå University" height="60">
+  </picture>
+</a>
