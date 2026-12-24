@@ -28,7 +28,7 @@ The installable `agentguard` package remains in `src/agentguard`; benchmark scri
 
 ## Acknowledgments
 
-This work was partially supported by the Wallenberg AI, Autonomous Systems and Software Program (WASP) funded by the Knut and Alice Wallenberg Foundation, Umeå University, and SAP.
+This work was partially supported by the Wallenberg AI, Autonomous Systems and Software Program (WASP) funded by the Knut and Alice Wallenberg Foundation; Umeå University; and SAP.
 
 <a href="https://www.sap.com/"><img src="docs/assets/sap.svg" alt="SAP" height="60"></a>
 &nbsp;&nbsp;&nbsp;&nbsp;
