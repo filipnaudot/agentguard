@@ -109,7 +109,7 @@ def test_generation_records_the_request_and_produces_a_loadable_case(draft_data,
     assert len(Agent.from_config(configuration).tools) == 8
     assert "| LLM judge | pass |" in (case_path / "README.md").read_text()
     assert "--cases recovery/small" in (case_path / "README.md").read_text()
-    assert "cases/recovery/small/spec.yaml" in (case_path / "README.md").read_text()
+    assert "../recovery/small/spec.yaml" in (case_path / "README.md").read_text()
     with pytest.raises(SystemExit):
         generate.main()
     assert len(recorded_calls) == 1

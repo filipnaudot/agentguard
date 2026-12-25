@@ -1,5 +1,6 @@
 import argparse
 import csv
+import sys
 from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
@@ -13,6 +14,9 @@ from rich import box
 from rich.console import Console
 from rich.progress import Progress
 from rich.table import Table
+
+if not __package__:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from agentguard import load_spec, synthesize_guardrails
 from agentguard.config import EnvironmentScenarioSpec, Spec
