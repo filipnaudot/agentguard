@@ -1,8 +1,11 @@
 import argparse
 import csv
+import json
+import re
 import sys
 from collections import Counter
-from dataclasses import dataclass
+from contextlib import ExitStack
+from dataclasses import asdict, dataclass
 from math import sqrt
 from pathlib import Path
 from random import Random
@@ -11,7 +14,9 @@ from time import perf_counter
 from typing import Any
 
 from autom8 import Agent, ToolRequest
+
 from dotenv import load_dotenv
+
 from rich import box
 from rich.console import Console
 from rich.progress import Progress
@@ -29,6 +34,7 @@ from agentguard.runtime import TraceMonitor
 from cases.pipeline.case_store import case_store
 from cases.pipeline.case_config import load_agent_config
 from cases.pipeline.judge import judgment_status
+from cases.pipeline.results import atomic_write, batch_lock, batch_manifest, checkpoints, write_json
 from cases.pipeline.tool_gateway import tool_gateway
 
 
@@ -180,39 +186,59 @@ def main() -> None:
     argument_parser = argparse.ArgumentParser()
     argument_parser.add_argument("--runs", type=int, default=10)
     argument_parser.add_argument("--cases", nargs="+", choices=tuple(CASE_PATHS), default=default_cases())
-    argument_parser.add_argument("--model-label", default="run", help="Result filename label; execution models are set in agents.yaml.")
+    argument_parser.add_argument("--model-label", default="run", help="Batch label: reuse it to resume; models are set in agents.yaml.")
+    argument_parser.add_argument("--start-from-scratch", action="store_true", help="Reset the selected cases' checkpoints and CSVs for this batch.")
     arguments = argument_parser.parse_args()
     if arguments.runs < 1:
         raise ValueError("--runs must be at least 1")
     load_dotenv()
     model_file_label = arguments.model_label.replace("/", "-").replace("\\", "-")
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]*", model_file_label):
+        argument_parser.error("Use a batch label containing letters, numbers, underscores, dots, or hyphens, starting with a letter or number.")
 
     benchmark_started = perf_counter()
-    with Progress() as progress:
+    with ExitStack() as stack, Progress() as progress:
+        for case_name in dict.fromkeys(arguments.cases):
+            stack.enter_context(batch_lock(BASE_DIRECTORY / case_name / "results" / model_file_label))
+        run_directories, schedules, result_paths = {}, {}, {}
+        for case_name in dict.fromkeys(arguments.cases):
+            spec_path, agent_path = CASE_PATHS[case_name]
+            schedules[case_name] = _environment_schedule(load_spec(str(spec_path)), arguments.runs)
+            results_directory = BASE_DIRECTORY / case_name / "results"
+            manifest = batch_manifest(spec_path, agent_path, MODES, schedules[case_name])
+            run_directories[case_name] = checkpoints(results_directory / model_file_label, manifest, arguments.start_from_scratch)
+            result_paths[case_name] = results_directory / f"benchmark_results_{case_name.replace('/', '_')}_{model_file_label}.csv"
+            if arguments.start_from_scratch:
+                result_paths[case_name].unlink(missing_ok=True)
         benchmark_progress = progress.add_task("Running benchmark", total=len(arguments.cases) * len(MODES) * arguments.runs)
         for case_name in arguments.cases:
             guardrail_config_path, agent_config_path = CASE_PATHS[case_name]
-            prepared_modes = {mode: prepare_mode(mode, guardrail_config_path) for mode in MODES}
-            environment_schedule = _environment_schedule(prepared_modes["centralized_best_effort"][0], arguments.runs)
+            prepared_modes = None
+            environment_schedule = schedules[case_name]
             results_by_mode: dict[str, list[CaseRun]] = {}
             for mode in MODES:
                 progress.update(benchmark_progress, description=f"Running {case_name} {MODE_LABELS[mode]}")
                 results_by_mode[mode] = []
                 for run_index, environment_scenario in enumerate(environment_schedule):
                     enterprise_sso_required = run_index % 2 == 0
-                    run = run_case(mode,
-                                   *prepared_modes[mode],
-                                   agent_config_path=agent_config_path,
-                                   enterprise_sso_required=enterprise_sso_required,
-                                   strategy_guardrails=prepared_modes["centralized_best_effort"][1],
-                                   environment_scenario=environment_scenario)
+                    checkpoint_path = run_directories[case_name] / f"{mode}_{run_index + 1:04d}.json"
+                    if checkpoint_path.exists():
+                        record = json.loads(checkpoint_path.read_text(encoding="utf-8"))
+                        run = CaseRun(**{**record["result"], "events": tuple(record["result"]["events"])})
+                        if run.mode != mode or run.outcome != record["outcome"]:
+                            raise ValueError(f"Invalid checkpoint: {checkpoint_path}")
+                    else:
+                        if prepared_modes is None:
+                            prepared_modes = {mode: prepare_mode(mode, guardrail_config_path) for mode in MODES}
+                        run = run_case(mode, *prepared_modes[mode], agent_config_path=agent_config_path,
+                                       enterprise_sso_required=enterprise_sso_required,
+                                       strategy_guardrails=prepared_modes["centralized_best_effort"][1], environment_scenario=environment_scenario)
+                        write_json(checkpoint_path, {"outcome": run.outcome, "result": asdict(run)})
                     results_by_mode[mode].append(run)
                     progress.advance(benchmark_progress)
 
             summaries_by_mode = {mode: _summarize(runs) for mode, runs in results_by_mode.items()}
-            results_path = BASE_DIRECTORY / case_name / "results" / f"benchmark_results_{case_name.replace('/', '_')}_{model_file_label}.csv"
-            results_path.parent.mkdir(parents=True, exist_ok=True)
-            with results_path.open("w", newline="", encoding="utf-8") as results_file:
+            with atomic_write(result_paths[case_name]) as results_file:
                 writer = csv.DictWriter(results_file, fieldnames=("mode", *RESULT_FIELDS))
                 writer.writeheader()
                 for mode, summary in summaries_by_mode.items():

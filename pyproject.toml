@@ -77,5 +77,6 @@ strict = true
 packages = ["agentguard"]
 
 [tool.pytest.ini_options]
+pythonpath = ["."]
 testpaths = ["tests"]
 addopts = "-q --cov=agentguard --cov-report=term-missing"
