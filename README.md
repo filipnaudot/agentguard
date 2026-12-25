@@ -17,6 +17,7 @@ Choose the execution model in each case's `agents.yaml`, then run from the repos
 ```bash
 bash benchmark.sh
 ```
+Rerun to continue an interrupted batch, or use `bash benchmark.sh --start-from-scratch` to reset the selected cases and batch.
 
 
 

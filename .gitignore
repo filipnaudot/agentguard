@@ -1,5 +1,7 @@
 .DS_Store
 cases/pipeline/runs/
+cases/*/*/results/*/
+cases/*/*/results/.*.lock
 *.pdf
 *.png
 
