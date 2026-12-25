@@ -4,6 +4,7 @@
 
 
 # Instructions
+- NEVER merge pull requests or enable auto-merge. Create PRs and leave them open; only the repository owner merges them manually.
 - Never mix whitespace changes with functionality changes.
 - Use the code convention specified below.
 
