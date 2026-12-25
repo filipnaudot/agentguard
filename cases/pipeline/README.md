@@ -8,9 +8,10 @@ python generate.py --name warehouse_recovery --size small --family winning --win
 
 **This runs everything:** generation → static validation → LLM judge → repair if needed (15 authoring attempts maximum).
 A judge flag stops repair and saves the case for human review; a pass accepts it.
-Invalid judge output gets one retry, then the valid case is kept for human review. The judge defaults to `openai/gpt-6.3-astra` (roughly $0.50 per judgment).
+Invalid judge output gets one retry, then the valid case is kept for human review.
+The judge defaults to `openai/gpt-6.3-astra` (very roughly $0.50 per judgment).
 
-Output: `cases/warehouse_recovery_v2/small/`. Use a new `--name` for another case; existing cases are never overwritten.
+
 
 - Omit `--winning-strategies` to require at least two winners instead of exactly three.
 - Every case gets at least 10 spare steps beyond its longest path, shared by all agents, because blocked actions use up steps. Change this with `--blocked-slack`.
@@ -19,12 +20,10 @@ Output: `cases/warehouse_recovery_v2/small/`. Use a new `--name` for another cas
 - Every attempt is saved under `cases/pipeline/runs/`; `valid_XX/` checkpoints preserve drafts that passed static checks.
 
 Only after editing an existing case, rerun these as needed:
-
 ```bash
-python validate.py ../release/medium
-python review.py ../release/medium
+python validate.py <path-to-case-directory>
+python review.py <path-to-case-directory>
 ```
 
-`validate.py` is static only; `review.py` refreshes validation and calls the judge. Neither repairs the case.
-
-[Authoring prompt](generation_prompt.md) · [Judge prompt](judge_prompt.md) · [Judge schema](judge_schema.py)
+`validate.py` is static only while `review.py` refreshes validation and calls the judge.
+Neither repairs the case.
