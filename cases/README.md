@@ -19,6 +19,7 @@ python plot_results.py ../release/medium/results/*.csv --output ../release/mediu
 ```
 
 Results go to each case's `results/` folder. `--model-label` labels filenames; change models in `agents.yaml`.
+Each CSV automatically includes run counts, outcome rates with 95% [Wilson intervals](https://www.itl.nist.gov/div898/handbook/prc/section2/prc241.htm) (0–1), and average blocked actions and tool calls; no extra command is needed.
 
 Generate a new case with your provider credentials in `.env`:
 
