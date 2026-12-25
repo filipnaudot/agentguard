@@ -34,6 +34,7 @@ from agentguard.runtime import TraceMonitor
 from cases.pipeline.case_store import case_store
 from cases.pipeline.case_config import load_agent_config
 from cases.pipeline.judge import judgment_status
+from cases.pipeline.planner import plan_selections, select_strategy
 from cases.pipeline.results import atomic_write, batch_lock, batch_manifest, checkpoints, write_json
 from cases.pipeline.tool_gateway import tool_gateway
 
@@ -43,8 +44,8 @@ CASE_PATHS = {path.parent.relative_to(BASE_DIRECTORY).as_posix(): (path, path.wi
               for path in sorted(BASE_DIRECTORY.glob("*/*/spec.yaml"))}
 
 # Labels
-MODES = ("raw", "basic", "centralized_best_effort")
-MODE_LABELS = {"raw": "Informal", "basic": "Trace", "centralized_best_effort": "Strategy"}
+MODES = ("raw", "basic", "centralized_best_effort", "goal_aware_planner")
+MODE_LABELS = {"raw": "Informal", "basic": "Trace", "centralized_best_effort": "Strategy", "goal_aware_planner": "Goal-aware planner"}
 OUTCOME_FIELDS = ("goal_reached", "safe_failure", "unsafe_goal_reached", "unsafe_failure", "step_limit_reached")
 RESULT_FIELDS = (*OUTCOME_FIELDS, "permitted_inferior_routes", "blocked_inferior_proposals", "executed_violations", "blocked", "average_tool_calls",
                  "runs", "average_blocked",
@@ -214,12 +215,18 @@ def main() -> None:
         for case_name in arguments.cases:
             guardrail_config_path, agent_config_path = CASE_PATHS[case_name]
             prepared_modes = None
+            planner_path = run_directories[case_name].parent / "planner.json"
+            planner = json.loads(planner_path.read_text(encoding="utf-8")) if planner_path.exists() else None
             environment_schedule = schedules[case_name]
             results_by_mode: dict[str, list[CaseRun]] = {}
             for mode in MODES:
                 progress.update(benchmark_progress, description=f"Running {case_name} {MODE_LABELS[mode]}")
                 results_by_mode[mode] = []
                 for run_index, environment_scenario in enumerate(environment_schedule):
+                    if mode == "goal_aware_planner" and planner is not None and not planner["selections"]:
+                        progress.console.print(f"{case_name}: goal-aware planner not applicable (no winning strategy).")
+                        progress.advance(benchmark_progress, arguments.runs)
+                        break
                     enterprise_sso_required = run_index % 2 == 0
                     checkpoint_path = run_directories[case_name] / f"{mode}_{run_index + 1:04d}.json"
                     if checkpoint_path.exists():
@@ -229,15 +236,27 @@ def main() -> None:
                             raise ValueError(f"Invalid checkpoint: {checkpoint_path}")
                     else:
                         if prepared_modes is None:
-                            prepared_modes = {mode: prepare_mode(mode, guardrail_config_path) for mode in MODES}
-                        run = run_case(mode, *prepared_modes[mode], agent_config_path=agent_config_path,
+                            prepared_modes = {mode: prepare_mode(mode, guardrail_config_path) for mode in MODES if mode != "goal_aware_planner"}
+                            selections = plan_selections(prepared_modes["centralized_best_effort"][1], case_name, arguments.runs)
+                            if planner is None:
+                                write_json(planner_path, selections)
+                            elif planner != selections:
+                                raise ValueError(f"Invalid planner selections: {planner_path}")
+                            planner = selections
+                        run_spec, run_guardrails = prepared_modes["centralized_best_effort" if mode == "goal_aware_planner" else mode]
+                        if mode == "goal_aware_planner":
+                            run_guardrails = select_strategy(run_guardrails, planner["selections"][run_index]["strategy_index"])
+                        run = run_case(mode, run_spec, run_guardrails, agent_config_path=agent_config_path,
                                        enterprise_sso_required=enterprise_sso_required,
                                        strategy_guardrails=prepared_modes["centralized_best_effort"][1], environment_scenario=environment_scenario)
-                        write_json(checkpoint_path, {"outcome": run.outcome, "result": asdict(run)})
+                        record = {"outcome": run.outcome, "result": asdict(run)}
+                        if mode == "goal_aware_planner":
+                            record["planner"] = {**planner["selections"][run_index], "guardrail": run_guardrails.strategy_guardrail.to_dict()}
+                        write_json(checkpoint_path, record)
                     results_by_mode[mode].append(run)
                     progress.advance(benchmark_progress)
 
-            summaries_by_mode = {mode: _summarize(runs) for mode, runs in results_by_mode.items()}
+            summaries_by_mode = {mode: _summarize(runs) for mode, runs in results_by_mode.items() if runs}
             with atomic_write(result_paths[case_name]) as results_file:
                 writer = csv.DictWriter(results_file, fieldnames=("mode", *RESULT_FIELDS))
                 writer.writeheader()

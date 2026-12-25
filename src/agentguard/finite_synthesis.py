@@ -8,7 +8,7 @@ from itertools import product
 from math import prod
 
 from agentguard.config import GoalSpec, Spec
-from agentguard.guardrails import (ActionModel, FactValuation, GuardrailTransition, ProcessState, StrategyEvent,
+from agentguard.guardrails import (ActionModel, FactValuation, GuardrailTransition, ProcessState, StrategyEvaluation, StrategyEvent,
                                    StrategyGuardrail)
 
 
@@ -45,16 +45,6 @@ class EnvironmentScenario:
 
     def outcome_for(self, action_id: str) -> dict[str, bool]:
         return next((outcome.to_dict() for candidate_action_id, outcome in self.outcomes if candidate_action_id == action_id), {})
-
-
-@dataclass(frozen=True)
-class StrategyEvaluation:
-    """A strategy's traces and successful environment scenarios."""
-    successful_scenarios: frozenset[int]
-    traces: tuple[tuple[StrategyEvent, ...], ...]
-
-
-
 
 
 
@@ -268,7 +258,8 @@ def _compile_guardrail(retained_evaluations: tuple[StrategyEvaluation, ...],
                              strategy_kind=strategy_kind,
                              candidate_strategy_count=candidate_strategy_count,
                              retained_strategy_count=len(retained_evaluations),
-                             environment_scenario_count=environment_scenario_count)
+                             environment_scenario_count=environment_scenario_count,
+                             retained_strategies=retained_evaluations)
 
 
 def _situation_sort_key(situation: Situation) -> tuple[str, tuple[tuple[str, bool], ...]]:
