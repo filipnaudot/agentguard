@@ -1,6 +1,6 @@
 """Guardrail representations and related helper abstractions."""
 from __future__ import annotations
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from agentguard.config import FactMap
 
@@ -62,6 +62,15 @@ class StrategyEvent:
                 "facts": self.fact_valuation.to_dict()}
 
 
+
+@dataclass(frozen=True)
+class StrategyEvaluation:
+    """A strategy's traces and successful environment scenarios."""
+    successful_scenarios: frozenset[int]
+    traces: tuple[tuple[StrategyEvent, ...], ...]
+
+
+
 @dataclass(frozen=True)
 class GuardrailTransition:
     """One transition in an ordered strategy-guardrail automaton."""
@@ -85,6 +94,7 @@ class StrategyGuardrail:
     candidate_strategy_count: int
     retained_strategy_count: int
     environment_scenario_count: int
+    retained_strategies: tuple[StrategyEvaluation, ...] = field(default=(), repr=False)
 
     def to_dict(self) -> dict[str, object]:
         return {"initial_state": self.initial_state,

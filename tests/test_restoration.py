@@ -1,5 +1,6 @@
 import csv
 import importlib
+import json
 import sys
 from collections import Counter
 from pathlib import Path
@@ -288,7 +289,10 @@ def test_command_reuses_the_same_mix_for_every_mode_without_model_calls(benchmar
     monkeypatch.setattr(sys, "argv", ["benchmark.py", "--cases", "restoration/medium", "--runs", "20", "--model-label", "scripted"])
     benchmark.main()
     expected = [case.id for case in benchmark._environment_schedule(restoration_spec, 20)]
-    assert all(schedule == expected for schedule in schedules.values())
+    assert all(schedule == expected for mode, schedule in schedules.items() if mode != "goal_aware_planner")
+    assert schedules["goal_aware_planner"] == []
+    planner = json.loads((tmp_path / "restoration/medium/results/scripted/planner.json").read_text())
+    assert planner == {"winning_strategy_count": 0, "selections": []}
     with (tmp_path / "restoration/medium/results/benchmark_results_restoration_medium_scripted.csv").open(newline="") as results_file:
         rows = list(csv.DictReader(results_file))
     assert len(rows) == 3

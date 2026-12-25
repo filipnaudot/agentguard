@@ -280,6 +280,10 @@ def test_release_command_writes_all_modes_and_outcome_fields_without_model_calls
 
         def invoke(self, context, chat_id, on_item):
             action = actions_by_state[benchmark.tool_gateway.monitor.current_state.name]
+            monitor = benchmark.tool_gateway.monitor
+            if monitor.guardrails.strategy_guardrail is not None:
+                action = next(event.action_id for (source, event) in monitor.strategy_transition_index
+                              if source == monitor.current_guardrail_state and event.fact_valuation == monitor.current_facts)
             on_item(ToolRequest(action, {}))
             self.tools[action]()
 

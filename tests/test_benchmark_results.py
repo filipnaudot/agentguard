@@ -23,7 +23,7 @@ def execution(monkeypatch, tmp_path):
 
     def prepare(mode, spec_path):
         state.prepared.append(spec_path)
-        return benchmark.load_spec(str(spec_path)), None
+        return benchmark.load_spec(str(spec_path)), SimpleNamespace(strategy_guardrail=None)
 
     def run(mode, spec, guardrails, *, agent_config_path, enterprise_sso_required, strategy_guardrails, environment_scenario):
         case_name = agent_config_path.parent.relative_to(tmp_path).as_posix()

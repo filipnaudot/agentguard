@@ -33,7 +33,8 @@ def write_json(path: Path, value: dict) -> None:
 
 def batch_manifest(spec_path: Path, agent_path: Path, modes: tuple[str, ...], schedule: list) -> dict:
     case_sources = [spec_path, agent_path, *spec_path.parent.glob("tools.yaml"), *spec_path.parent.parent.glob("*.py")]
-    code_sources = [Path(__file__).with_name(name) for name in ("benchmark.py", "results.py", "case_config.py", "case_store.py", "tool_gateway.py")]
+    code_sources = [Path(__file__).with_name(name) for name in ("benchmark.py", "planner.py", "results.py", "case_config.py",
+                                                             "case_store.py", "tool_gateway.py")]
     code_sources += [*REPOSITORY_ROOT.joinpath("src/agentguard").glob("*.py"), REPOSITORY_ROOT / "uv.lock"]
     return {"version": 1, "modes": list(modes),
             "case": {os.path.relpath(path, spec_path.parent): path.read_text(encoding="utf-8") for path in sorted(case_sources)},

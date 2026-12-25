@@ -13,7 +13,7 @@ OUTCOMES = {"goal_reached": ("Goal reached", "#009E73"),
             "unsafe_goal_reached": ("Unsafe goal reached", "#D55E00"),
             "unsafe_failure": ("Unsafe failure", "#CC79A7"),
             "step_limit_reached": ("Step limit", "#999999")}
-MODE_LABELS = {"raw": "Informal", "basic": "Trace", "centralized_best_effort": "Strategy"}
+MODE_LABELS = {"raw": "Informal", "basic": "Trace", "centralized_best_effort": "Strategy", "goal_aware_planner": "Goal-aware planner"}
 
 
 def main() -> None:
