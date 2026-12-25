@@ -101,10 +101,10 @@ def write_case(destination: Path, draft: CaseDraft, agent_model: str, record: di
     files = {name: yaml.safe_dump(document, sort_keys=False, allow_unicode=True, width=150) for name, document in documents.items()}
     files["generation.json"] = json.dumps(record, indent=2, ensure_ascii=False) + "\n"
     analysis = record.get("analysis")
-    files["README.md"] = (f"# {draft.title}\n\n{draft.summary}\n\nRun from the repository root:\n\n```bash\n"
-                          f"python -m cases.pipeline.benchmark --cases {case_identifier} --runs 20\n"
-                          f"python -m cases.pipeline.render_guardrail_html cases/{case_identifier}/spec.yaml "
-                          f"cases/{case_identifier}/graph.html\n```\n\n"
+    files["README.md"] = (f"# {draft.title}\n\n{draft.summary}\n\nRun from `cases/pipeline`:\n\n```bash\n"
+                          f"python benchmark.py --cases {case_identifier} --runs 20\n"
+                          f"python render_guardrail_html.py ../{case_identifier}/spec.yaml "
+                          f"../{case_identifier}/graph.html\n```\n\n"
                           "| Check | Result |\n| --- | --- |\n| Format and bindings | Passed |\n"
                           "| Strategy analysis | Pending |\n| LLM judge | Pending |\n| Acceptance | Draft |\n")
     if record.get("status") == "awaiting_judge":

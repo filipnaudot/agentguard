@@ -1,9 +1,14 @@
 """Measure synthesis time for the selected cases."""
 
 import argparse
+import sys
+from pathlib import Path
 from statistics import mean
 from time import perf_counter
 from unittest.mock import patch
+
+if not __package__:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from agentguard import load_spec, synthesize_guardrails
 from cases.pipeline.benchmark import CASE_PATHS

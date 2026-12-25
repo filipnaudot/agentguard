@@ -4,25 +4,26 @@
 
 Academic benchmarks comparing Informal, Trace, and Strategy guardrails for agent workflows.
 
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install -e '.[dev,benchmark]'
+Set up and run tests from the repository root:
 
-# No API key needed
-python -m cases.synthetic.benchmark --sizes 5 8 11 --runs 200
-python -m pytest
+```bash
+python3 -c "import venv; venv.create('.venv', with_pip=True)"
+source .venv/bin/activate
+pip install -e '.[dev,benchmark]'
+
+pytest
 ```
 
-For LLM runs, put your provider credentials in `.env` (for example, `OPENAI_API_KEY=...`).
+For LLM runs, put your provider credentials in the repository root's `.env` (for example, `OPENAI_API_KEY=...`). Run from `cases/pipeline`:
 Choose the execution model in each case's `agents.yaml`.
 
 ```bash
-python -m cases.pipeline.benchmark --cases release/medium --runs 20
-python -m cases.pipeline.benchmark_synthesis --cases onboarding/small onboarding/medium onboarding/large --runs 10
+cd cases/pipeline
+python benchmark.py --cases release/medium --runs 20
+python benchmark_synthesis.py --cases onboarding/small onboarding/medium onboarding/large --runs 10
 ```
 
-[Cases and generation commands](cases/README.md) · [Release](cases/release/medium/README.md) · [Best-effort restoration](cases/restoration/medium/README.md)
+[Abstract benchmark, no API key](cases/synthetic/README.md) · [Cases and generation commands](cases/README.md) · [Release](cases/release/medium/README.md) · [Best-effort restoration](cases/restoration/medium/README.md)
 
 The installable `agentguard` package remains in `src/agentguard`; benchmark scripts live in `cases`.
 

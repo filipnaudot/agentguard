@@ -1,12 +1,12 @@
 # Abstract benchmark
 
-Run from the repository root; no API key needed.
+Run from `cases/synthetic` after [setup](../../README.md); no API key needed.
 
 ```bash
-python -m cases.synthetic.benchmark
-python -m cases.synthetic.benchmark --sizes 5 10 15 --agents 3 --choices 2 --scenarios 4 --runs 500
-python -m cases.synthetic.benchmark --families best_effort --seed 7
-python -m cases.pipeline.render_guardrail_html cases/synthetic/generated_15.yaml cases/synthetic/generated_15.html
+python benchmark.py
+python benchmark.py --sizes 5 10 15 --agents 3 --choices 2 --scenarios 4 --runs 500
+python benchmark.py --families best_effort --seed 7
+python ../pipeline/render_guardrail_html.py generated_15.yaml generated_15.html
 ```
 
 `--sizes` counts decision stages. Winning and best-effort families have known strategy counts, checked against synthesis on every run.

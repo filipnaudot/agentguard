@@ -1,6 +1,6 @@
 # Cases
 
-Run commands from the repository root after [setup](../README.md).
+Run from `cases/pipeline` after [setup](../README.md).
 Cases are grouped as `<task>/<size>`. Each size folder contains the specification, prompts, README, and results.
 Shared Python tools live in the task folder; generated tools live in each size folder's `tools.yaml`.
 Shared scripts live in `pipeline/`; [generation instructions](pipeline/README.md).
@@ -12,10 +12,10 @@ Shared scripts live in `pipeline/`; [generation instructions](pipeline/README.md
 | [Restoration](restoration/README.md) | medium (23 actions) |
 
 ```bash
-python -m cases.pipeline.benchmark --cases onboarding/small onboarding/medium onboarding/large release/medium restoration/medium --runs 20
-python -m cases.pipeline.benchmark_synthesis --cases release/medium restoration/medium --runs 10
-python -m cases.pipeline.render_guardrail_html cases/release/medium/spec.yaml cases/release/medium/graph.html
-python -m cases.pipeline.plot_results cases/release/medium/results/*.csv --output cases/release/medium/results/outcomes.png
+python benchmark.py --cases onboarding/small onboarding/medium onboarding/large release/medium restoration/medium --runs 20
+python benchmark_synthesis.py --cases release/medium restoration/medium --runs 10
+python render_guardrail_html.py ../release/medium/spec.yaml ../release/medium/graph.html
+python plot_results.py ../release/medium/results/*.csv --output ../release/medium/results/outcomes.png
 ```
 
 Results go to each case's `results/` folder. `--model-label` labels filenames; change models in `agents.yaml`.
@@ -23,7 +23,6 @@ Results go to each case's `results/` folder. `--model-label` labels filenames; c
 Generate a new case with your provider credentials in `.env`:
 
 ```bash
-cd cases/pipeline
 python generate.py --name warehouse_recovery --size small --family best_effort --model openai/gpt-5.4 --agent-model openai/gpt-5.4-mini --brief "Restore warehouse dispatch before cutoff, with uncertain carrier capacity and irreversible route commitments."
 ```
 

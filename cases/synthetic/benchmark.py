@@ -4,7 +4,9 @@ from __future__ import annotations
 
 import argparse
 import random
+import sys
 from dataclasses import dataclass
+from pathlib import Path
 from statistics import fmean
 from time import perf_counter
 from typing import cast
@@ -12,6 +14,9 @@ from typing import cast
 from rich import box
 from rich.console import Console
 from rich.table import Table
+
+if not __package__:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from agentguard import synthesize_guardrails
 from agentguard.config import Spec
