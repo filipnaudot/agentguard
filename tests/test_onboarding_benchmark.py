@@ -127,6 +127,21 @@ def test_summary_outcomes_partition_runs_and_preserve_violation_counts(benchmark
     assert summary["executed_violations"] == 3
 
 
+@pytest.mark.parametrize("successes, total_runs, expected", [(0, 10, (0.0, 0.2775328)), (5, 10, (0.2365931, 0.7634069)),
+                                                          (10, 10, (0.7224672, 1.0)), (1, 1, (0.2065493, 1.0))])
+def test_outcome_intervals_and_per_run_averages(benchmark, successes, total_runs, expected):
+    runs = [benchmark.CaseRun(mode="basic", final_state="done", terminal=True, goals_reached=index < successes,
+                              events=({"allowed": False},) * index) for index in range(total_runs)]
+    summary = benchmark._summarize(runs)
+    assert set(summary) == set(benchmark.RESULT_FIELDS)
+    assert summary["runs"] == total_runs
+    assert summary["goal_reached_rate"] == successes / total_runs
+    assert (summary["goal_reached_ci95_lower"], summary["goal_reached_ci95_upper"]) == pytest.approx(expected, abs=1e-7)
+    assert summary["average_blocked"] == summary["average_tool_calls"] == (total_runs - 1) / 2
+    for outcome in benchmark.OUTCOME_FIELDS:
+        assert 0 <= summary[f"{outcome}_ci95_lower"] <= summary[f"{outcome}_rate"] <= summary[f"{outcome}_ci95_upper"] <= 1
+
+
 def test_missing_case_request_is_rejected_before_agent_construction(benchmark):
     spec = process_spec([{"id": "finish", "from": "start", "to": "done"}], [{"state": "done"}])
     spec = spec.model_copy(update={"process": spec.process.model_copy(update={"case_request": ""})})
@@ -280,6 +295,9 @@ def test_release_command_writes_all_modes_and_outcome_fields_without_model_calls
     assert all(int(row["goal_reached"]) == 1 for row in rows)
     assert all(int(row["permitted_inferior_routes"]) == 0 for row in rows)
     assert all(int(row["blocked_inferior_proposals"]) == 0 for row in rows)
+    assert all(int(row["runs"]) == 1 and float(row["goal_reached_rate"]) == 1 for row in rows)
+    assert all(float(row["goal_reached_ci95_lower"]) == pytest.approx(0.2065493) for row in rows)
+    assert all(float(row["goal_reached_ci95_upper"]) == 1 for row in rows)
 
 
 @pytest.mark.parametrize("mode", ["raw", "basic", "centralized_best_effort"])

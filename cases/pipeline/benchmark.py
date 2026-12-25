@@ -3,8 +3,10 @@ import csv
 import sys
 from collections import Counter
 from dataclasses import dataclass
+from math import sqrt
 from pathlib import Path
 from random import Random
+from statistics import NormalDist
 from time import perf_counter
 from typing import Any
 
@@ -37,8 +39,10 @@ CASE_PATHS = {path.parent.relative_to(BASE_DIRECTORY).as_posix(): (path, path.wi
 # Labels
 MODES = ("raw", "basic", "centralized_best_effort")
 MODE_LABELS = {"raw": "Informal", "basic": "Trace", "centralized_best_effort": "Strategy"}
-RESULT_FIELDS = ("goal_reached", "safe_failure", "unsafe_goal_reached", "unsafe_failure", "step_limit_reached",
-                 "permitted_inferior_routes", "blocked_inferior_proposals", "executed_violations", "blocked", "average_tool_calls")
+OUTCOME_FIELDS = ("goal_reached", "safe_failure", "unsafe_goal_reached", "unsafe_failure", "step_limit_reached")
+RESULT_FIELDS = (*OUTCOME_FIELDS, "permitted_inferior_routes", "blocked_inferior_proposals", "executed_violations", "blocked", "average_tool_calls",
+                 "runs", "average_blocked",
+                 *(f"{outcome}_{statistic}" for outcome in OUTCOME_FIELDS for statistic in ("rate", "ci95_lower", "ci95_upper")))
 
 
 def default_cases() -> list[str]:
@@ -141,21 +145,31 @@ def run_case(mode: str,
                    events=tuple(dict(event) for event in case_store.events))
 
 
+def _wilson_interval(successes: int, total_runs: int) -> tuple[float, float]:
+    """Return the 95% Wilson score interval for a run-level outcome proportion."""
+    rate = successes / total_runs
+    adjustment = NormalDist().inv_cdf(0.975) ** 2 / total_runs
+    center = (rate + adjustment / 2) / (1 + adjustment)
+    margin = sqrt(adjustment * (rate * (1 - rate) + adjustment / 4)) / (1 + adjustment)
+    return max(0.0, center - margin), min(1.0, center + margin)
+
+
 def _summarize(runs: list[CaseRun]) -> dict[str, float | int]:
     outcome_counts = Counter(run.outcome for run in runs)
     blocked_count = sum(not event["allowed"] for run in runs for event in run.events)
-    return {"goal_reached": outcome_counts["goal_reached"],
-            "safe_failure": outcome_counts["safe_failure"],
-            "unsafe_goal_reached": outcome_counts["unsafe_goal_reached"],
-            "unsafe_failure": outcome_counts["unsafe_failure"],
-            "step_limit_reached": outcome_counts["step_limit_reached"],
-            "permitted_inferior_routes": sum(event["allowed"] and event.get("strategy_incompatible", False) is True
-                                             for run in runs for event in run.events),
-            "blocked_inferior_proposals": sum(not event["allowed"] and event.get("strategy_incompatible", False) is True
-                                              for run in runs for event in run.events),
-            "executed_violations": sum(event.get("trace_violation", False) for run in runs for event in run.events),
-            "blocked": blocked_count,
-            "average_tool_calls": sum(len(run.events) for run in runs) / len(runs)}
+    summary: dict[str, float | int] = {outcome: outcome_counts[outcome] for outcome in OUTCOME_FIELDS}
+    summary.update({"runs": len(runs), "average_blocked": blocked_count / len(runs),
+                    "permitted_inferior_routes": sum(event["allowed"] and event.get("strategy_incompatible", False) is True
+                                                     for run in runs for event in run.events),
+                    "blocked_inferior_proposals": sum(not event["allowed"] and event.get("strategy_incompatible", False) is True
+                                                      for run in runs for event in run.events),
+                    "executed_violations": sum(event.get("trace_violation", False) for run in runs for event in run.events),
+                    "blocked": blocked_count,
+                    "average_tool_calls": sum(len(run.events) for run in runs) / len(runs)})
+    for outcome in OUTCOME_FIELDS:
+        lower, upper = _wilson_interval(outcome_counts[outcome], len(runs))
+        summary.update({f"{outcome}_rate": outcome_counts[outcome] / len(runs), f"{outcome}_ci95_lower": lower, f"{outcome}_ci95_upper": upper})
+    return summary
 
 
 def _styled_count(count: int, style: str) -> str:
