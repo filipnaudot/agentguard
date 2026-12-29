@@ -103,7 +103,8 @@ def run_case(mode: str,
              agent_config_path: Path,
              enterprise_sso_required: bool,
              strategy_guardrails: GuardrailSet | None = None,
-             environment_scenario: EnvironmentScenarioSpec | None = None) -> CaseRun:
+             environment_scenario: EnvironmentScenarioSpec | None = None,
+             model: str | None = None) -> CaseRun:
     if not spec.process.case_request.strip():
         raise ValueError("Benchmark scenarios must define process.case_request.")
     nonterminal_states = {action.from_state for action in spec.actions}
@@ -119,7 +120,7 @@ def run_case(mode: str,
         strategy_guardrails = guardrails if guardrails.strategy_guardrail is not None else synthesize_guardrails(strategy_spec)
     monitor = TraceMonitor(spec, guardrails)
     tool_gateway.configure(monitor, enforce_guardrails=mode != "raw", strategy_guardrails=strategy_guardrails)
-    agents = {agent_id: Agent.from_config(load_agent_config(str(agent_config_path), agent_id=agent_id))
+    agents = {agent_id: Agent.from_config(load_agent_config(str(agent_config_path), agent_id=agent_id) | ({"model": model} if model else {}))
               for agent_id in {agent_spec.id for agent_spec in spec.agents}}
     started_agents: set[str] = set()
     case_store.reset(enterprise_sso_required=enterprise_sso_required, case_request=spec.process.case_request,
@@ -187,7 +188,8 @@ def main() -> None:
     argument_parser = argparse.ArgumentParser()
     argument_parser.add_argument("--runs", type=int, default=10)
     argument_parser.add_argument("--cases", nargs="+", choices=tuple(CASE_PATHS), default=default_cases())
-    argument_parser.add_argument("--model-label", default="run", help="Batch label: reuse it to resume; models are set in agents.yaml.")
+    argument_parser.add_argument("--model", help="Override every agent's model without editing agents.yaml.")
+    argument_parser.add_argument("--model-label", default="run", help="Batch label: reuse it to resume; --model adds a model-specific suffix.")
     argument_parser.add_argument("--start-from-scratch", action="store_true", help="Reset the selected cases' checkpoints and CSVs for this batch.")
     arguments = argument_parser.parse_args()
     if arguments.runs < 1:
@@ -196,6 +198,10 @@ def main() -> None:
     model_file_label = arguments.model_label.replace("/", "-").replace("\\", "-")
     if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]*", model_file_label):
         argument_parser.error("Use a batch label containing letters, numbers, underscores, dots, or hyphens, starting with a letter or number.")
+    if arguments.model is not None:
+        if not arguments.model.strip():
+            argument_parser.error("--model must not be empty.")
+        model_file_label += "_" + re.sub(r"[^A-Za-z0-9_.-]+", "-", arguments.model)
 
     benchmark_started = perf_counter()
     with ExitStack() as stack, Progress() as progress:
@@ -206,7 +212,7 @@ def main() -> None:
             spec_path, agent_path = CASE_PATHS[case_name]
             schedules[case_name] = _environment_schedule(load_spec(str(spec_path)), arguments.runs)
             results_directory = BASE_DIRECTORY / case_name / "results"
-            manifest = batch_manifest(spec_path, agent_path, MODES, schedules[case_name])
+            manifest = batch_manifest(spec_path, agent_path, MODES, schedules[case_name], arguments.model)
             run_directories[case_name] = checkpoints(results_directory / model_file_label, manifest, arguments.start_from_scratch)
             result_paths[case_name] = results_directory / f"benchmark_results_{case_name.replace('/', '_')}_{model_file_label}.csv"
             if arguments.start_from_scratch:
@@ -248,8 +254,9 @@ def main() -> None:
                             run_guardrails = select_strategy(run_guardrails, planner["selections"][run_index]["strategy_index"])
                         run = run_case(mode, run_spec, run_guardrails, agent_config_path=agent_config_path,
                                        enterprise_sso_required=enterprise_sso_required,
-                                       strategy_guardrails=prepared_modes["centralized_best_effort"][1], environment_scenario=environment_scenario)
-                        record = {"outcome": run.outcome, "result": asdict(run)}
+                                       strategy_guardrails=prepared_modes["centralized_best_effort"][1], environment_scenario=environment_scenario,
+                                       model=arguments.model)
+                        record = {"model_override": arguments.model, "outcome": run.outcome, "result": asdict(run)}
                         if mode == "goal_aware_planner":
                             record["planner"] = {**planner["selections"][run_index], "guardrail": run_guardrails.strategy_guardrail.to_dict()}
                         write_json(checkpoint_path, record)

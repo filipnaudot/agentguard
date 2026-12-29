@@ -18,25 +18,26 @@ def execution(monkeypatch, tmp_path, uncertain_case):
         for source in uncertain_case.iterdir():
             (directory / source.name).write_text(source.read_text())
         case_paths[case_name] = directory / "spec.yaml", directory / "agents.yaml"
-    state = SimpleNamespace(calls=[], completed=[], prepared=[], crash_after=None)
+    state = SimpleNamespace(calls=[], completed=[], prepared=[], models=[], crash_after=None)
 
     def prepare(mode, spec_path):
         state.prepared.append(spec_path)
         return benchmark.load_spec(str(spec_path)), SimpleNamespace(strategy_guardrail=None)
 
-    def run(mode, spec, guardrails, *, agent_config_path, enterprise_sso_required, strategy_guardrails, environment_scenario):
+    def run(mode, spec, guardrails, *, agent_config_path, enterprise_sso_required, strategy_guardrails, environment_scenario, model):
         case_name = agent_config_path.parent.relative_to(tmp_path).as_posix()
         identity = case_name, mode, enterprise_sso_required, environment_scenario.id if environment_scenario else None
         state.calls.append(identity)
+        state.models.append(model)
         if len(state.completed) == state.crash_after:
             state.crash_after = None
             raise RuntimeError("Interrupted run")
         state.completed.append(identity)
         return benchmark.CaseRun(mode, "done", True, mode != "basic", ({"agent": "operator", "action": "dispatch", "allowed": mode == "raw"},))
 
-    def invoke(cases=None, label="paper", runs=3, reset=False):
+    def invoke(cases=None, label="paper", runs=3, reset=False, model=None):
         monkeypatch.setattr(sys, "argv", ["benchmark.py", "--cases", *(cases or case_paths), "--model-label", label, "--runs", str(runs),
-                                          *(["--start-from-scratch"] if reset else [])])
+                                          *(["--start-from-scratch"] if reset else []), *(["--model", model] if model is not None else [])])
         benchmark.main()
 
     monkeypatch.setattr(benchmark, "BASE_DIRECTORY", tmp_path)
@@ -44,6 +45,36 @@ def execution(monkeypatch, tmp_path, uncertain_case):
     monkeypatch.setattr(benchmark, "prepare_mode", prepare)
     monkeypatch.setattr(benchmark, "run_case", run)
     return invoke, state, list(case_paths)
+
+
+def test_model_batches_resume_independently_and_reset_only_the_selected_model(execution, tmp_path):
+    invoke, state, cases = execution
+    invoke(cases[:1], model="provider/model_a")
+    first_batch = tmp_path / cases[0] / "results/paper_provider-model_a"
+    preserved = {path: path.read_bytes() for path in first_batch.rglob("*.json")}
+    state.crash_after = len(state.completed) + 4
+    with pytest.raises(RuntimeError, match="Interrupted run"):
+        invoke(cases[:1], model="provider/model_b")
+    invoke(cases[:1], model="provider/model_a")
+    assert len(state.calls) == 14
+    invoke(cases[:1], model="provider/model_b")
+    assert len(state.calls) == 19
+    assert state.models.count("provider/model_a") == 9
+    assert state.models.count("provider/model_b") == 10
+    second_batch = first_batch.with_name("paper_provider-model_b")
+    assert json.loads((second_batch / "manifest.json").read_text())["model_override"] == "provider/model_b"
+    assert all(json.loads(path.read_text())["model_override"] == "provider/model_b" for path in (second_batch / "runs").glob("*.json"))
+    invoke(cases[:1], model="provider/model_b", reset=True)
+    assert len(state.calls) == 28
+    assert all(path.read_bytes() == contents for path, contents in preserved.items())
+    assert len(list(first_batch.parent.glob("*.csv"))) == 2
+
+
+def test_model_names_with_the_same_filename_cannot_reuse_each_others_checkpoints(execution):
+    invoke, _, cases = execution
+    invoke(cases[:1], model="provider/model")
+    with pytest.raises(ValueError, match="Checkpoint settings changed"):
+        invoke(cases[:1], model="provider-model")
 
 
 def test_resume_preserves_completed_runs_and_continues_across_cases(execution, tmp_path):
