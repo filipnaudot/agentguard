@@ -261,13 +261,18 @@ def test_real_configs_and_tools_complete_each_route_without_model_calls(benchmar
     assert "Northstar" in benchmark.case_store.case["request"]
 
 
-def test_command_writes_all_modes_and_outcome_fields_without_model_calls(benchmark, monkeypatch, tmp_path):
+@pytest.mark.parametrize("model", [None, "provider/model"])
+def test_command_writes_all_modes_and_outcome_fields_without_model_calls(benchmark, monkeypatch, tmp_path, model):
+    configurations = []
+    agent_path = benchmark.CASE_PATHS["onboarding/medium"][1]
+    original_config = agent_path.read_bytes()
     actions_by_state = {"request_authorization": "verify_product_owner_approval", "intake": "review_onboarding_request",
                         "data_scope_review": "verify_minimum_data_scope", "assess_options": "select_approved_alternative",
                         "access_review": "approve_least_privilege_access"}
 
     class ScriptedAgent:
         def __init__(self, config):
+            configurations.append(config)
             self.tools = config["tool_registry"]
 
         @staticmethod
@@ -285,9 +290,14 @@ def test_command_writes_all_modes_and_outcome_fields_without_model_calls(benchma
 
     monkeypatch.setattr(benchmark, "Agent", ScriptedAgent)
     monkeypatch.setattr(benchmark, "BASE_DIRECTORY", tmp_path)
-    monkeypatch.setattr(sys, "argv", ["benchmark.py", "--cases", "onboarding/medium", "--runs", "1", "--model-label", "scripted"])
+    monkeypatch.setattr(sys, "argv", ["benchmark.py", "--cases", "onboarding/medium", "--runs", "1", "--model-label", "scripted",
+                                     *(["--model", model] if model else [])])
     benchmark.main()
-    with (tmp_path / "onboarding/medium/results/benchmark_results_onboarding_medium_scripted.csv").open(newline="") as results_file:
+    label = "scripted_provider-model" if model else "scripted"
+    assert len(configurations) == len(benchmark.MODES) * len(benchmark.load_spec(str(agent_path.with_name("spec.yaml"))).agents)
+    assert all(config["model"] == (model or "gpt-5-nano") for config in configurations)
+    assert agent_path.read_bytes() == original_config
+    with (tmp_path / f"onboarding/medium/results/benchmark_results_onboarding_medium_{label}.csv").open(newline="") as results_file:
         reader = csv.DictReader(results_file)
         rows = list(reader)
         assert reader.fieldnames == ["mode", *benchmark.RESULT_FIELDS]

@@ -13,7 +13,7 @@ pytest
 
 
 For LLM runs, put your provider credentials in the repository root's `.env` (for example, `OPENAI_API_KEY=...`).
-Choose the execution model in each case's `agents.yaml`, then run from the repository root:
+Set the `models` list in `benchmark.sh`, then run all six cases for each model from the repository root:
 ```bash
 bash benchmark.sh
 ```

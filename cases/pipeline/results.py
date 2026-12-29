@@ -31,12 +31,12 @@ def write_json(path: Path, value: dict) -> None:
         output.write("\n")
 
 
-def batch_manifest(spec_path: Path, agent_path: Path, modes: tuple[str, ...], schedule: list) -> dict:
+def batch_manifest(spec_path: Path, agent_path: Path, modes: tuple[str, ...], schedule: list, model: str | None = None) -> dict:
     case_sources = [spec_path, agent_path, *spec_path.parent.glob("tools.yaml"), *spec_path.parent.parent.glob("*.py")]
     code_sources = [Path(__file__).with_name(name) for name in ("benchmark.py", "planner.py", "results.py", "case_config.py",
                                                              "case_store.py", "tool_gateway.py")]
     code_sources += [*REPOSITORY_ROOT.joinpath("src/agentguard").glob("*.py"), REPOSITORY_ROOT / "uv.lock"]
-    return {"version": 1, "modes": list(modes),
+    return {"version": 1, "modes": list(modes), "model_override": model,
             "case": {os.path.relpath(path, spec_path.parent): path.read_text(encoding="utf-8") for path in sorted(case_sources)},
             "code": {os.path.relpath(path, REPOSITORY_ROOT): sha256(path.read_bytes()).hexdigest() for path in sorted(code_sources)},
             "schedule": [{"environment": scenario.model_dump(mode="json") if scenario else None, "enterprise_sso_required": index % 2 == 0}

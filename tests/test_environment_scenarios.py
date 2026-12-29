@@ -109,7 +109,7 @@ def test_loader_and_renderer_accept_the_declarative_case(uncertain_spec, uncerta
 def test_command_reuses_the_same_scenario_mix_for_every_applicable_mode(uncertain_spec, uncertain_case, monkeypatch, tmp_path):
     schedules = {mode: [] for mode in benchmark.MODES}
 
-    def run(mode, spec, guardrails, *, agent_config_path, enterprise_sso_required, strategy_guardrails, environment_scenario):
+    def run(mode, spec, guardrails, *, agent_config_path, enterprise_sso_required, strategy_guardrails, environment_scenario, model):
         schedules[mode].append(environment_scenario.id)
         successful = environment_scenario.outcomes["route_a"]["available"]
         return benchmark.CaseRun(mode, "done" if successful else "failed", True, successful, ())
