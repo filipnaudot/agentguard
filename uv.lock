@@ -47,7 +47,7 @@ docs = [
 
 [package.metadata]
 requires-dist = [
-    { name = "autom8", git = "https://github.com/cleairlabs/autom8.git" },
+    { name = "autom8", git = "https://github.com/beakta/autom8.git" },
     { name = "litellm" },
     { name = "matplotlib", marker = "extra == 'benchmark'", specifier = ">=3.8" },
     { name = "mkdocs", marker = "extra == 'docs'", specifier = ">=1.6" },
@@ -356,7 +356,7 @@ wheels = [
 [[package]]
 name = "autom8"
 version = "0.2.0"
-source = { git = "https://github.com/cleairlabs/autom8.git#40d7047709b0423256c9cfbe3c2a5aec5e0245a2" }
+source = { git = "https://github.com/beakta/autom8.git#40d7047709b0423256c9cfbe3c2a5aec5e0245a2" }
 dependencies = [
     { name = "anyio" },
     { name = "httpx" },
