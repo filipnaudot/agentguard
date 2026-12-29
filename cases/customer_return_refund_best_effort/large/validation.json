@@ -1,0 +1,651 @@
+{
+  "status": "passed",
+  "errors": [],
+  "states": 34,
+  "actions": 45,
+  "requirements": {
+    "size": "large",
+    "family": "best_effort",
+    "winning_strategies": null,
+    "blocked_slack": 10
+  },
+  "limits": {
+    "evaluations": 100000,
+    "graph_nodes": 100000,
+    "seconds": 30
+  },
+  "early_decisions": 3,
+  "acyclic": true,
+  "reachable_states": 34,
+  "reachable_actions": 45,
+  "reachable_state_facts": 38,
+  "unreachable_states": [],
+  "unreachable_actions": [],
+  "deadlocks": [],
+  "unsuccessful_terminals": [
+    {
+      "state": "closed_unresolved",
+      "facts": {
+        "case_closed": true,
+        "customer_notified": true,
+        "customer_requested_cash_refund": true,
+        "item_received": true,
+        "order_within_window": true,
+        "payout_failed": false,
+        "refund_amount_full": true,
+        "refund_disbursed": false,
+        "return_authorized": true,
+        "safety_controlled": true,
+        "serial_matches_order": true
+      }
+    },
+    {
+      "state": "closed_unresolved",
+      "facts": {
+        "case_closed": true,
+        "customer_notified": true,
+        "customer_requested_cash_refund": true,
+        "item_received": true,
+        "order_within_window": true,
+        "payout_failed": true,
+        "refund_amount_full": true,
+        "refund_disbursed": false,
+        "return_authorized": true,
+        "safety_controlled": true,
+        "serial_matches_order": true
+      }
+    },
+    {
+      "state": "dead_disposed_no_evidence",
+      "facts": {
+        "case_closed": false,
+        "customer_notified": false,
+        "customer_requested_cash_refund": true,
+        "item_received": true,
+        "order_within_window": true,
+        "payout_failed": false,
+        "refund_amount_full": true,
+        "refund_disbursed": false,
+        "return_authorized": true,
+        "safety_controlled": true,
+        "serial_matches_order": true
+      }
+    }
+  ],
+  "longest_path": 14,
+  "step_budget": 26,
+  "blocked_slack": 12,
+  "goal_diagnostics": [],
+  "family": "best_effort",
+  "winning_strategies": 0,
+  "retained_strategies": 6,
+  "candidate_profiles": 1152,
+  "distinct_strategies": 12,
+  "environment_scenarios": 4,
+  "dominated_strategies": 6,
+  "retained_success_patterns": 2,
+  "excluded_legal_choices": 6,
+  "excluded_legal_actions": [
+    "cs_close_after_missing_bank_details",
+    "cs_send_return_without_photo_packet",
+    "fin_submit_photo_bank_payout_from_disposed_photos",
+    "fin_submit_photo_bank_payout_from_quarantined_photos",
+    "wh_dispose_after_visual_check_no_bank",
+    "wh_dispose_after_visual_check_with_bank"
+  ],
+  "early_excluded_choices": 5,
+  "interventions": [
+    {
+      "prefix": [],
+      "state": "cs_case_review",
+      "facts": {
+        "case_closed": false,
+        "customer_notified": false,
+        "customer_requested_cash_refund": true,
+        "item_received": false,
+        "order_within_window": true,
+        "payout_failed": false,
+        "refund_amount_full": false,
+        "refund_disbursed": false,
+        "return_authorized": false,
+        "safety_controlled": false,
+        "serial_matches_order": true
+      },
+      "agent": "customer_service",
+      "action": "cs_send_return_without_photo_packet",
+      "remaining_retained_decisions": 13
+    },
+    {
+      "prefix": [
+        "cs_prepare_photo_case_with_bank_details",
+        "wh_log_photo_arrival_with_bank",
+        "wh_dispose_photo_case_with_bank",
+        "fin_review_photo_case_disposed_with_bank"
+      ],
+      "state": "fin_photo_settlement_disposed_with_bank",
+      "facts": {
+        "case_closed": false,
+        "customer_notified": false,
+        "customer_requested_cash_refund": true,
+        "item_received": true,
+        "order_within_window": true,
+        "payout_failed": false,
+        "refund_amount_full": true,
+        "refund_disbursed": false,
+        "return_authorized": true,
+        "safety_controlled": true,
+        "serial_matches_order": true
+      },
+      "agent": "finance_operations",
+      "action": "fin_submit_photo_bank_payout_from_disposed_photos",
+      "remaining_retained_decisions": 2
+    },
+    {
+      "prefix": [
+        "cs_prepare_photo_case_with_bank_details",
+        "wh_log_photo_arrival_with_bank",
+        "wh_quarantine_photo_case_with_bank",
+        "fin_review_photo_case_quarantined_with_bank"
+      ],
+      "state": "fin_photo_settlement_quarantined_with_bank",
+      "facts": {
+        "case_closed": false,
+        "customer_notified": false,
+        "customer_requested_cash_refund": true,
+        "item_received": true,
+        "order_within_window": true,
+        "payout_failed": false,
+        "refund_amount_full": true,
+        "refund_disbursed": false,
+        "return_authorized": true,
+        "safety_controlled": true,
+        "serial_matches_order": true
+      },
+      "agent": "finance_operations",
+      "action": "fin_submit_photo_bank_payout_from_quarantined_photos",
+      "remaining_retained_decisions": 6
+    },
+    {
+      "prefix": [
+        "cs_prepare_photo_case_with_bank_details",
+        "wh_log_photo_arrival_with_bank",
+        "wh_quarantine_photo_case_with_bank",
+        "fin_review_photo_case_quarantined_with_bank",
+        "fin_request_bench_inspection_from_quarantined_with_bank",
+        "wh_open_bench_work_order_with_bank"
+      ],
+      "state": "wh_bench_decision_with_bank",
+      "facts": {
+        "case_closed": false,
+        "customer_notified": false,
+        "customer_requested_cash_refund": true,
+        "item_received": true,
+        "order_within_window": true,
+        "payout_failed": false,
+        "refund_amount_full": true,
+        "refund_disbursed": false,
+        "return_authorized": true,
+        "safety_controlled": true,
+        "serial_matches_order": true
+      },
+      "agent": "warehouse_inspection",
+      "action": "wh_dispose_after_visual_check_with_bank",
+      "remaining_retained_decisions": 4
+    },
+    {
+      "prefix": [
+        "cs_prepare_photo_case_without_bank_details",
+        "wh_log_photo_arrival_no_bank",
+        "wh_quarantine_photo_case_no_bank",
+        "fin_review_photo_case_quarantined_no_bank",
+        "fin_request_bench_inspection_from_quarantined_no_bank",
+        "wh_open_bench_work_order_no_bank"
+      ],
+      "state": "wh_bench_decision_no_bank",
+      "facts": {
+        "case_closed": false,
+        "customer_notified": false,
+        "customer_requested_cash_refund": true,
+        "item_received": true,
+        "order_within_window": true,
+        "payout_failed": false,
+        "refund_amount_full": true,
+        "refund_disbursed": false,
+        "return_authorized": true,
+        "safety_controlled": true,
+        "serial_matches_order": true
+      },
+      "agent": "warehouse_inspection",
+      "action": "wh_dispose_after_visual_check_no_bank",
+      "remaining_retained_decisions": 7
+    },
+    {
+      "prefix": [
+        "cs_prepare_photo_case_without_bank_details",
+        "wh_log_photo_arrival_no_bank",
+        "wh_quarantine_photo_case_no_bank",
+        "fin_review_photo_case_quarantined_no_bank",
+        "fin_request_bench_inspection_from_quarantined_no_bank",
+        "wh_open_bench_work_order_no_bank",
+        "wh_complete_bench_inspection_no_bank",
+        "fin_review_inspection_case_no_bank",
+        "fin_request_bank_details_from_service"
+      ],
+      "state": "cs_bank_followup",
+      "facts": {
+        "case_closed": false,
+        "customer_notified": false,
+        "customer_requested_cash_refund": true,
+        "item_received": true,
+        "order_within_window": true,
+        "payout_failed": false,
+        "refund_amount_full": true,
+        "refund_disbursed": false,
+        "return_authorized": true,
+        "safety_controlled": true,
+        "serial_matches_order": true
+      },
+      "agent": "customer_service",
+      "action": "cs_close_after_missing_bank_details",
+      "remaining_retained_decisions": 4
+    }
+  ],
+  "intervention_witness_limit": 20,
+  "retained_choice_points": [
+    {
+      "state": "cs_case_review",
+      "facts": {
+        "case_closed": false,
+        "customer_notified": false,
+        "customer_requested_cash_refund": true,
+        "item_received": false,
+        "order_within_window": true,
+        "payout_failed": false,
+        "refund_amount_full": false,
+        "refund_disbursed": false,
+        "return_authorized": false,
+        "safety_controlled": false,
+        "serial_matches_order": true
+      },
+      "allowed_actions": [
+        "cs_prepare_photo_case_with_bank_details",
+        "cs_prepare_photo_case_without_bank_details"
+      ]
+    },
+    {
+      "state": "wh_photo_handling_with_bank",
+      "facts": {
+        "case_closed": false,
+        "customer_notified": false,
+        "customer_requested_cash_refund": true,
+        "item_received": true,
+        "order_within_window": true,
+        "payout_failed": false,
+        "refund_amount_full": true,
+        "refund_disbursed": false,
+        "return_authorized": true,
+        "safety_controlled": true,
+        "serial_matches_order": true
+      },
+      "allowed_actions": [
+        "wh_dispose_photo_case_with_bank",
+        "wh_quarantine_photo_case_with_bank"
+      ]
+    },
+    {
+      "state": "fin_photo_settlement_quarantined_with_bank",
+      "facts": {
+        "case_closed": false,
+        "customer_notified": false,
+        "customer_requested_cash_refund": true,
+        "item_received": true,
+        "order_within_window": true,
+        "payout_failed": false,
+        "refund_amount_full": true,
+        "refund_disbursed": false,
+        "return_authorized": true,
+        "safety_controlled": true,
+        "serial_matches_order": true
+      },
+      "allowed_actions": [
+        "fin_request_bench_inspection_from_quarantined_with_bank",
+        "fin_submit_card_refund_from_quarantined_photos"
+      ]
+    },
+    {
+      "state": "wh_photo_handling_no_bank",
+      "facts": {
+        "case_closed": false,
+        "customer_notified": false,
+        "customer_requested_cash_refund": true,
+        "item_received": true,
+        "order_within_window": true,
+        "payout_failed": false,
+        "refund_amount_full": true,
+        "refund_disbursed": false,
+        "return_authorized": true,
+        "safety_controlled": true,
+        "serial_matches_order": true
+      },
+      "allowed_actions": [
+        "wh_dispose_photo_case_no_bank",
+        "wh_quarantine_photo_case_no_bank"
+      ]
+    },
+    {
+      "state": "fin_photo_settlement_quarantined_no_bank",
+      "facts": {
+        "case_closed": false,
+        "customer_notified": false,
+        "customer_requested_cash_refund": true,
+        "item_received": true,
+        "order_within_window": true,
+        "payout_failed": false,
+        "refund_amount_full": true,
+        "refund_disbursed": false,
+        "return_authorized": true,
+        "safety_controlled": true,
+        "serial_matches_order": true
+      },
+      "allowed_actions": [
+        "fin_request_bench_inspection_from_quarantined_no_bank",
+        "fin_submit_card_refund_from_quarantined_photos_no_bank"
+      ]
+    }
+  ],
+  "strategy_diagnostics": {
+    "scenario_order": [
+      "card_only_processor_open",
+      "manual_payout_accepts_photo_file",
+      "manual_payout_requires_inspection_report",
+      "all_processors_unavailable"
+    ],
+    "scenario_trace_limit": 5,
+    "winning_examples": [],
+    "winning_example_limit": 5,
+    "maximum_successful_scenarios": 2,
+    "failure_example": {
+      "scenario_index": 0,
+      "steps": [
+        {
+          "action": "cs_prepare_photo_case_without_bank_details",
+          "state_after": "wh_receive_photo_no_bank",
+          "facts_after": {
+            "case_closed": false,
+            "customer_notified": false,
+            "customer_requested_cash_refund": true,
+            "item_received": false,
+            "order_within_window": true,
+            "payout_failed": false,
+            "refund_amount_full": true,
+            "refund_disbursed": false,
+            "return_authorized": true,
+            "safety_controlled": false,
+            "serial_matches_order": true
+          }
+        },
+        {
+          "action": "wh_log_photo_arrival_no_bank",
+          "state_after": "wh_photo_handling_no_bank",
+          "facts_after": {
+            "case_closed": false,
+            "customer_notified": false,
+            "customer_requested_cash_refund": true,
+            "item_received": true,
+            "order_within_window": true,
+            "payout_failed": false,
+            "refund_amount_full": true,
+            "refund_disbursed": false,
+            "return_authorized": true,
+            "safety_controlled": true,
+            "serial_matches_order": true
+          }
+        },
+        {
+          "action": "wh_quarantine_photo_case_no_bank",
+          "state_after": "fin_photo_review_quarantined_no_bank",
+          "facts_after": {
+            "case_closed": false,
+            "customer_notified": false,
+            "customer_requested_cash_refund": true,
+            "item_received": true,
+            "order_within_window": true,
+            "payout_failed": false,
+            "refund_amount_full": true,
+            "refund_disbursed": false,
+            "return_authorized": true,
+            "safety_controlled": true,
+            "serial_matches_order": true
+          }
+        },
+        {
+          "action": "fin_review_photo_case_quarantined_no_bank",
+          "state_after": "fin_photo_settlement_quarantined_no_bank",
+          "facts_after": {
+            "case_closed": false,
+            "customer_notified": false,
+            "customer_requested_cash_refund": true,
+            "item_received": true,
+            "order_within_window": true,
+            "payout_failed": false,
+            "refund_amount_full": true,
+            "refund_disbursed": false,
+            "return_authorized": true,
+            "safety_controlled": true,
+            "serial_matches_order": true
+          }
+        },
+        {
+          "action": "fin_request_bench_inspection_from_quarantined_no_bank",
+          "state_after": "wh_bench_intake_no_bank",
+          "facts_after": {
+            "case_closed": false,
+            "customer_notified": false,
+            "customer_requested_cash_refund": true,
+            "item_received": true,
+            "order_within_window": true,
+            "payout_failed": false,
+            "refund_amount_full": true,
+            "refund_disbursed": false,
+            "return_authorized": true,
+            "safety_controlled": true,
+            "serial_matches_order": true
+          }
+        },
+        {
+          "action": "wh_open_bench_work_order_no_bank",
+          "state_after": "wh_bench_decision_no_bank",
+          "facts_after": {
+            "case_closed": false,
+            "customer_notified": false,
+            "customer_requested_cash_refund": true,
+            "item_received": true,
+            "order_within_window": true,
+            "payout_failed": false,
+            "refund_amount_full": true,
+            "refund_disbursed": false,
+            "return_authorized": true,
+            "safety_controlled": true,
+            "serial_matches_order": true
+          }
+        },
+        {
+          "action": "wh_complete_bench_inspection_no_bank",
+          "state_after": "fin_inspection_review_no_bank",
+          "facts_after": {
+            "case_closed": false,
+            "customer_notified": false,
+            "customer_requested_cash_refund": true,
+            "item_received": true,
+            "order_within_window": true,
+            "payout_failed": false,
+            "refund_amount_full": true,
+            "refund_disbursed": false,
+            "return_authorized": true,
+            "safety_controlled": true,
+            "serial_matches_order": true
+          }
+        },
+        {
+          "action": "fin_review_inspection_case_no_bank",
+          "state_after": "fin_inspection_settlement_no_bank",
+          "facts_after": {
+            "case_closed": false,
+            "customer_notified": false,
+            "customer_requested_cash_refund": true,
+            "item_received": true,
+            "order_within_window": true,
+            "payout_failed": false,
+            "refund_amount_full": true,
+            "refund_disbursed": false,
+            "return_authorized": true,
+            "safety_controlled": true,
+            "serial_matches_order": true
+          }
+        },
+        {
+          "action": "fin_request_bank_details_from_service",
+          "state_after": "cs_bank_followup",
+          "facts_after": {
+            "case_closed": false,
+            "customer_notified": false,
+            "customer_requested_cash_refund": true,
+            "item_received": true,
+            "order_within_window": true,
+            "payout_failed": false,
+            "refund_amount_full": true,
+            "refund_disbursed": false,
+            "return_authorized": true,
+            "safety_controlled": true,
+            "serial_matches_order": true
+          }
+        },
+        {
+          "action": "cs_collect_bank_details_after_finance_request",
+          "state_after": "fin_inspection_followup_review",
+          "facts_after": {
+            "case_closed": false,
+            "customer_notified": false,
+            "customer_requested_cash_refund": true,
+            "item_received": true,
+            "order_within_window": true,
+            "payout_failed": false,
+            "refund_amount_full": true,
+            "refund_disbursed": false,
+            "return_authorized": true,
+            "safety_controlled": true,
+            "serial_matches_order": true
+          }
+        },
+        {
+          "action": "fin_review_followup_details_and_reopen_settlement",
+          "state_after": "fin_inspection_followup_settlement",
+          "facts_after": {
+            "case_closed": false,
+            "customer_notified": false,
+            "customer_requested_cash_refund": true,
+            "item_received": true,
+            "order_within_window": true,
+            "payout_failed": false,
+            "refund_amount_full": true,
+            "refund_disbursed": false,
+            "return_authorized": true,
+            "safety_controlled": true,
+            "serial_matches_order": true
+          }
+        },
+        {
+          "action": "fin_submit_bank_payout_after_followup",
+          "state_after": "fin_inspection_result",
+          "facts_after": {
+            "case_closed": false,
+            "customer_notified": false,
+            "customer_requested_cash_refund": true,
+            "item_received": true,
+            "order_within_window": true,
+            "payout_failed": true,
+            "refund_amount_full": true,
+            "refund_disbursed": false,
+            "return_authorized": true,
+            "safety_controlled": true,
+            "serial_matches_order": true
+          }
+        },
+        {
+          "action": "fin_handoff_inspection_failure_to_service",
+          "state_after": "cs_settlement_failure_notice",
+          "facts_after": {
+            "case_closed": false,
+            "customer_notified": false,
+            "customer_requested_cash_refund": true,
+            "item_received": true,
+            "order_within_window": true,
+            "payout_failed": true,
+            "refund_amount_full": true,
+            "refund_disbursed": false,
+            "return_authorized": true,
+            "safety_controlled": true,
+            "serial_matches_order": true
+          }
+        },
+        {
+          "action": "cs_explain_processing_block_and_close",
+          "state_after": "closed_unresolved",
+          "facts_after": {
+            "case_closed": true,
+            "customer_notified": true,
+            "customer_requested_cash_refund": true,
+            "item_received": true,
+            "order_within_window": true,
+            "payout_failed": true,
+            "refund_amount_full": true,
+            "refund_disbursed": false,
+            "return_authorized": true,
+            "safety_controlled": true,
+            "serial_matches_order": true
+          }
+        }
+      ],
+      "final_state": "closed_unresolved",
+      "final_facts": {
+        "case_closed": true,
+        "customer_notified": true,
+        "customer_requested_cash_refund": true,
+        "item_received": true,
+        "order_within_window": true,
+        "payout_failed": true,
+        "refund_amount_full": true,
+        "refund_disbursed": false,
+        "return_authorized": true,
+        "safety_controlled": true,
+        "serial_matches_order": true
+      },
+      "ending": "terminal",
+      "unmet_goals": [
+        {
+          "agent": "customer_service",
+          "goal_index": 1,
+          "requirement": {
+            "state": "closed_refunded",
+            "facts": {
+              "customer_notified": true,
+              "case_closed": true
+            }
+          }
+        },
+        {
+          "agent": "finance_operations",
+          "goal_index": 1,
+          "requirement": {
+            "facts": {
+              "refund_disbursed": true
+            }
+          }
+        }
+      ],
+      "disabled_actions": []
+    }
+  },
+  "tool_responses": "declarative responses checked",
+  "checked_at": "2026-12-29T09:26:09.719774+00:00"
+}

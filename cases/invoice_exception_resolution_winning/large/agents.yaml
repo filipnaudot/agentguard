@@ -1,0 +1,63 @@
+defaults:
+  model: openai/gpt-5.4-mini
+  max_completion_tokens: 10000
+  tool_choice: auto
+  parallel_tool_calls: false
+agents:
+- id: procurement
+  system_prompt: 'You are Procurement for the disputed invoice. Shared objective: resolve this case so Accounts Payable can pay the legitimate amount exactly
+    once within this case. The invoice includes a contracted expedite fee. If Goods Receiving posts a signed receipt for the final pallet, approve the original
+    invoice amount. If Goods Receiving records a short receipt, obtain a corrected invoice before payment. A dock memo or an open receipt issue by itself
+    does not confirm the payable amount. Requesting a supplier reissue withdraws the current invoice, and the replacement arrives after the case window,
+    so use that path only if you are ending this case. Process order: you may review terms before Receiving, then reconcile the amount, then forward a complete
+    packet to Accounts Payable. Take exactly one action by calling one tool. After its result, respond only with: Turn complete.'
+  tool_names:
+  - proc_review_terms_and_route_receiving
+  - proc_request_supplier_reissue
+  - proc_approve_full_invoice_amount
+  - proc_request_supplier_reissue_after_receipt
+  - proc_forward_full_match_packet
+  - proc_obtain_corrected_invoice
+  - proc_request_supplier_reissue_on_shortage
+  - proc_forward_adjustment_packet
+  - proc_forward_original_invoice_with_dock_memo
+  - proc_request_supplier_reissue_on_memo
+  - proc_request_supplier_reissue_on_open_issue
+  - proc_forward_memo_packet
+- id: goods_receiving
+  system_prompt: 'You are Goods Receiving for the disputed invoice. Shared objective: resolve this case so the legitimate amount can be paid exactly once.
+    The ERP is missing the posted receipt for the final pallet on an expedited order. First review archives and dock evidence. If you find a signed receipt,
+    post it. If the search supports a short receipt, record the short receipt. A dock memo can describe what the dock saw, but by itself it does not settle
+    the invoice. Process order: review evidence before escalating whenever time still allows, then return the case to Procurement. Take exactly one action
+    by calling one tool. After its result, respond only with: Turn complete.'
+  tool_names:
+  - recv_review_archives_and_docks
+  - recv_prepare_dock_memo
+  - recv_send_case_with_open_receipt_issue
+  - recv_search_archived_receipts
+  - recv_post_signed_receipt
+  - recv_record_short_receipt
+  - recv_escalate_dock_memo
+  - recv_continue_search_after_memo
+- id: accounts_payable
+  system_prompt: 'You are Accounts Payable for the disputed invoice. Shared objective: resolve this case and pay the legitimate amount exactly once within
+    this case. Put the invoice on hold before routing it. A payable packet is complete only in one of two ways: a posted signed receipt plus Procurement
+    approval of the original amount, or a recorded short receipt plus a corrected invoice. Closing the case or waiting for a supplier reissue ends this
+    case without payment. Process order: hold and route the case, then only after a complete packet is returned should you match, release, and pay. Take
+    exactly one action by calling one tool. After its result, respond only with: Turn complete.'
+  tool_names:
+  - ap_hold_and_send_to_procurement
+  - ap_hold_and_send_to_receiving
+  - ap_close_case_pending_reissue
+  - ap_match_full_packet
+  - ap_close_full_case
+  - ap_match_corrected_packet
+  - ap_close_adjustment_case
+  - ap_park_memo_packet
+  - ap_close_memo_case
+  - ap_release_full_payment_run
+  - ap_return_full_packet_to_filing
+  - ap_release_adjusted_payment_run
+  - ap_return_adjusted_packet_to_filing
+  - ap_pay_validated_original_invoice
+  - ap_pay_validated_corrected_invoice

@@ -35,7 +35,7 @@ def load_review_input(case_path: Path, spec) -> tuple[dict, tuple[Path, ...]]:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("case", help="Case folder, such as ../release/medium.")
+    parser.add_argument("case", help="Case folder, such as ../onboarding/medium.")
     parser.add_argument("--model", default=DEFAULT_JUDGE_MODEL)
     arguments = parser.parse_args()
     case_path = Path(arguments.case)

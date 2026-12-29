@@ -9,14 +9,13 @@ from cases.pipeline import benchmark, results
 
 
 @pytest.fixture
-def execution(monkeypatch, tmp_path):
-    source_spec, source_agents = benchmark.CASE_PATHS["restoration/medium"]
+def execution(monkeypatch, tmp_path, uncertain_case):
     case_paths = {}
     for index in range(1, 5):
         case_name = f"case_{index}/small"
         directory = tmp_path / case_name
         directory.mkdir(parents=True)
-        for source in (source_spec, source_agents):
+        for source in uncertain_case.iterdir():
             (directory / source.name).write_text(source.read_text())
         case_paths[case_name] = directory / "spec.yaml", directory / "agents.yaml"
     state = SimpleNamespace(calls=[], completed=[], prepared=[], crash_after=None)

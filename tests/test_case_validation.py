@@ -228,9 +228,9 @@ def test_binding_failures_are_reported_and_do_not_leave_old_passes(winning_spec,
 
 
 def test_python_cases_expose_the_response_coverage_limitation():
-    folder = Path(__file__).resolve().parents[1] / "cases/release/medium"
+    folder = Path(__file__).resolve().parents[1] / "cases/onboarding/medium"
     spec, response_check = validate.load_case(folder)
-    assert spec.process.id == "orders_api_production_release"
+    assert spec.process.id == "urgent_vendor_onboarding_medium"
     assert response_check == "Python response coverage requires execution tests"
 
 

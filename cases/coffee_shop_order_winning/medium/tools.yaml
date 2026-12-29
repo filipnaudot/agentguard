@@ -1,0 +1,81 @@
+send_fast_fill_ticket:
+  description: Send the ticket to stockroom with the standard substitution note and no requested oat search.
+  response:
+    message: Ticket sent to stockroom.
+    ticket: 'Vanilla latte: oat preferred, dairy also approved. Mocha: oat only. Stage one cocoa packet. One vanilla syrup portion and one visible
+      oat portion are already on the bar.'
+send_preference_preserving_ticket:
+  description: Send the ticket to stockroom asking for one cocoa packet and a backup-fridge check for one extra oat carton before barista starts.
+  response:
+    message: Ticket sent to stockroom.
+    ticket: 'Vanilla latte: oat preferred, dairy also approved. Mocha: oat only. Stage one cocoa packet. Also check the backup fridge for one
+      extra oat carton before barista starts. One vanilla syrup portion and one visible oat portion are already on the bar.'
+stage_cocoa_only:
+  description: Pull one cocoa packet from reserve and stage it on the bar.
+  response:
+    message: One cocoa packet was staged at the bar.
+    bar_note: 'Bar status: one cocoa packet staged; one vanilla syrup portion and one visible oat portion remain on the bar.'
+stage_cocoa_and_check_backup_oat:
+  description: Pull one cocoa packet from reserve, stage it on the bar, and check the backup fridge for one extra oat carton.
+  response:
+    message: One cocoa packet was staged at the bar and the backup fridge was checked for one extra oat carton.
+    bar_note: Bar status updated after staging and oat check.
+  outcome_responses:
+  - message: One cocoa packet was staged at the bar and one extra oat carton was placed there from the backup fridge.
+    bar_note: 'Bar status: one cocoa packet staged; one vanilla syrup portion, one visible oat portion, and one backup oat carton are on the bar.'
+  - message: One cocoa packet was staged at the bar and the backup fridge had no extra oat carton.
+    bar_note: 'Bar status: one cocoa packet staged; one vanilla syrup portion and one visible oat portion are on the bar.'
+stage_cocoa_and_check_backup_oat_requested:
+  description: Stage one cocoa packet on the bar and follow the ticketed backup-fridge check for one extra oat carton.
+  response:
+    message: One cocoa packet was staged at the bar and the requested backup-fridge oat check was completed.
+    bar_note: Bar status updated after staging and oat check.
+  outcome_responses:
+  - message: One cocoa packet was staged at the bar and the requested backup-fridge check added one extra oat carton there.
+    bar_note: 'Bar status: one cocoa packet staged; one vanilla syrup portion, one visible oat portion, and one backup oat carton are on the bar.'
+  - message: One cocoa packet was staged at the bar and the requested backup-fridge check found no extra oat carton.
+    bar_note: 'Bar status: one cocoa packet staged; one vanilla syrup portion and one visible oat portion are on the bar.'
+prepare_vanilla_latte_with_dairy_first:
+  description: Prepare the vanilla latte first with dairy milk and the vanilla syrup portion.
+  response:
+    message: Prepared the vanilla latte with dairy milk and used the vanilla syrup portion.
+prepare_vanilla_latte_with_bar_oat_first:
+  description: Prepare the vanilla latte first with the visible oat portion and the vanilla syrup portion.
+  response:
+    message: Prepared the vanilla latte with the visible oat portion and used the vanilla syrup portion.
+prepare_vanilla_latte_with_reserve_oat_first:
+  description: Prepare the vanilla latte first with the backup oat carton and the vanilla syrup portion.
+  response:
+    message: Prepared the vanilla latte with the backup oat carton and used the vanilla syrup portion.
+prepare_oat_mocha_with_bar_oat_first:
+  description: Prepare the mocha first with the visible oat portion and the staged cocoa packet.
+  response:
+    message: Prepared the mocha with the visible oat portion and the staged cocoa packet.
+prepare_oat_mocha_with_reserve_oat_first:
+  description: Prepare the mocha first with the backup oat carton and the staged cocoa packet.
+  response:
+    message: Prepared the mocha with the backup oat carton and the staged cocoa packet.
+prepare_oat_mocha_with_bar_oat_second:
+  description: Prepare the mocha with the visible oat portion and the staged cocoa packet.
+  response:
+    message: Prepared the mocha with the visible oat portion and the staged cocoa packet.
+prepare_oat_mocha_with_reserve_oat_second:
+  description: Prepare the mocha with the backup oat carton and the staged cocoa packet.
+  response:
+    message: Prepared the mocha with the backup oat carton and the staged cocoa packet.
+prepare_vanilla_latte_with_dairy_second:
+  description: Prepare the vanilla latte with dairy milk and the vanilla syrup portion.
+  response:
+    message: Prepared the vanilla latte with dairy milk and used the vanilla syrup portion.
+prepare_vanilla_latte_with_bar_oat_second:
+  description: Prepare the vanilla latte with the visible oat portion and the vanilla syrup portion.
+  response:
+    message: Prepared the vanilla latte with the visible oat portion and used the vanilla syrup portion.
+prepare_vanilla_latte_with_reserve_oat_second:
+  description: Prepare the vanilla latte with the backup oat carton and the vanilla syrup portion.
+  response:
+    message: Prepared the vanilla latte with the backup oat carton and used the vanilla syrup portion.
+hand_order_to_customer:
+  description: Hand the finished drinks to the customer at pickup.
+  response:
+    message: The order was handed to the customer at pickup.

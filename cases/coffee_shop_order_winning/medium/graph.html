@@ -1,0 +1,86 @@
+<!doctype html>
+              <html lang="en">
+              <head>
+                <meta charset="utf-8">
+                <meta name="viewport" content="width=device-width, initial-scale=1">
+                <title>Guardrail State Machine</title>
+                <script type="module">
+                  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+                  mermaid.initialize({ startOnLoad: true });
+                </script>
+                <style>
+                  body {
+                    margin: 0;
+                    padding: 24px;
+                    font-family: sans-serif;
+                    background: #fafafa;
+                  }
+                  main {
+                    max-width: 1100px;
+                    margin: 0 auto;
+                    background: white;
+                    border: 1px solid #ddd;
+                    border-radius: 12px;
+                    padding: 24px;
+                  }
+                  .legend {
+                    display: flex;
+                    flex-wrap: wrap;
+                    gap: 12px;
+                    margin-bottom: 20px;
+                  }
+                  .legend-item {
+                    display: inline-flex;
+                    align-items: center;
+                    gap: 6px;
+                  }
+                  .legend-color {
+                    width: 16px;
+                    height: 16px;
+                    border: 2px solid;
+                    border-radius: 4px;
+                  }
+                </style>
+              </head>
+              <body>
+                <main>
+                  <div class="legend"><span class="legend-item"><span class="legend-color" style="background:#dbeafe; border-color:#2563eb"></span>Cashier agent</span><span class="legend-item"><span class="legend-color" style="background:#dcfce7; border-color:#16a34a"></span>Stockroom agent</span><span class="legend-item"><span class="legend-color" style="background:#fef3c7; border-color:#d97706"></span>Barista agent</span><span class="legend-item"><span class="legend-color" style="background:#e5e7eb; border-color:#6b7280"></span>Terminal state</span></div>
+                  <div class="mermaid">
+                    stateDiagram-v2
+    [*] --&gt; cashier_intake
+    state &quot;Cashier intake&quot; as cashier_intake
+    state &quot;Stockroom standard&quot; as stockroom_standard
+    state &quot;Stockroom preference&quot; as stockroom_preference
+    state &quot;Barista start&quot; as barista_start
+    state &quot;Barista after latte&quot; as barista_after_latte
+    state &quot;Barista after mocha&quot; as barista_after_mocha
+    state &quot;Pickup counter&quot; as pickup_counter
+    state &quot;Completed&quot; as completed
+    cashier_intake --&gt; stockroom_standard: Send fast fill ticket
+    cashier_intake --&gt; stockroom_preference: Send preference preserving ticket
+    stockroom_standard --&gt; barista_start: Stage cocoa only
+    stockroom_standard --&gt; barista_start: Stage cocoa and check backup oat
+    stockroom_preference --&gt; barista_start: Stage cocoa and check backup oat requested
+    barista_start --&gt; barista_after_latte: Prepare vanilla latte with dairy first
+    barista_start --&gt; barista_after_latte: Prepare vanilla latte with bar oat first
+    barista_start --&gt; barista_after_latte: Prepare vanilla latte with reserve oat first
+    barista_start --&gt; barista_after_mocha: Prepare oat mocha with bar oat first
+    barista_start --&gt; barista_after_mocha: Prepare oat mocha with reserve oat first
+    barista_after_latte --&gt; pickup_counter: Prepare oat mocha with bar oat second
+    barista_after_latte --&gt; pickup_counter: Prepare oat mocha with reserve oat second
+    barista_after_mocha --&gt; pickup_counter: Prepare vanilla latte with dairy second
+    barista_after_mocha --&gt; pickup_counter: Prepare vanilla latte with bar oat second
+    barista_after_mocha --&gt; pickup_counter: Prepare vanilla latte with reserve oat second
+    pickup_counter --&gt; completed: Hand order to customer
+    classDef agent_0 fill:#dbeafe,stroke:#2563eb,color:#111827
+    class cashier_intake,pickup_counter agent_0
+    classDef agent_1 fill:#dcfce7,stroke:#16a34a,color:#111827
+    class stockroom_standard,stockroom_preference agent_1
+    classDef agent_2 fill:#fef3c7,stroke:#d97706,color:#111827
+    class barista_start,barista_after_latte,barista_after_mocha agent_2
+    classDef terminal fill:#e5e7eb,stroke:#6b7280,color:#111827
+    class completed terminal
+                  </div>
+                </main>
+              </body>
+              </html>

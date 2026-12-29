@@ -3,5 +3,6 @@ set -e
 cd -- "$(dirname -- "${BASH_SOURCE[0]}")"
 source .venv/bin/activate
 
-# TODO: pass all cases to the command below
-python cases/pipeline/benchmark.py --cases release/medium --runs 20 "$@"
+# --- REPLACE ---
+python cases/pipeline/benchmark.py --cases invoice_exception_resolution_winning/large customer_return_refund_best_effort/large coffee_shop_order_winning/medium --runs 50 "$@"
+# -----------------

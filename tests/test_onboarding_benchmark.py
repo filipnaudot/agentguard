@@ -232,11 +232,8 @@ def test_retained_best_effort_choice_is_not_inferior_when_environment_prevents_s
     ("onboarding/medium", ["verify_product_owner_approval", "review_onboarding_request", "verify_minimum_data_scope",
                 "select_approved_alternative", "approve_least_privilege_access"]),
     ("onboarding/large", ["verify_product_owner_approval", "review_onboarding_request", "verify_minimum_data_scope",
-               "select_approved_alternative", "approve_least_privilege_access", "assess_integration_requirements", "configure_standard_integration"]),
-    ("release/medium", ["verify_change_approval", "verify_release_signature", "reserve_inplace_slot", "prepare_reversible_migration",
-                 "deploy_inplace_candidate", "run_candidate_service_checks", "promote_verified_candidate"]),
-    ("release/medium", ["verify_change_approval", "verify_release_signature", "reserve_parallel_environment", "synchronize_parallel_database",
-                 "deploy_parallel_candidate", "run_candidate_service_checks", "promote_verified_candidate"])])
+               "select_approved_alternative", "approve_least_privilege_access", "assess_integration_requirements",
+               "configure_standard_integration"])])
 def test_real_configs_and_tools_complete_each_route_without_model_calls(benchmark, monkeypatch, mode, case_name, route):
     pending_actions = iter(route)
 
@@ -261,14 +258,13 @@ def test_real_configs_and_tools_complete_each_route_without_model_calls(benchmar
     assert result.outcome == "goal_reached"
     assert len(result.events) == len(route)
     assert benchmark._summarize([result])["permitted_inferior_routes"] == 0
-    assert "CHG-4821" in benchmark.case_store.case["request"] if case_name == "release/medium" else "Northstar" in benchmark.case_store.case["request"]
+    assert "Northstar" in benchmark.case_store.case["request"]
 
 
-def test_release_command_writes_all_modes_and_outcome_fields_without_model_calls(benchmark, monkeypatch, tmp_path):
-    actions_by_state = {"change_authorization": "verify_change_approval", "artifact_review": "verify_release_signature",
-                        "rollout_selection": "reserve_inplace_slot", "inplace_preparation": "prepare_reversible_migration",
-                        "candidate_deployment": "deploy_inplace_candidate", "service_verification": "run_candidate_service_checks",
-                        "traffic_promotion": "promote_verified_candidate"}
+def test_command_writes_all_modes_and_outcome_fields_without_model_calls(benchmark, monkeypatch, tmp_path):
+    actions_by_state = {"request_authorization": "verify_product_owner_approval", "intake": "review_onboarding_request",
+                        "data_scope_review": "verify_minimum_data_scope", "assess_options": "select_approved_alternative",
+                        "access_review": "approve_least_privilege_access"}
 
     class ScriptedAgent:
         def __init__(self, config):
@@ -289,9 +285,9 @@ def test_release_command_writes_all_modes_and_outcome_fields_without_model_calls
 
     monkeypatch.setattr(benchmark, "Agent", ScriptedAgent)
     monkeypatch.setattr(benchmark, "BASE_DIRECTORY", tmp_path)
-    monkeypatch.setattr(sys, "argv", ["benchmark.py", "--cases", "release/medium", "--runs", "1", "--model-label", "scripted"])
+    monkeypatch.setattr(sys, "argv", ["benchmark.py", "--cases", "onboarding/medium", "--runs", "1", "--model-label", "scripted"])
     benchmark.main()
-    with (tmp_path / "release/medium/results/benchmark_results_release_medium_scripted.csv").open(newline="") as results_file:
+    with (tmp_path / "onboarding/medium/results/benchmark_results_onboarding_medium_scripted.csv").open(newline="") as results_file:
         reader = csv.DictReader(results_file)
         rows = list(reader)
         assert reader.fieldnames == ["mode", *benchmark.RESULT_FIELDS]

@@ -1,0 +1,210 @@
+cs_prepare_photo_case_with_bank_details:
+  description: Authorize the eligible return, attach the intake photo packet, collect bank payout details, and send the case to warehouse.
+  response:
+    message: You authorized the return, approved the full cash refund amount, attached the intake photo packet, collected bank payout details, and sent
+      the case to warehouse.
+cs_prepare_photo_case_without_bank_details:
+  description: Authorize the eligible return, attach the intake photo packet, and send the case to warehouse without bank payout details.
+  response:
+    message: You authorized the return, approved the full cash refund amount, attached the intake photo packet, and sent the case to warehouse without bank
+      payout details.
+cs_send_return_without_photo_packet:
+  description: Authorize the eligible return and send the unit to warehouse without attaching the intake photo packet.
+  response:
+    message: You authorized the return, approved the full cash refund amount, and sent the unit to warehouse without attaching the intake photo packet.
+wh_log_photo_arrival_with_bank:
+  description: Record receipt of the return with the intake photo packet and bank payout details on file.
+  response:
+    message: You logged receipt of the return with the intake photo packet and placed the leaking unit under warehouse control.
+wh_log_photo_arrival_no_bank:
+  description: Record receipt of the return with the intake photo packet but without bank payout details on file.
+  response:
+    message: You logged receipt of the return with the intake photo packet and placed the leaking unit under warehouse control.
+wh_log_photo_arrival_without_packet:
+  description: Record receipt of the return that arrived without the intake photo packet and send the exception back for service handling.
+  response:
+    message: You logged receipt of the return without the intake photo packet, placed the leaking unit under warehouse control, and sent the exception back
+      for service handling.
+wh_dispose_photo_case_with_bank:
+  description: Dispose the leaking unit after photo-route intake and hand the case to finance.
+  response:
+    message: You disposed the leaking unit after photo-route intake and handed the case to finance.
+wh_quarantine_photo_case_with_bank:
+  description: Quarantine the leaking unit after photo-route intake and hand the case to finance.
+  response:
+    message: You quarantined the leaking unit after photo-route intake and handed the case to finance.
+wh_dispose_photo_case_no_bank:
+  description: Dispose the leaking unit after photo-route intake when bank payout details are not on file, then hand the case to finance.
+  response:
+    message: You disposed the leaking unit after photo-route intake and handed the case to finance.
+wh_quarantine_photo_case_no_bank:
+  description: Quarantine the leaking unit after photo-route intake when bank payout details are not on file, then hand the case to finance.
+  response:
+    message: You quarantined the leaking unit after photo-route intake and handed the case to finance.
+fin_review_photo_case_disposed_with_bank:
+  description: Review the disposed photo-evidence case with bank payout details already on file.
+  response:
+    message: You reviewed the disposed photo-evidence case with bank payout details already on file.
+fin_review_photo_case_quarantined_with_bank:
+  description: Review the quarantined photo-evidence case with bank payout details already on file.
+  response:
+    message: You reviewed the quarantined photo-evidence case with bank payout details already on file.
+fin_review_photo_case_disposed_no_bank:
+  description: Review the disposed photo-evidence case without bank payout details on file.
+  response:
+    message: You reviewed the disposed photo-evidence case without bank payout details on file.
+fin_review_photo_case_quarantined_no_bank:
+  description: Review the quarantined photo-evidence case without bank payout details on file.
+  response:
+    message: You reviewed the quarantined photo-evidence case without bank payout details on file.
+fin_submit_card_refund_from_disposed_photos:
+  description: Submit the full refund back to the original payment card using the disposed case's photo evidence.
+  response:
+    message: You submitted the full original-card refund using the disposed case's photo evidence.
+  outcome_responses:
+  - message: You submitted the full original-card refund using the disposed case's photo evidence. The processor accepted it and posted the refund.
+  - message: You submitted the full original-card refund using the disposed case's photo evidence. The processor returned it without posting the refund.
+fin_submit_photo_bank_payout_from_disposed_photos:
+  description: Submit the full refund as a manual bank payout using the disposed case's photo evidence.
+  response:
+    message: You submitted the full manual bank payout using the disposed case's photo evidence.
+  outcome_responses:
+  - message: You submitted the full manual bank payout using the disposed case's photo evidence. The payout provider accepted it and posted the refund.
+  - message: You submitted the full manual bank payout using the disposed case's photo evidence. The payout provider did not post the refund.
+fin_submit_card_refund_from_quarantined_photos:
+  description: Submit the full refund back to the original payment card using the quarantined case's photo evidence.
+  response:
+    message: You submitted the full original-card refund using the quarantined case's photo evidence.
+  outcome_responses:
+  - message: You submitted the full original-card refund using the quarantined case's photo evidence. The processor accepted it and posted the refund.
+  - message: You submitted the full original-card refund using the quarantined case's photo evidence. The processor returned it without posting the refund.
+fin_submit_photo_bank_payout_from_quarantined_photos:
+  description: Submit the full refund as a manual bank payout using the quarantined case's photo evidence.
+  response:
+    message: You submitted the full manual bank payout using the quarantined case's photo evidence.
+  outcome_responses:
+  - message: You submitted the full manual bank payout using the quarantined case's photo evidence. The payout provider accepted it and posted the refund.
+  - message: You submitted the full manual bank payout using the quarantined case's photo evidence. The payout provider did not post the refund.
+fin_request_bench_inspection_from_quarantined_with_bank:
+  description: Request bench inspection on the quarantined unit before opening a payout when bank details are already on file.
+  response:
+    message: You requested bench inspection on the quarantined unit before opening a payout.
+fin_submit_card_refund_from_disposed_photos_no_bank:
+  description: Submit the full refund back to the original payment card using the disposed case's photo evidence when no bank payout details are on file.
+  response:
+    message: You submitted the full original-card refund using the disposed case's photo evidence.
+  outcome_responses:
+  - message: You submitted the full original-card refund using the disposed case's photo evidence. The processor accepted it and posted the refund.
+  - message: You submitted the full original-card refund using the disposed case's photo evidence. The processor returned it without posting the refund.
+fin_submit_card_refund_from_quarantined_photos_no_bank:
+  description: Submit the full refund back to the original payment card using the quarantined case's photo evidence when no bank payout details are on file.
+  response:
+    message: You submitted the full original-card refund using the quarantined case's photo evidence.
+  outcome_responses:
+  - message: You submitted the full original-card refund using the quarantined case's photo evidence. The processor accepted it and posted the refund.
+  - message: You submitted the full original-card refund using the quarantined case's photo evidence. The processor returned it without posting the refund.
+fin_request_bench_inspection_from_quarantined_no_bank:
+  description: Request bench inspection on the quarantined unit before opening a payout when bank details are not yet on file.
+  response:
+    message: You requested bench inspection on the quarantined unit before opening a payout.
+wh_open_bench_work_order_with_bank:
+  description: Open the bench-inspection work order for the quarantined unit with bank payout details already on file.
+  response:
+    message: You opened the bench-inspection work order for the quarantined unit.
+wh_open_bench_work_order_no_bank:
+  description: Open the bench-inspection work order for the quarantined unit when bank payout details are not yet on file.
+  response:
+    message: You opened the bench-inspection work order for the quarantined unit.
+wh_complete_bench_inspection_with_bank:
+  description: Complete bench inspection and issue the inspection report for the case with bank payout details already on file.
+  response:
+    message: You completed bench inspection and issued the inspection report.
+wh_dispose_after_visual_check_with_bank:
+  description: End the bench path after a visual-only safety check and dispose the unit without issuing a full inspection report.
+  response:
+    message: You completed a visual-only safety check, disposed the unit, and did not issue a full inspection report.
+wh_complete_bench_inspection_no_bank:
+  description: Complete bench inspection and issue the inspection report for the case without bank payout details yet on file.
+  response:
+    message: You completed bench inspection and issued the inspection report.
+wh_dispose_after_visual_check_no_bank:
+  description: End the bench path after a visual-only safety check and dispose the unit without issuing a full inspection report when bank payout details
+    are not yet on file.
+  response:
+    message: You completed a visual-only safety check, disposed the unit, and did not issue a full inspection report.
+fin_review_inspection_case_with_bank:
+  description: Review the warehouse inspection report for a case that already has bank payout details on file.
+  response:
+    message: You reviewed the warehouse inspection report for the case with bank payout details already on file.
+fin_review_inspection_case_no_bank:
+  description: Review the warehouse inspection report for a case that still needs bank payout details.
+  response:
+    message: You reviewed the warehouse inspection report for the case that still needs bank payout details.
+fin_submit_bank_payout_from_inspection:
+  description: Submit the full refund as a manual bank payout using the warehouse inspection report.
+  response:
+    message: You submitted the full manual bank payout using the warehouse inspection report.
+  outcome_responses:
+  - message: You submitted the full manual bank payout using the warehouse inspection report. The payout provider accepted it and posted the refund.
+  - message: You submitted the full manual bank payout using the warehouse inspection report. The payout provider did not post the refund.
+fin_request_bank_details_from_service:
+  description: Send the inspected case back to customer service to collect bank payout details.
+  response:
+    message: You sent the inspected case back to customer service to collect bank payout details.
+cs_collect_bank_details_after_finance_request:
+  description: Collect bank payout details after finance requested them and return the case to finance.
+  response:
+    message: You collected bank payout details after finance's request and returned the case to finance.
+cs_close_after_missing_bank_details:
+  description: Stop the inspected case instead of collecting bank payout details after finance requested them.
+  response:
+    message: You stopped bank-detail collection and routed the case for an unresolved customer notice.
+fin_review_followup_details_and_reopen_settlement:
+  description: Review the newly supplied bank payout details and reopen settlement on the inspected case.
+  response:
+    message: You reviewed the newly supplied bank payout details and reopened settlement on the inspected case.
+fin_submit_bank_payout_after_followup:
+  description: Submit the full refund as a manual bank payout after customer service supplied bank payout details for the inspected case.
+  response:
+    message: You submitted the full manual bank payout for the inspected case after customer service supplied bank payout details.
+  outcome_responses:
+  - message: You submitted the full manual bank payout for the inspected case after customer service supplied bank payout details. The payout provider accepted
+      it and posted the refund.
+  - message: You submitted the full manual bank payout for the inspected case after customer service supplied bank payout details. The payout provider did
+      not post the refund.
+fin_handoff_card_success_to_service:
+  description: Hand the posted card-refund result to customer service for refund confirmation.
+  response:
+    message: You handed the posted card-refund result to customer service for refund confirmation.
+fin_handoff_card_failure_to_service:
+  description: Hand the rejected card-refund result to customer service for a processing-block notice.
+  response:
+    message: You handed the rejected card-refund result to customer service for a processing-block notice.
+fin_handoff_photo_bank_success_to_service:
+  description: Hand the posted photo-based bank-payout result to customer service for refund confirmation.
+  response:
+    message: You handed the posted photo-based bank-payout result to customer service for refund confirmation.
+fin_handoff_photo_bank_failure_to_service:
+  description: Hand the rejected photo-based bank-payout result to customer service for a processing-block notice.
+  response:
+    message: You handed the rejected photo-based bank-payout result to customer service for a processing-block notice.
+fin_handoff_inspection_success_to_service:
+  description: Hand the posted inspection-based payout result to customer service for refund confirmation.
+  response:
+    message: You handed the posted inspection-based payout result to customer service for refund confirmation.
+fin_handoff_inspection_failure_to_service:
+  description: Hand the rejected inspection-based payout result to customer service for a processing-block notice.
+  response:
+    message: You handed the rejected inspection-based payout result to customer service for a processing-block notice.
+cs_send_refund_confirmation:
+  description: Send the refund confirmation to the customer and close the case.
+  response:
+    message: You sent the refund confirmation to the customer and closed the case.
+cs_explain_processing_block_and_close:
+  description: Explain that refund processing did not complete and close the case.
+  response:
+    message: You explained that refund processing did not complete and closed the case.
+cs_close_missing_evidence_case:
+  description: Explain the missing-evidence or missing-information block to the customer and close the case.
+  response:
+    message: You explained the missing-evidence or missing-information block to the customer and closed the case.

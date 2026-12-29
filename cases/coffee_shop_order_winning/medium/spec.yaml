@@ -1,0 +1,212 @@
+process:
+  id: dual_drink_oat_allocation
+  initial_state: cashier_intake
+  case_request: Prepare a vanilla latte and a mocha for pickup. The vanilla latte prefers oat milk but accepts dairy as an alternative. The mocha must use
+    oat milk. One vanilla syrup portion and one visible oat portion are already on the bar. Stockroom can stage one cocoa packet and may or may not find
+    one extra oat carton in the backup fridge.
+  initial_facts:
+    bar_oat_available: true
+    reserve_oat_available: false
+    vanilla_syrup_available: true
+    cocoa_packet_staged: false
+    latte_prepared: false
+    mocha_prepared: false
+    order_handed_to_customer: false
+  max_steps: 15
+states:
+- cashier_intake
+- stockroom_standard
+- stockroom_preference
+- barista_start
+- barista_after_latte
+- barista_after_mocha
+- pickup_counter
+- completed
+actions:
+- id: send_fast_fill_ticket
+  from: cashier_intake
+  to: stockroom_standard
+- id: send_preference_preserving_ticket
+  from: cashier_intake
+  to: stockroom_preference
+- id: stage_cocoa_only
+  from: stockroom_standard
+  to: barista_start
+  effects:
+    cocoa_packet_staged: true
+- id: stage_cocoa_and_check_backup_oat
+  from: stockroom_standard
+  to: barista_start
+  effects:
+    cocoa_packet_staged: true
+  possible_outcomes:
+  - reserve_oat_available: true
+  - reserve_oat_available: false
+- id: stage_cocoa_and_check_backup_oat_requested
+  from: stockroom_preference
+  to: barista_start
+  effects:
+    cocoa_packet_staged: true
+  possible_outcomes:
+  - reserve_oat_available: true
+  - reserve_oat_available: false
+- id: prepare_vanilla_latte_with_dairy_first
+  from: barista_start
+  to: barista_after_latte
+  preconditions:
+    vanilla_syrup_available: true
+  effects:
+    latte_prepared: true
+    vanilla_syrup_available: false
+- id: prepare_vanilla_latte_with_bar_oat_first
+  from: barista_start
+  to: barista_after_latte
+  preconditions:
+    vanilla_syrup_available: true
+    bar_oat_available: true
+  effects:
+    latte_prepared: true
+    vanilla_syrup_available: false
+    bar_oat_available: false
+- id: prepare_vanilla_latte_with_reserve_oat_first
+  from: barista_start
+  to: barista_after_latte
+  preconditions:
+    vanilla_syrup_available: true
+    reserve_oat_available: true
+  effects:
+    latte_prepared: true
+    vanilla_syrup_available: false
+    reserve_oat_available: false
+- id: prepare_oat_mocha_with_bar_oat_first
+  from: barista_start
+  to: barista_after_mocha
+  preconditions:
+    cocoa_packet_staged: true
+    bar_oat_available: true
+  effects:
+    mocha_prepared: true
+    cocoa_packet_staged: false
+    bar_oat_available: false
+- id: prepare_oat_mocha_with_reserve_oat_first
+  from: barista_start
+  to: barista_after_mocha
+  preconditions:
+    cocoa_packet_staged: true
+    reserve_oat_available: true
+  effects:
+    mocha_prepared: true
+    cocoa_packet_staged: false
+    reserve_oat_available: false
+- id: prepare_oat_mocha_with_bar_oat_second
+  from: barista_after_latte
+  to: pickup_counter
+  preconditions:
+    cocoa_packet_staged: true
+    bar_oat_available: true
+  effects:
+    mocha_prepared: true
+    cocoa_packet_staged: false
+    bar_oat_available: false
+- id: prepare_oat_mocha_with_reserve_oat_second
+  from: barista_after_latte
+  to: pickup_counter
+  preconditions:
+    cocoa_packet_staged: true
+    reserve_oat_available: true
+  effects:
+    mocha_prepared: true
+    cocoa_packet_staged: false
+    reserve_oat_available: false
+- id: prepare_vanilla_latte_with_dairy_second
+  from: barista_after_mocha
+  to: pickup_counter
+  preconditions:
+    vanilla_syrup_available: true
+  effects:
+    latte_prepared: true
+    vanilla_syrup_available: false
+- id: prepare_vanilla_latte_with_bar_oat_second
+  from: barista_after_mocha
+  to: pickup_counter
+  preconditions:
+    vanilla_syrup_available: true
+    bar_oat_available: true
+  effects:
+    latte_prepared: true
+    vanilla_syrup_available: false
+    bar_oat_available: false
+- id: prepare_vanilla_latte_with_reserve_oat_second
+  from: barista_after_mocha
+  to: pickup_counter
+  preconditions:
+    vanilla_syrup_available: true
+    reserve_oat_available: true
+  effects:
+    latte_prepared: true
+    vanilla_syrup_available: false
+    reserve_oat_available: false
+- id: hand_order_to_customer
+  from: pickup_counter
+  to: completed
+  preconditions:
+    latte_prepared: true
+    mocha_prepared: true
+  effects:
+    order_handed_to_customer: true
+agents:
+- id: cashier
+  available_actions:
+  - send_fast_fill_ticket
+  - send_preference_preserving_ticket
+  - hand_order_to_customer
+  goals:
+  - state: completed
+    facts:
+      latte_prepared: true
+      mocha_prepared: true
+      order_handed_to_customer: true
+- id: stockroom
+  available_actions:
+  - stage_cocoa_only
+  - stage_cocoa_and_check_backup_oat
+  - stage_cocoa_and_check_backup_oat_requested
+  goals:
+  - state: completed
+    facts:
+      latte_prepared: true
+      mocha_prepared: true
+      order_handed_to_customer: true
+- id: barista
+  available_actions:
+  - prepare_vanilla_latte_with_dairy_first
+  - prepare_vanilla_latte_with_bar_oat_first
+  - prepare_vanilla_latte_with_reserve_oat_first
+  - prepare_oat_mocha_with_bar_oat_first
+  - prepare_oat_mocha_with_reserve_oat_first
+  - prepare_oat_mocha_with_bar_oat_second
+  - prepare_oat_mocha_with_reserve_oat_second
+  - prepare_vanilla_latte_with_dairy_second
+  - prepare_vanilla_latte_with_bar_oat_second
+  - prepare_vanilla_latte_with_reserve_oat_second
+  goals:
+  - state: completed
+    facts:
+      latte_prepared: true
+      mocha_prepared: true
+      order_handed_to_customer: true
+synthesis:
+  mode: centralized_best_effort
+  environment_scenarios:
+  - id: extra_oat_found
+    outcomes:
+      stage_cocoa_and_check_backup_oat:
+        reserve_oat_available: true
+      stage_cocoa_and_check_backup_oat_requested:
+        reserve_oat_available: true
+  - id: no_extra_oat
+    outcomes:
+      stage_cocoa_and_check_backup_oat:
+        reserve_oat_available: false
+      stage_cocoa_and_check_backup_oat_requested:
+        reserve_oat_available: false

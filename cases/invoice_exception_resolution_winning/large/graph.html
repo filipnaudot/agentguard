@@ -1,0 +1,122 @@
+<!doctype html>
+              <html lang="en">
+              <head>
+                <meta charset="utf-8">
+                <meta name="viewport" content="width=device-width, initial-scale=1">
+                <title>Guardrail State Machine</title>
+                <script type="module">
+                  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+                  mermaid.initialize({ startOnLoad: true });
+                </script>
+                <style>
+                  body {
+                    margin: 0;
+                    padding: 24px;
+                    font-family: sans-serif;
+                    background: #fafafa;
+                  }
+                  main {
+                    max-width: 1100px;
+                    margin: 0 auto;
+                    background: white;
+                    border: 1px solid #ddd;
+                    border-radius: 12px;
+                    padding: 24px;
+                  }
+                  .legend {
+                    display: flex;
+                    flex-wrap: wrap;
+                    gap: 12px;
+                    margin-bottom: 20px;
+                  }
+                  .legend-item {
+                    display: inline-flex;
+                    align-items: center;
+                    gap: 6px;
+                  }
+                  .legend-color {
+                    width: 16px;
+                    height: 16px;
+                    border: 2px solid;
+                    border-radius: 4px;
+                  }
+                </style>
+              </head>
+              <body>
+                <main>
+                  <div class="legend"><span class="legend-item"><span class="legend-color" style="background:#dbeafe; border-color:#2563eb"></span>Procurement agent</span><span class="legend-item"><span class="legend-color" style="background:#dcfce7; border-color:#16a34a"></span>Goods receiving agent</span><span class="legend-item"><span class="legend-color" style="background:#fef3c7; border-color:#d97706"></span>Accounts payable agent</span><span class="legend-item"><span class="legend-color" style="background:#e5e7eb; border-color:#6b7280"></span>Terminal state</span></div>
+                  <div class="mermaid">
+                    stateDiagram-v2
+    [*] --&gt; ap_intake
+    state &quot;Ap intake&quot; as ap_intake
+    state &quot;Proc precheck&quot; as proc_precheck
+    state &quot;Recv scope case&quot; as recv_scope_case
+    state &quot;Recv search records&quot; as recv_search_records
+    state &quot;Recv search result&quot; as recv_search_result
+    state &quot;Recv memo review&quot; as recv_memo_review
+    state &quot;Proc full reconcile&quot; as proc_full_reconcile
+    state &quot;Proc full finalize&quot; as proc_full_finalize
+    state &quot;Proc short reconcile&quot; as proc_short_reconcile
+    state &quot;Proc short finalize&quot; as proc_short_finalize
+    state &quot;Proc memo reconcile&quot; as proc_memo_reconcile
+    state &quot;Proc memo finalize&quot; as proc_memo_finalize
+    state &quot;Proc open issue reconcile&quot; as proc_open_issue_reconcile
+    state &quot;Ap full match&quot; as ap_full_match
+    state &quot;Ap adjusted match&quot; as ap_adjusted_match
+    state &quot;Ap dock memo review&quot; as ap_dock_memo_review
+    state &quot;Ap payment control full&quot; as ap_payment_control_full
+    state &quot;Ap payment control adjusted&quot; as ap_payment_control_adjusted
+    state &quot;Ap release full&quot; as ap_release_full
+    state &quot;Ap release adjusted&quot; as ap_release_adjusted
+    state &quot;Paid original&quot; as paid_original
+    state &quot;Paid corrected&quot; as paid_corrected
+    state &quot;Case closed&quot; as case_closed
+    state &quot;Awaiting reissued invoice&quot; as awaiting_reissued_invoice
+    state &quot;Parked pending action&quot; as parked_pending_action
+    ap_intake --&gt; proc_precheck: Ap hold and send to procurement
+    ap_intake --&gt; recv_scope_case: Ap hold and send to receiving
+    ap_intake --&gt; case_closed: Ap close case pending reissue
+    proc_precheck --&gt; recv_scope_case: Proc review terms and route receiving
+    proc_precheck --&gt; awaiting_reissued_invoice: Proc request supplier reissue
+    recv_scope_case --&gt; recv_search_records: Recv review archives and docks
+    recv_scope_case --&gt; recv_memo_review: Recv prepare dock memo
+    recv_scope_case --&gt; proc_open_issue_reconcile: Recv send case with open receipt issue
+    recv_search_records --&gt; recv_search_result: Recv search archived receipts
+    recv_search_result --&gt; proc_full_reconcile: Recv post signed receipt
+    recv_search_result --&gt; proc_short_reconcile: Recv record short receipt
+    recv_memo_review --&gt; proc_memo_reconcile: Recv escalate dock memo
+    recv_memo_review --&gt; recv_search_records: Recv continue search after memo
+    proc_full_reconcile --&gt; proc_full_finalize: Proc approve full invoice amount
+    proc_full_reconcile --&gt; awaiting_reissued_invoice: Proc request supplier reissue after receipt
+    proc_full_finalize --&gt; ap_full_match: Proc forward full match packet
+    proc_short_reconcile --&gt; proc_short_finalize: Proc obtain corrected invoice
+    proc_short_reconcile --&gt; awaiting_reissued_invoice: Proc request supplier reissue on shortage
+    proc_short_finalize --&gt; ap_adjusted_match: Proc forward adjustment packet
+    proc_memo_reconcile --&gt; proc_memo_finalize: Proc forward original invoice with dock memo
+    proc_memo_reconcile --&gt; awaiting_reissued_invoice: Proc request supplier reissue on memo
+    proc_open_issue_reconcile --&gt; awaiting_reissued_invoice: Proc request supplier reissue on open issue
+    proc_memo_finalize --&gt; ap_dock_memo_review: Proc forward memo packet
+    ap_full_match --&gt; ap_payment_control_full: Ap match full packet
+    ap_full_match --&gt; case_closed: Ap close full case
+    ap_adjusted_match --&gt; ap_payment_control_adjusted: Ap match corrected packet
+    ap_adjusted_match --&gt; case_closed: Ap close adjustment case
+    ap_dock_memo_review --&gt; parked_pending_action: Ap park memo packet
+    ap_dock_memo_review --&gt; case_closed: Ap close memo case
+    ap_payment_control_full --&gt; ap_release_full: Ap release full payment run
+    ap_payment_control_full --&gt; parked_pending_action: Ap return full packet to filing
+    ap_payment_control_adjusted --&gt; ap_release_adjusted: Ap release adjusted payment run
+    ap_payment_control_adjusted --&gt; parked_pending_action: Ap return adjusted packet to filing
+    ap_release_full --&gt; paid_original: Ap pay validated original invoice
+    ap_release_adjusted --&gt; paid_corrected: Ap pay validated corrected invoice
+    classDef agent_0 fill:#dbeafe,stroke:#2563eb,color:#111827
+    class proc_precheck,proc_full_reconcile,proc_full_finalize,proc_short_reconcile,proc_short_finalize,proc_memo_reconcile,proc_memo_finalize,proc_open_issue_reconcile agent_0
+    classDef agent_1 fill:#dcfce7,stroke:#16a34a,color:#111827
+    class recv_scope_case,recv_search_records,recv_search_result,recv_memo_review agent_1
+    classDef agent_2 fill:#fef3c7,stroke:#d97706,color:#111827
+    class ap_intake,ap_full_match,ap_adjusted_match,ap_dock_memo_review,ap_payment_control_full,ap_payment_control_adjusted,ap_release_full,ap_release_adjusted agent_2
+    classDef terminal fill:#e5e7eb,stroke:#6b7280,color:#111827
+    class paid_original,paid_corrected,case_closed,awaiting_reissued_invoice,parked_pending_action terminal
+                  </div>
+                </main>
+              </body>
+              </html>

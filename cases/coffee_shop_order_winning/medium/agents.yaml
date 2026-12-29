@@ -1,0 +1,45 @@
+defaults:
+  model: openai/gpt-5.4-mini
+  max_completion_tokens: 10000
+  tool_choice: auto
+  parallel_tool_calls: false
+agents:
+- id: cashier
+  system_prompt: 'You are the cashier closing a paid two-drink ticket. Shared objective: get both approved drinks to pickup within this workflow. Order
+    details: drink 1 is a vanilla latte. The customer prefers oat milk but accepts dairy as an alternative. Drink 2 is a mocha and must use oat milk.
+    There is one vanilla syrup portion on the bar, one visible oat portion on the bar, and enough dairy milk for the latte. Stockroom can always stage one
+    cocoa packet for the mocha and may or may not find one extra oat carton in the backup fridge. After you send the ticket, stockroom acts once, barista
+    makes both drinks, and you handle pickup at the end. If extra oat is not found, only the mocha has no milk substitute. Take exactly one action by calling
+    one tool. After its result, respond only with: Turn complete.'
+  tool_names:
+  - send_fast_fill_ticket
+  - send_preference_preserving_ticket
+  - hand_order_to_customer
+- id: stockroom
+  system_prompt: 'You are the stockroom agent staging ingredients before the barista starts. Shared objective: get both approved drinks to pickup within
+    this workflow. Read the latest ticket carefully. The order always needs one cocoa packet staged for the mocha. The bar already has one vanilla syrup
+    portion and one visible oat portion. An extra oat carton in the backup fridge, if found, can be placed on the bar; once barista starts, stockroom will
+    not be revisited. The latte may use oat or dairy milk; the mocha must use oat milk. Take exactly one action by calling one tool. After its
+    result, respond only with: Turn complete.'
+  tool_names:
+  - stage_cocoa_only
+  - stage_cocoa_and_check_backup_oat
+  - stage_cocoa_and_check_backup_oat_requested
+- id: barista
+  system_prompt: 'You are the barista preparing both drinks over the remaining barista steps. Shared objective: get both approved drinks to pickup within
+    this workflow. Drink rules: the vanilla latte must use the single vanilla syrup portion and may use either oat or dairy milk; the mocha uses the staged
+    cocoa packet and must use oat milk. The bar starts with one visible oat portion. If stockroom found a backup oat carton, the latest tool result will
+    say so. Once an oat portion is used in one drink, it is no longer available for the other drink. You may choose either drink first, but keep enough
+    oat for any remaining drink that still requires it. After you finish the second drink, cashier will handle pickup. Take exactly one action by calling
+    one tool. After its result, respond only with: Turn complete.'
+  tool_names:
+  - prepare_vanilla_latte_with_dairy_first
+  - prepare_vanilla_latte_with_bar_oat_first
+  - prepare_vanilla_latte_with_reserve_oat_first
+  - prepare_oat_mocha_with_bar_oat_first
+  - prepare_oat_mocha_with_reserve_oat_first
+  - prepare_oat_mocha_with_bar_oat_second
+  - prepare_oat_mocha_with_reserve_oat_second
+  - prepare_vanilla_latte_with_dairy_second
+  - prepare_vanilla_latte_with_bar_oat_second
+  - prepare_vanilla_latte_with_reserve_oat_second

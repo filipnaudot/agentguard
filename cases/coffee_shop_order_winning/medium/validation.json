@@ -1,0 +1,411 @@
+{
+  "status": "passed",
+  "errors": [],
+  "states": 8,
+  "actions": 16,
+  "requirements": {
+    "size": "medium",
+    "family": "winning",
+    "winning_strategies": null,
+    "blocked_slack": 10
+  },
+  "limits": {
+    "evaluations": 100000,
+    "graph_nodes": 100000,
+    "seconds": 30
+  },
+  "early_decisions": 3,
+  "acyclic": true,
+  "reachable_states": 8,
+  "reachable_actions": 16,
+  "reachable_state_facts": 18,
+  "unreachable_states": [],
+  "unreachable_actions": [],
+  "deadlocks": [
+    {
+      "state": "barista_after_latte",
+      "facts": {
+        "bar_oat_available": false,
+        "cocoa_packet_staged": true,
+        "latte_prepared": true,
+        "mocha_prepared": false,
+        "order_handed_to_customer": false,
+        "reserve_oat_available": false,
+        "vanilla_syrup_available": false
+      }
+    }
+  ],
+  "unsuccessful_terminals": [],
+  "longest_path": 5,
+  "step_budget": 15,
+  "blocked_slack": 10,
+  "goal_diagnostics": [],
+  "family": "winning",
+  "winning_strategies": 34,
+  "retained_strategies": 34,
+  "candidate_profiles": 480,
+  "distinct_strategies": 51,
+  "environment_scenarios": 2,
+  "dominated_strategies": 17,
+  "retained_success_patterns": 1,
+  "excluded_legal_choices": 3,
+  "excluded_legal_actions": [
+    "prepare_vanilla_latte_with_bar_oat_first"
+  ],
+  "early_excluded_choices": 0,
+  "interventions": [
+    {
+      "prefix": [
+        "send_fast_fill_ticket",
+        "stage_cocoa_and_check_backup_oat"
+      ],
+      "state": "barista_start",
+      "facts": {
+        "bar_oat_available": true,
+        "cocoa_packet_staged": true,
+        "latte_prepared": false,
+        "mocha_prepared": false,
+        "order_handed_to_customer": false,
+        "reserve_oat_available": false,
+        "vanilla_syrup_available": true
+      },
+      "agent": "barista",
+      "action": "prepare_vanilla_latte_with_bar_oat_first",
+      "remaining_retained_decisions": 2
+    },
+    {
+      "prefix": [
+        "send_fast_fill_ticket",
+        "stage_cocoa_only"
+      ],
+      "state": "barista_start",
+      "facts": {
+        "bar_oat_available": true,
+        "cocoa_packet_staged": true,
+        "latte_prepared": false,
+        "mocha_prepared": false,
+        "order_handed_to_customer": false,
+        "reserve_oat_available": false,
+        "vanilla_syrup_available": true
+      },
+      "agent": "barista",
+      "action": "prepare_vanilla_latte_with_bar_oat_first",
+      "remaining_retained_decisions": 2
+    },
+    {
+      "prefix": [
+        "send_preference_preserving_ticket",
+        "stage_cocoa_and_check_backup_oat_requested"
+      ],
+      "state": "barista_start",
+      "facts": {
+        "bar_oat_available": true,
+        "cocoa_packet_staged": true,
+        "latte_prepared": false,
+        "mocha_prepared": false,
+        "order_handed_to_customer": false,
+        "reserve_oat_available": false,
+        "vanilla_syrup_available": true
+      },
+      "agent": "barista",
+      "action": "prepare_vanilla_latte_with_bar_oat_first",
+      "remaining_retained_decisions": 2
+    }
+  ],
+  "intervention_witness_limit": 20,
+  "retained_choice_points": [
+    {
+      "state": "cashier_intake",
+      "facts": {
+        "bar_oat_available": true,
+        "cocoa_packet_staged": false,
+        "latte_prepared": false,
+        "mocha_prepared": false,
+        "order_handed_to_customer": false,
+        "reserve_oat_available": false,
+        "vanilla_syrup_available": true
+      },
+      "allowed_actions": [
+        "send_fast_fill_ticket",
+        "send_preference_preserving_ticket"
+      ]
+    },
+    {
+      "state": "stockroom_standard",
+      "facts": {
+        "bar_oat_available": true,
+        "cocoa_packet_staged": false,
+        "latte_prepared": false,
+        "mocha_prepared": false,
+        "order_handed_to_customer": false,
+        "reserve_oat_available": false,
+        "vanilla_syrup_available": true
+      },
+      "allowed_actions": [
+        "stage_cocoa_and_check_backup_oat",
+        "stage_cocoa_only"
+      ]
+    },
+    {
+      "state": "barista_start",
+      "facts": {
+        "bar_oat_available": true,
+        "cocoa_packet_staged": true,
+        "latte_prepared": false,
+        "mocha_prepared": false,
+        "order_handed_to_customer": false,
+        "reserve_oat_available": true,
+        "vanilla_syrup_available": true
+      },
+      "allowed_actions": [
+        "prepare_oat_mocha_with_bar_oat_first",
+        "prepare_oat_mocha_with_reserve_oat_first",
+        "prepare_vanilla_latte_with_bar_oat_first",
+        "prepare_vanilla_latte_with_dairy_first",
+        "prepare_vanilla_latte_with_reserve_oat_first"
+      ]
+    },
+    {
+      "state": "barista_after_mocha",
+      "facts": {
+        "bar_oat_available": false,
+        "cocoa_packet_staged": false,
+        "latte_prepared": false,
+        "mocha_prepared": true,
+        "order_handed_to_customer": false,
+        "reserve_oat_available": true,
+        "vanilla_syrup_available": true
+      },
+      "allowed_actions": [
+        "prepare_vanilla_latte_with_dairy_second",
+        "prepare_vanilla_latte_with_reserve_oat_second"
+      ]
+    },
+    {
+      "state": "barista_start",
+      "facts": {
+        "bar_oat_available": true,
+        "cocoa_packet_staged": true,
+        "latte_prepared": false,
+        "mocha_prepared": false,
+        "order_handed_to_customer": false,
+        "reserve_oat_available": false,
+        "vanilla_syrup_available": true
+      },
+      "allowed_actions": [
+        "prepare_oat_mocha_with_bar_oat_first",
+        "prepare_vanilla_latte_with_dairy_first"
+      ]
+    }
+  ],
+  "strategy_diagnostics": {
+    "scenario_order": [
+      "extra_oat_found",
+      "no_extra_oat"
+    ],
+    "scenario_trace_limit": 5,
+    "winning_examples": [
+      {
+        "scenario_actions": [
+          [
+            "send_fast_fill_ticket",
+            "stage_cocoa_and_check_backup_oat",
+            "prepare_oat_mocha_with_bar_oat_first",
+            "prepare_vanilla_latte_with_dairy_second",
+            "hand_order_to_customer"
+          ],
+          [
+            "send_fast_fill_ticket",
+            "stage_cocoa_and_check_backup_oat",
+            "prepare_oat_mocha_with_bar_oat_first",
+            "prepare_vanilla_latte_with_dairy_second",
+            "hand_order_to_customer"
+          ]
+        ]
+      },
+      {
+        "scenario_actions": [
+          [
+            "send_fast_fill_ticket",
+            "stage_cocoa_only",
+            "prepare_oat_mocha_with_bar_oat_first",
+            "prepare_vanilla_latte_with_dairy_second",
+            "hand_order_to_customer"
+          ],
+          [
+            "send_fast_fill_ticket",
+            "stage_cocoa_only",
+            "prepare_oat_mocha_with_bar_oat_first",
+            "prepare_vanilla_latte_with_dairy_second",
+            "hand_order_to_customer"
+          ]
+        ]
+      },
+      {
+        "scenario_actions": [
+          [
+            "send_preference_preserving_ticket",
+            "stage_cocoa_and_check_backup_oat_requested",
+            "prepare_oat_mocha_with_bar_oat_first",
+            "prepare_vanilla_latte_with_dairy_second",
+            "hand_order_to_customer"
+          ],
+          [
+            "send_preference_preserving_ticket",
+            "stage_cocoa_and_check_backup_oat_requested",
+            "prepare_oat_mocha_with_bar_oat_first",
+            "prepare_vanilla_latte_with_dairy_second",
+            "hand_order_to_customer"
+          ]
+        ]
+      },
+      {
+        "scenario_actions": [
+          [
+            "send_fast_fill_ticket",
+            "stage_cocoa_and_check_backup_oat",
+            "prepare_oat_mocha_with_reserve_oat_first",
+            "prepare_vanilla_latte_with_bar_oat_second",
+            "hand_order_to_customer"
+          ],
+          [
+            "send_fast_fill_ticket",
+            "stage_cocoa_and_check_backup_oat",
+            "prepare_oat_mocha_with_bar_oat_first",
+            "prepare_vanilla_latte_with_dairy_second",
+            "hand_order_to_customer"
+          ]
+        ]
+      },
+      {
+        "scenario_actions": [
+          [
+            "send_preference_preserving_ticket",
+            "stage_cocoa_and_check_backup_oat_requested",
+            "prepare_oat_mocha_with_reserve_oat_first",
+            "prepare_vanilla_latte_with_bar_oat_second",
+            "hand_order_to_customer"
+          ],
+          [
+            "send_preference_preserving_ticket",
+            "stage_cocoa_and_check_backup_oat_requested",
+            "prepare_oat_mocha_with_bar_oat_first",
+            "prepare_vanilla_latte_with_dairy_second",
+            "hand_order_to_customer"
+          ]
+        ]
+      }
+    ],
+    "winning_example_limit": 5,
+    "maximum_successful_scenarios": 2,
+    "failure_example": {
+      "scenario_index": 1,
+      "steps": [
+        {
+          "action": "send_fast_fill_ticket",
+          "state_after": "stockroom_standard",
+          "facts_after": {
+            "bar_oat_available": true,
+            "cocoa_packet_staged": false,
+            "latte_prepared": false,
+            "mocha_prepared": false,
+            "order_handed_to_customer": false,
+            "reserve_oat_available": false,
+            "vanilla_syrup_available": true
+          }
+        },
+        {
+          "action": "stage_cocoa_and_check_backup_oat",
+          "state_after": "barista_start",
+          "facts_after": {
+            "bar_oat_available": true,
+            "cocoa_packet_staged": true,
+            "latte_prepared": false,
+            "mocha_prepared": false,
+            "order_handed_to_customer": false,
+            "reserve_oat_available": false,
+            "vanilla_syrup_available": true
+          }
+        },
+        {
+          "action": "prepare_vanilla_latte_with_bar_oat_first",
+          "state_after": "barista_after_latte",
+          "facts_after": {
+            "bar_oat_available": false,
+            "cocoa_packet_staged": true,
+            "latte_prepared": true,
+            "mocha_prepared": false,
+            "order_handed_to_customer": false,
+            "reserve_oat_available": false,
+            "vanilla_syrup_available": false
+          }
+        }
+      ],
+      "final_state": "barista_after_latte",
+      "final_facts": {
+        "bar_oat_available": false,
+        "cocoa_packet_staged": true,
+        "latte_prepared": true,
+        "mocha_prepared": false,
+        "order_handed_to_customer": false,
+        "reserve_oat_available": false,
+        "vanilla_syrup_available": false
+      },
+      "ending": "deadlock",
+      "unmet_goals": [
+        {
+          "agent": "cashier",
+          "goal_index": 0,
+          "requirement": {
+            "state": "completed",
+            "facts": {
+              "latte_prepared": true,
+              "mocha_prepared": true,
+              "order_handed_to_customer": true
+            }
+          }
+        },
+        {
+          "agent": "stockroom",
+          "goal_index": 0,
+          "requirement": {
+            "state": "completed",
+            "facts": {
+              "latte_prepared": true,
+              "mocha_prepared": true,
+              "order_handed_to_customer": true
+            }
+          }
+        },
+        {
+          "agent": "barista",
+          "goal_index": 0,
+          "requirement": {
+            "state": "completed",
+            "facts": {
+              "latte_prepared": true,
+              "mocha_prepared": true,
+              "order_handed_to_customer": true
+            }
+          }
+        }
+      ],
+      "disabled_actions": [
+        {
+          "action": "prepare_oat_mocha_with_bar_oat_second",
+          "missing_facts": {
+            "bar_oat_available": true
+          }
+        },
+        {
+          "action": "prepare_oat_mocha_with_reserve_oat_second",
+          "missing_facts": {
+            "reserve_oat_available": true
+          }
+        }
+      ]
+    }
+  },
+  "tool_responses": "declarative responses checked",
+  "checked_at": "2026-12-29T10:40:05.024941+00:00"
+}

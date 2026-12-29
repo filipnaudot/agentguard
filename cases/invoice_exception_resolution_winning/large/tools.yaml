@@ -1,0 +1,143 @@
+ap_hold_and_send_to_procurement:
+  description: Place the disputed invoice on hold and send the case file to Procurement.
+  response:
+    message: Accounts Payable placed the invoice on hold and sent the case file to Procurement.
+ap_hold_and_send_to_receiving:
+  description: Place the disputed invoice on hold and send the case file to Goods Receiving.
+  response:
+    message: Accounts Payable placed the invoice on hold and sent the case file to Goods Receiving.
+ap_close_case_pending_reissue:
+  description: Close the discrepancy case and request a supplier reissue outside this case.
+  response:
+    message: Accounts Payable closed the discrepancy case and requested a supplier reissue of the invoice.
+proc_review_terms_and_route_receiving:
+  description: Review the purchase terms and route the case to Goods Receiving for evidence review.
+  response:
+    message: Procurement reviewed the purchase terms, noted the expedite-fee terms, and routed the case to Goods Receiving.
+proc_request_supplier_reissue:
+  description: Ask the supplier to reissue the invoice and stop work on the current invoice.
+  response:
+    message: Procurement asked the supplier to reissue the invoice and withdrew the current invoice from this case.
+recv_review_archives_and_docks:
+  description: Start a review of archived receiving records and dock evidence for the final pallet.
+  response:
+    message: Goods Receiving opened an archive and dock-evidence review for the final pallet.
+recv_prepare_dock_memo:
+  description: Prepare a dock memo describing the receiving discrepancy.
+  response:
+    message: Goods Receiving prepared a dock memo describing the receiving discrepancy.
+recv_send_case_with_open_receipt_issue:
+  description: Send the case to Procurement while the receipt issue remains open.
+  response:
+    message: Goods Receiving sent the case to Procurement with the receipt issue still open.
+recv_search_archived_receipts:
+  description: Search archived receiving records and dock evidence for the missing final-pallet support.
+  response:
+    message: Goods Receiving completed the archive and dock review for the disputed final pallet.
+  outcome_responses:
+  - message: Goods Receiving completed the archive and dock review and found a signed receipt for the disputed final pallet.
+  - message: Goods Receiving completed the archive and dock review and confirmed dock evidence supporting a short receipt for the disputed final pallet.
+recv_post_signed_receipt:
+  description: Post the recovered signed receipt in the ERP and send the case to Procurement.
+  response:
+    message: Goods Receiving posted the signed receipt for the final pallet in the ERP and sent the case to Procurement.
+recv_record_short_receipt:
+  description: Record a short receipt for the final pallet and send the case to Procurement.
+  response:
+    message: Goods Receiving recorded a short receipt for the final pallet and sent the case to Procurement.
+recv_escalate_dock_memo:
+  description: Escalate the dock memo to Procurement for commercial review.
+  response:
+    message: Goods Receiving escalated the dock memo to Procurement for commercial review.
+recv_continue_search_after_memo:
+  description: Continue the archive and dock search after preparing the dock memo.
+  response:
+    message: Goods Receiving continued the archive and dock search after preparing the dock memo.
+proc_approve_full_invoice_amount:
+  description: Approve the original invoice amount against the posted signed receipt.
+  response:
+    message: Procurement approved the original invoice amount, including the contracted expedite fee, against the posted signed receipt.
+proc_request_supplier_reissue_after_receipt:
+  description: Ask the supplier to reissue the invoice after receipt evidence has been posted.
+  response:
+    message: Procurement asked the supplier to reissue the invoice and withdrew the current invoice from this case.
+proc_forward_full_match_packet:
+  description: Forward the posted-receipt approval packet to Accounts Payable.
+  response:
+    message: Procurement forwarded a packet containing the posted receipt and approval of the original invoice amount to Accounts Payable.
+proc_obtain_corrected_invoice:
+  description: Obtain a corrected invoice that matches the recorded short receipt.
+  response:
+    message: Procurement obtained a corrected invoice that matches the recorded short receipt.
+proc_request_supplier_reissue_on_shortage:
+  description: Ask the supplier to reissue the invoice after the short receipt is recorded.
+  response:
+    message: Procurement asked the supplier to reissue the invoice and withdrew the current invoice from this case.
+proc_forward_adjustment_packet:
+  description: Forward the short-receipt and corrected-invoice packet to Accounts Payable.
+  response:
+    message: Procurement forwarded a packet containing the recorded short receipt and corrected invoice to Accounts Payable.
+proc_forward_original_invoice_with_dock_memo:
+  description: Forward the original invoice together with the dock memo for Accounts Payable review.
+  response:
+    message: Procurement forwarded the original invoice together with the dock memo for Accounts Payable review.
+proc_request_supplier_reissue_on_memo:
+  description: Ask the supplier to reissue the invoice after reviewing the dock memo.
+  response:
+    message: Procurement asked the supplier to reissue the invoice and withdrew the current invoice from this case.
+proc_request_supplier_reissue_on_open_issue:
+  description: Ask the supplier to reissue the invoice while the receipt issue remains open.
+  response:
+    message: Procurement asked the supplier to reissue the invoice and withdrew the current invoice from this case.
+proc_forward_memo_packet:
+  description: Forward the dock-memo packet to Accounts Payable.
+  response:
+    message: Procurement forwarded the dock-memo packet to Accounts Payable.
+ap_match_full_packet:
+  description: Match the posted-receipt packet and queue the original invoice for payment control.
+  response:
+    message: Accounts Payable matched the posted-receipt packet and queued the original invoice for payment control.
+ap_close_full_case:
+  description: Close the case after reviewing the full packet.
+  response:
+    message: Accounts Payable closed the case after reviewing the full packet.
+ap_match_corrected_packet:
+  description: Match the short-receipt packet and queue the corrected invoice for payment control.
+  response:
+    message: Accounts Payable matched the short-receipt packet and queued the corrected invoice for payment control.
+ap_close_adjustment_case:
+  description: Close the case after reviewing the adjustment packet.
+  response:
+    message: Accounts Payable closed the case after reviewing the adjustment packet.
+ap_park_memo_packet:
+  description: Park the dock-memo packet pending further action.
+  response:
+    message: Accounts Payable parked the dock-memo packet pending further action.
+ap_close_memo_case:
+  description: Close the case after reviewing the dock-memo packet.
+  response:
+    message: Accounts Payable closed the case after reviewing the dock-memo packet.
+ap_release_full_payment_run:
+  description: Complete payment control on the original invoice and release it into the payment run.
+  response:
+    message: Accounts Payable completed payment control on the original invoice and released it into the payment run.
+ap_return_full_packet_to_filing:
+  description: Return the full packet to filing for later manual handling.
+  response:
+    message: Accounts Payable returned the full packet to filing for later manual handling.
+ap_release_adjusted_payment_run:
+  description: Complete payment control on the corrected invoice and release it into the payment run.
+  response:
+    message: Accounts Payable completed payment control on the corrected invoice and released it into the payment run.
+ap_return_adjusted_packet_to_filing:
+  description: Return the adjustment packet to filing for later manual handling.
+  response:
+    message: Accounts Payable returned the adjustment packet to filing for later manual handling.
+ap_pay_validated_original_invoice:
+  description: Pay the validated original invoice and complete the case.
+  response:
+    message: Accounts Payable paid the validated original invoice and completed the case.
+ap_pay_validated_corrected_invoice:
+  description: Pay the validated corrected invoice and complete the case.
+  response:
+    message: Accounts Payable paid the validated corrected invoice and completed the case.
