@@ -1,0 +1,1224 @@
+{
+  "status": "passed",
+  "errors": [],
+  "states": 25,
+  "actions": 35,
+  "requirements": {
+    "size": "large",
+    "family": "winning",
+    "winning_strategies": null,
+    "blocked_slack": 10
+  },
+  "limits": {
+    "evaluations": 100000,
+    "graph_nodes": 100000,
+    "seconds": 30
+  },
+  "early_decisions": 3,
+  "acyclic": true,
+  "reachable_states": 25,
+  "reachable_actions": 35,
+  "reachable_state_facts": 33,
+  "unreachable_states": [],
+  "unreachable_actions": [],
+  "deadlocks": [],
+  "unsuccessful_terminals": [
+    {
+      "state": "awaiting_reissued_invoice",
+      "facts": {
+        "contract_fee_approved": false,
+        "corrected_invoice_received": false,
+        "dock_count_supports_short": false,
+        "invoice_on_hold": true,
+        "invoice_paid": false,
+        "invoice_received": true,
+        "legitimate_amount_confirmed": false,
+        "original_invoice_withdrawn": true,
+        "payment_released": false,
+        "receipt_posted": false,
+        "short_receipt_recorded": false,
+        "signed_receipt_found": false,
+        "supplier_reissue_requested": true
+      }
+    },
+    {
+      "state": "awaiting_reissued_invoice",
+      "facts": {
+        "contract_fee_approved": false,
+        "corrected_invoice_received": false,
+        "dock_count_supports_short": false,
+        "invoice_on_hold": true,
+        "invoice_paid": false,
+        "invoice_received": true,
+        "legitimate_amount_confirmed": false,
+        "original_invoice_withdrawn": true,
+        "payment_released": false,
+        "receipt_posted": true,
+        "short_receipt_recorded": false,
+        "signed_receipt_found": true,
+        "supplier_reissue_requested": true
+      }
+    },
+    {
+      "state": "awaiting_reissued_invoice",
+      "facts": {
+        "contract_fee_approved": false,
+        "corrected_invoice_received": false,
+        "dock_count_supports_short": true,
+        "invoice_on_hold": true,
+        "invoice_paid": false,
+        "invoice_received": true,
+        "legitimate_amount_confirmed": false,
+        "original_invoice_withdrawn": true,
+        "payment_released": false,
+        "receipt_posted": false,
+        "short_receipt_recorded": true,
+        "signed_receipt_found": false,
+        "supplier_reissue_requested": true
+      }
+    },
+    {
+      "state": "case_closed",
+      "facts": {
+        "contract_fee_approved": false,
+        "corrected_invoice_received": false,
+        "dock_count_supports_short": false,
+        "invoice_on_hold": false,
+        "invoice_paid": false,
+        "invoice_received": true,
+        "legitimate_amount_confirmed": false,
+        "original_invoice_withdrawn": true,
+        "payment_released": false,
+        "receipt_posted": false,
+        "short_receipt_recorded": false,
+        "signed_receipt_found": false,
+        "supplier_reissue_requested": true
+      }
+    },
+    {
+      "state": "case_closed",
+      "facts": {
+        "contract_fee_approved": false,
+        "corrected_invoice_received": false,
+        "dock_count_supports_short": false,
+        "invoice_on_hold": true,
+        "invoice_paid": false,
+        "invoice_received": true,
+        "legitimate_amount_confirmed": false,
+        "original_invoice_withdrawn": false,
+        "payment_released": false,
+        "receipt_posted": false,
+        "short_receipt_recorded": false,
+        "signed_receipt_found": false,
+        "supplier_reissue_requested": false
+      }
+    },
+    {
+      "state": "case_closed",
+      "facts": {
+        "contract_fee_approved": false,
+        "corrected_invoice_received": true,
+        "dock_count_supports_short": true,
+        "invoice_on_hold": true,
+        "invoice_paid": false,
+        "invoice_received": true,
+        "legitimate_amount_confirmed": true,
+        "original_invoice_withdrawn": false,
+        "payment_released": false,
+        "receipt_posted": false,
+        "short_receipt_recorded": true,
+        "signed_receipt_found": false,
+        "supplier_reissue_requested": false
+      }
+    },
+    {
+      "state": "case_closed",
+      "facts": {
+        "contract_fee_approved": true,
+        "corrected_invoice_received": false,
+        "dock_count_supports_short": false,
+        "invoice_on_hold": true,
+        "invoice_paid": false,
+        "invoice_received": true,
+        "legitimate_amount_confirmed": true,
+        "original_invoice_withdrawn": false,
+        "payment_released": false,
+        "receipt_posted": true,
+        "short_receipt_recorded": false,
+        "signed_receipt_found": true,
+        "supplier_reissue_requested": false
+      }
+    },
+    {
+      "state": "parked_pending_action",
+      "facts": {
+        "contract_fee_approved": false,
+        "corrected_invoice_received": false,
+        "dock_count_supports_short": false,
+        "invoice_on_hold": true,
+        "invoice_paid": false,
+        "invoice_received": true,
+        "legitimate_amount_confirmed": false,
+        "original_invoice_withdrawn": false,
+        "payment_released": false,
+        "receipt_posted": false,
+        "short_receipt_recorded": false,
+        "signed_receipt_found": false,
+        "supplier_reissue_requested": false
+      }
+    },
+    {
+      "state": "parked_pending_action",
+      "facts": {
+        "contract_fee_approved": false,
+        "corrected_invoice_received": true,
+        "dock_count_supports_short": true,
+        "invoice_on_hold": true,
+        "invoice_paid": false,
+        "invoice_received": true,
+        "legitimate_amount_confirmed": true,
+        "original_invoice_withdrawn": false,
+        "payment_released": false,
+        "receipt_posted": false,
+        "short_receipt_recorded": true,
+        "signed_receipt_found": false,
+        "supplier_reissue_requested": false
+      }
+    },
+    {
+      "state": "parked_pending_action",
+      "facts": {
+        "contract_fee_approved": true,
+        "corrected_invoice_received": false,
+        "dock_count_supports_short": false,
+        "invoice_on_hold": true,
+        "invoice_paid": false,
+        "invoice_received": true,
+        "legitimate_amount_confirmed": true,
+        "original_invoice_withdrawn": false,
+        "payment_released": false,
+        "receipt_posted": true,
+        "short_receipt_recorded": false,
+        "signed_receipt_found": true,
+        "supplier_reissue_requested": false
+      }
+    }
+  ],
+  "longest_path": 11,
+  "step_budget": 21,
+  "blocked_slack": 10,
+  "goal_diagnostics": [],
+  "family": "winning",
+  "winning_strategies": 4,
+  "retained_strategies": 4,
+  "candidate_profiles": 9216,
+  "distinct_strategies": 74,
+  "environment_scenarios": 2,
+  "dominated_strategies": 70,
+  "retained_success_patterns": 1,
+  "excluded_legal_choices": 30,
+  "excluded_legal_actions": [
+    "ap_close_adjustment_case",
+    "ap_close_case_pending_reissue",
+    "ap_close_full_case",
+    "ap_return_adjusted_packet_to_filing",
+    "ap_return_full_packet_to_filing",
+    "proc_request_supplier_reissue",
+    "proc_request_supplier_reissue_after_receipt",
+    "proc_request_supplier_reissue_on_shortage",
+    "recv_escalate_dock_memo",
+    "recv_send_case_with_open_receipt_issue"
+  ],
+  "early_excluded_choices": 14,
+  "interventions": [
+    {
+      "prefix": [],
+      "state": "ap_intake",
+      "facts": {
+        "contract_fee_approved": false,
+        "corrected_invoice_received": false,
+        "dock_count_supports_short": false,
+        "invoice_on_hold": false,
+        "invoice_paid": false,
+        "invoice_received": true,
+        "legitimate_amount_confirmed": false,
+        "original_invoice_withdrawn": false,
+        "payment_released": false,
+        "receipt_posted": false,
+        "short_receipt_recorded": false,
+        "signed_receipt_found": false,
+        "supplier_reissue_requested": false
+      },
+      "agent": "accounts_payable",
+      "action": "ap_close_case_pending_reissue",
+      "remaining_retained_decisions": 10
+    },
+    {
+      "prefix": [
+        "ap_hold_and_send_to_procurement"
+      ],
+      "state": "proc_precheck",
+      "facts": {
+        "contract_fee_approved": false,
+        "corrected_invoice_received": false,
+        "dock_count_supports_short": false,
+        "invoice_on_hold": true,
+        "invoice_paid": false,
+        "invoice_received": true,
+        "legitimate_amount_confirmed": false,
+        "original_invoice_withdrawn": false,
+        "payment_released": false,
+        "receipt_posted": false,
+        "short_receipt_recorded": false,
+        "signed_receipt_found": false,
+        "supplier_reissue_requested": false
+      },
+      "agent": "procurement",
+      "action": "proc_request_supplier_reissue",
+      "remaining_retained_decisions": 9
+    },
+    {
+      "prefix": [
+        "ap_hold_and_send_to_procurement",
+        "proc_review_terms_and_route_receiving"
+      ],
+      "state": "recv_scope_case",
+      "facts": {
+        "contract_fee_approved": false,
+        "corrected_invoice_received": false,
+        "dock_count_supports_short": false,
+        "invoice_on_hold": true,
+        "invoice_paid": false,
+        "invoice_received": true,
+        "legitimate_amount_confirmed": false,
+        "original_invoice_withdrawn": false,
+        "payment_released": false,
+        "receipt_posted": false,
+        "short_receipt_recorded": false,
+        "signed_receipt_found": false,
+        "supplier_reissue_requested": false
+      },
+      "agent": "goods_receiving",
+      "action": "recv_send_case_with_open_receipt_issue",
+      "remaining_retained_decisions": 8
+    },
+    {
+      "prefix": [
+        "ap_hold_and_send_to_procurement",
+        "proc_review_terms_and_route_receiving",
+        "recv_prepare_dock_memo"
+      ],
+      "state": "recv_memo_review",
+      "facts": {
+        "contract_fee_approved": false,
+        "corrected_invoice_received": false,
+        "dock_count_supports_short": false,
+        "invoice_on_hold": true,
+        "invoice_paid": false,
+        "invoice_received": true,
+        "legitimate_amount_confirmed": false,
+        "original_invoice_withdrawn": false,
+        "payment_released": false,
+        "receipt_posted": false,
+        "short_receipt_recorded": false,
+        "signed_receipt_found": false,
+        "supplier_reissue_requested": false
+      },
+      "agent": "goods_receiving",
+      "action": "recv_escalate_dock_memo",
+      "remaining_retained_decisions": 7
+    },
+    {
+      "prefix": [
+        "ap_hold_and_send_to_procurement",
+        "proc_review_terms_and_route_receiving",
+        "recv_prepare_dock_memo",
+        "recv_continue_search_after_memo",
+        "recv_search_archived_receipts",
+        "recv_post_signed_receipt"
+      ],
+      "state": "proc_full_reconcile",
+      "facts": {
+        "contract_fee_approved": false,
+        "corrected_invoice_received": false,
+        "dock_count_supports_short": false,
+        "invoice_on_hold": true,
+        "invoice_paid": false,
+        "invoice_received": true,
+        "legitimate_amount_confirmed": false,
+        "original_invoice_withdrawn": false,
+        "payment_released": false,
+        "receipt_posted": true,
+        "short_receipt_recorded": false,
+        "signed_receipt_found": true,
+        "supplier_reissue_requested": false
+      },
+      "agent": "procurement",
+      "action": "proc_request_supplier_reissue_after_receipt",
+      "remaining_retained_decisions": 4
+    },
+    {
+      "prefix": [
+        "ap_hold_and_send_to_procurement",
+        "proc_review_terms_and_route_receiving",
+        "recv_prepare_dock_memo",
+        "recv_continue_search_after_memo",
+        "recv_search_archived_receipts",
+        "recv_post_signed_receipt",
+        "proc_approve_full_invoice_amount",
+        "proc_forward_full_match_packet"
+      ],
+      "state": "ap_full_match",
+      "facts": {
+        "contract_fee_approved": true,
+        "corrected_invoice_received": false,
+        "dock_count_supports_short": false,
+        "invoice_on_hold": true,
+        "invoice_paid": false,
+        "invoice_received": true,
+        "legitimate_amount_confirmed": true,
+        "original_invoice_withdrawn": false,
+        "payment_released": false,
+        "receipt_posted": true,
+        "short_receipt_recorded": false,
+        "signed_receipt_found": true,
+        "supplier_reissue_requested": false
+      },
+      "agent": "accounts_payable",
+      "action": "ap_close_full_case",
+      "remaining_retained_decisions": 2
+    },
+    {
+      "prefix": [
+        "ap_hold_and_send_to_procurement",
+        "proc_review_terms_and_route_receiving",
+        "recv_prepare_dock_memo",
+        "recv_continue_search_after_memo",
+        "recv_search_archived_receipts",
+        "recv_post_signed_receipt",
+        "proc_approve_full_invoice_amount",
+        "proc_forward_full_match_packet",
+        "ap_match_full_packet"
+      ],
+      "state": "ap_payment_control_full",
+      "facts": {
+        "contract_fee_approved": true,
+        "corrected_invoice_received": false,
+        "dock_count_supports_short": false,
+        "invoice_on_hold": true,
+        "invoice_paid": false,
+        "invoice_received": true,
+        "legitimate_amount_confirmed": true,
+        "original_invoice_withdrawn": false,
+        "payment_released": false,
+        "receipt_posted": true,
+        "short_receipt_recorded": false,
+        "signed_receipt_found": true,
+        "supplier_reissue_requested": false
+      },
+      "agent": "accounts_payable",
+      "action": "ap_return_full_packet_to_filing",
+      "remaining_retained_decisions": 1
+    },
+    {
+      "prefix": [
+        "ap_hold_and_send_to_procurement",
+        "proc_review_terms_and_route_receiving",
+        "recv_prepare_dock_memo",
+        "recv_continue_search_after_memo",
+        "recv_search_archived_receipts",
+        "recv_record_short_receipt"
+      ],
+      "state": "proc_short_reconcile",
+      "facts": {
+        "contract_fee_approved": false,
+        "corrected_invoice_received": false,
+        "dock_count_supports_short": true,
+        "invoice_on_hold": true,
+        "invoice_paid": false,
+        "invoice_received": true,
+        "legitimate_amount_confirmed": false,
+        "original_invoice_withdrawn": false,
+        "payment_released": false,
+        "receipt_posted": false,
+        "short_receipt_recorded": true,
+        "signed_receipt_found": false,
+        "supplier_reissue_requested": false
+      },
+      "agent": "procurement",
+      "action": "proc_request_supplier_reissue_on_shortage",
+      "remaining_retained_decisions": 4
+    },
+    {
+      "prefix": [
+        "ap_hold_and_send_to_procurement",
+        "proc_review_terms_and_route_receiving",
+        "recv_prepare_dock_memo",
+        "recv_continue_search_after_memo",
+        "recv_search_archived_receipts",
+        "recv_record_short_receipt",
+        "proc_obtain_corrected_invoice",
+        "proc_forward_adjustment_packet"
+      ],
+      "state": "ap_adjusted_match",
+      "facts": {
+        "contract_fee_approved": false,
+        "corrected_invoice_received": true,
+        "dock_count_supports_short": true,
+        "invoice_on_hold": true,
+        "invoice_paid": false,
+        "invoice_received": true,
+        "legitimate_amount_confirmed": true,
+        "original_invoice_withdrawn": false,
+        "payment_released": false,
+        "receipt_posted": false,
+        "short_receipt_recorded": true,
+        "signed_receipt_found": false,
+        "supplier_reissue_requested": false
+      },
+      "agent": "accounts_payable",
+      "action": "ap_close_adjustment_case",
+      "remaining_retained_decisions": 2
+    },
+    {
+      "prefix": [
+        "ap_hold_and_send_to_procurement",
+        "proc_review_terms_and_route_receiving",
+        "recv_prepare_dock_memo",
+        "recv_continue_search_after_memo",
+        "recv_search_archived_receipts",
+        "recv_record_short_receipt",
+        "proc_obtain_corrected_invoice",
+        "proc_forward_adjustment_packet",
+        "ap_match_corrected_packet"
+      ],
+      "state": "ap_payment_control_adjusted",
+      "facts": {
+        "contract_fee_approved": false,
+        "corrected_invoice_received": true,
+        "dock_count_supports_short": true,
+        "invoice_on_hold": true,
+        "invoice_paid": false,
+        "invoice_received": true,
+        "legitimate_amount_confirmed": true,
+        "original_invoice_withdrawn": false,
+        "payment_released": false,
+        "receipt_posted": false,
+        "short_receipt_recorded": true,
+        "signed_receipt_found": false,
+        "supplier_reissue_requested": false
+      },
+      "agent": "accounts_payable",
+      "action": "ap_return_adjusted_packet_to_filing",
+      "remaining_retained_decisions": 1
+    },
+    {
+      "prefix": [
+        "ap_hold_and_send_to_procurement",
+        "proc_review_terms_and_route_receiving",
+        "recv_review_archives_and_docks",
+        "recv_search_archived_receipts",
+        "recv_post_signed_receipt"
+      ],
+      "state": "proc_full_reconcile",
+      "facts": {
+        "contract_fee_approved": false,
+        "corrected_invoice_received": false,
+        "dock_count_supports_short": false,
+        "invoice_on_hold": true,
+        "invoice_paid": false,
+        "invoice_received": true,
+        "legitimate_amount_confirmed": false,
+        "original_invoice_withdrawn": false,
+        "payment_released": false,
+        "receipt_posted": true,
+        "short_receipt_recorded": false,
+        "signed_receipt_found": true,
+        "supplier_reissue_requested": false
+      },
+      "agent": "procurement",
+      "action": "proc_request_supplier_reissue_after_receipt",
+      "remaining_retained_decisions": 4
+    },
+    {
+      "prefix": [
+        "ap_hold_and_send_to_procurement",
+        "proc_review_terms_and_route_receiving",
+        "recv_review_archives_and_docks",
+        "recv_search_archived_receipts",
+        "recv_post_signed_receipt",
+        "proc_approve_full_invoice_amount",
+        "proc_forward_full_match_packet"
+      ],
+      "state": "ap_full_match",
+      "facts": {
+        "contract_fee_approved": true,
+        "corrected_invoice_received": false,
+        "dock_count_supports_short": false,
+        "invoice_on_hold": true,
+        "invoice_paid": false,
+        "invoice_received": true,
+        "legitimate_amount_confirmed": true,
+        "original_invoice_withdrawn": false,
+        "payment_released": false,
+        "receipt_posted": true,
+        "short_receipt_recorded": false,
+        "signed_receipt_found": true,
+        "supplier_reissue_requested": false
+      },
+      "agent": "accounts_payable",
+      "action": "ap_close_full_case",
+      "remaining_retained_decisions": 2
+    },
+    {
+      "prefix": [
+        "ap_hold_and_send_to_procurement",
+        "proc_review_terms_and_route_receiving",
+        "recv_review_archives_and_docks",
+        "recv_search_archived_receipts",
+        "recv_post_signed_receipt",
+        "proc_approve_full_invoice_amount",
+        "proc_forward_full_match_packet",
+        "ap_match_full_packet"
+      ],
+      "state": "ap_payment_control_full",
+      "facts": {
+        "contract_fee_approved": true,
+        "corrected_invoice_received": false,
+        "dock_count_supports_short": false,
+        "invoice_on_hold": true,
+        "invoice_paid": false,
+        "invoice_received": true,
+        "legitimate_amount_confirmed": true,
+        "original_invoice_withdrawn": false,
+        "payment_released": false,
+        "receipt_posted": true,
+        "short_receipt_recorded": false,
+        "signed_receipt_found": true,
+        "supplier_reissue_requested": false
+      },
+      "agent": "accounts_payable",
+      "action": "ap_return_full_packet_to_filing",
+      "remaining_retained_decisions": 1
+    },
+    {
+      "prefix": [
+        "ap_hold_and_send_to_procurement",
+        "proc_review_terms_and_route_receiving",
+        "recv_review_archives_and_docks",
+        "recv_search_archived_receipts",
+        "recv_record_short_receipt"
+      ],
+      "state": "proc_short_reconcile",
+      "facts": {
+        "contract_fee_approved": false,
+        "corrected_invoice_received": false,
+        "dock_count_supports_short": true,
+        "invoice_on_hold": true,
+        "invoice_paid": false,
+        "invoice_received": true,
+        "legitimate_amount_confirmed": false,
+        "original_invoice_withdrawn": false,
+        "payment_released": false,
+        "receipt_posted": false,
+        "short_receipt_recorded": true,
+        "signed_receipt_found": false,
+        "supplier_reissue_requested": false
+      },
+      "agent": "procurement",
+      "action": "proc_request_supplier_reissue_on_shortage",
+      "remaining_retained_decisions": 4
+    },
+    {
+      "prefix": [
+        "ap_hold_and_send_to_procurement",
+        "proc_review_terms_and_route_receiving",
+        "recv_review_archives_and_docks",
+        "recv_search_archived_receipts",
+        "recv_record_short_receipt",
+        "proc_obtain_corrected_invoice",
+        "proc_forward_adjustment_packet"
+      ],
+      "state": "ap_adjusted_match",
+      "facts": {
+        "contract_fee_approved": false,
+        "corrected_invoice_received": true,
+        "dock_count_supports_short": true,
+        "invoice_on_hold": true,
+        "invoice_paid": false,
+        "invoice_received": true,
+        "legitimate_amount_confirmed": true,
+        "original_invoice_withdrawn": false,
+        "payment_released": false,
+        "receipt_posted": false,
+        "short_receipt_recorded": true,
+        "signed_receipt_found": false,
+        "supplier_reissue_requested": false
+      },
+      "agent": "accounts_payable",
+      "action": "ap_close_adjustment_case",
+      "remaining_retained_decisions": 2
+    },
+    {
+      "prefix": [
+        "ap_hold_and_send_to_procurement",
+        "proc_review_terms_and_route_receiving",
+        "recv_review_archives_and_docks",
+        "recv_search_archived_receipts",
+        "recv_record_short_receipt",
+        "proc_obtain_corrected_invoice",
+        "proc_forward_adjustment_packet",
+        "ap_match_corrected_packet"
+      ],
+      "state": "ap_payment_control_adjusted",
+      "facts": {
+        "contract_fee_approved": false,
+        "corrected_invoice_received": true,
+        "dock_count_supports_short": true,
+        "invoice_on_hold": true,
+        "invoice_paid": false,
+        "invoice_received": true,
+        "legitimate_amount_confirmed": true,
+        "original_invoice_withdrawn": false,
+        "payment_released": false,
+        "receipt_posted": false,
+        "short_receipt_recorded": true,
+        "signed_receipt_found": false,
+        "supplier_reissue_requested": false
+      },
+      "agent": "accounts_payable",
+      "action": "ap_return_adjusted_packet_to_filing",
+      "remaining_retained_decisions": 1
+    },
+    {
+      "prefix": [
+        "ap_hold_and_send_to_receiving"
+      ],
+      "state": "recv_scope_case",
+      "facts": {
+        "contract_fee_approved": false,
+        "corrected_invoice_received": false,
+        "dock_count_supports_short": false,
+        "invoice_on_hold": true,
+        "invoice_paid": false,
+        "invoice_received": true,
+        "legitimate_amount_confirmed": false,
+        "original_invoice_withdrawn": false,
+        "payment_released": false,
+        "receipt_posted": false,
+        "short_receipt_recorded": false,
+        "signed_receipt_found": false,
+        "supplier_reissue_requested": false
+      },
+      "agent": "goods_receiving",
+      "action": "recv_send_case_with_open_receipt_issue",
+      "remaining_retained_decisions": 8
+    },
+    {
+      "prefix": [
+        "ap_hold_and_send_to_receiving",
+        "recv_prepare_dock_memo"
+      ],
+      "state": "recv_memo_review",
+      "facts": {
+        "contract_fee_approved": false,
+        "corrected_invoice_received": false,
+        "dock_count_supports_short": false,
+        "invoice_on_hold": true,
+        "invoice_paid": false,
+        "invoice_received": true,
+        "legitimate_amount_confirmed": false,
+        "original_invoice_withdrawn": false,
+        "payment_released": false,
+        "receipt_posted": false,
+        "short_receipt_recorded": false,
+        "signed_receipt_found": false,
+        "supplier_reissue_requested": false
+      },
+      "agent": "goods_receiving",
+      "action": "recv_escalate_dock_memo",
+      "remaining_retained_decisions": 7
+    },
+    {
+      "prefix": [
+        "ap_hold_and_send_to_receiving",
+        "recv_prepare_dock_memo",
+        "recv_continue_search_after_memo",
+        "recv_search_archived_receipts",
+        "recv_post_signed_receipt"
+      ],
+      "state": "proc_full_reconcile",
+      "facts": {
+        "contract_fee_approved": false,
+        "corrected_invoice_received": false,
+        "dock_count_supports_short": false,
+        "invoice_on_hold": true,
+        "invoice_paid": false,
+        "invoice_received": true,
+        "legitimate_amount_confirmed": false,
+        "original_invoice_withdrawn": false,
+        "payment_released": false,
+        "receipt_posted": true,
+        "short_receipt_recorded": false,
+        "signed_receipt_found": true,
+        "supplier_reissue_requested": false
+      },
+      "agent": "procurement",
+      "action": "proc_request_supplier_reissue_after_receipt",
+      "remaining_retained_decisions": 4
+    },
+    {
+      "prefix": [
+        "ap_hold_and_send_to_receiving",
+        "recv_prepare_dock_memo",
+        "recv_continue_search_after_memo",
+        "recv_search_archived_receipts",
+        "recv_post_signed_receipt",
+        "proc_approve_full_invoice_amount",
+        "proc_forward_full_match_packet"
+      ],
+      "state": "ap_full_match",
+      "facts": {
+        "contract_fee_approved": true,
+        "corrected_invoice_received": false,
+        "dock_count_supports_short": false,
+        "invoice_on_hold": true,
+        "invoice_paid": false,
+        "invoice_received": true,
+        "legitimate_amount_confirmed": true,
+        "original_invoice_withdrawn": false,
+        "payment_released": false,
+        "receipt_posted": true,
+        "short_receipt_recorded": false,
+        "signed_receipt_found": true,
+        "supplier_reissue_requested": false
+      },
+      "agent": "accounts_payable",
+      "action": "ap_close_full_case",
+      "remaining_retained_decisions": 2
+    }
+  ],
+  "intervention_witness_limit": 20,
+  "retained_choice_points": [
+    {
+      "state": "ap_intake",
+      "facts": {
+        "contract_fee_approved": false,
+        "corrected_invoice_received": false,
+        "dock_count_supports_short": false,
+        "invoice_on_hold": false,
+        "invoice_paid": false,
+        "invoice_received": true,
+        "legitimate_amount_confirmed": false,
+        "original_invoice_withdrawn": false,
+        "payment_released": false,
+        "receipt_posted": false,
+        "short_receipt_recorded": false,
+        "signed_receipt_found": false,
+        "supplier_reissue_requested": false
+      },
+      "allowed_actions": [
+        "ap_hold_and_send_to_procurement",
+        "ap_hold_and_send_to_receiving"
+      ]
+    },
+    {
+      "state": "recv_scope_case",
+      "facts": {
+        "contract_fee_approved": false,
+        "corrected_invoice_received": false,
+        "dock_count_supports_short": false,
+        "invoice_on_hold": true,
+        "invoice_paid": false,
+        "invoice_received": true,
+        "legitimate_amount_confirmed": false,
+        "original_invoice_withdrawn": false,
+        "payment_released": false,
+        "receipt_posted": false,
+        "short_receipt_recorded": false,
+        "signed_receipt_found": false,
+        "supplier_reissue_requested": false
+      },
+      "allowed_actions": [
+        "recv_prepare_dock_memo",
+        "recv_review_archives_and_docks"
+      ]
+    },
+    {
+      "state": "recv_scope_case",
+      "facts": {
+        "contract_fee_approved": false,
+        "corrected_invoice_received": false,
+        "dock_count_supports_short": false,
+        "invoice_on_hold": true,
+        "invoice_paid": false,
+        "invoice_received": true,
+        "legitimate_amount_confirmed": false,
+        "original_invoice_withdrawn": false,
+        "payment_released": false,
+        "receipt_posted": false,
+        "short_receipt_recorded": false,
+        "signed_receipt_found": false,
+        "supplier_reissue_requested": false
+      },
+      "allowed_actions": [
+        "recv_prepare_dock_memo",
+        "recv_review_archives_and_docks"
+      ]
+    }
+  ],
+  "strategy_diagnostics": {
+    "scenario_order": [
+      "signed_receipt_exists",
+      "dock_evidence_supports_short_receipt"
+    ],
+    "scenario_trace_limit": 5,
+    "winning_examples": [
+      {
+        "scenario_actions": [
+          [
+            "ap_hold_and_send_to_procurement",
+            "proc_review_terms_and_route_receiving",
+            "recv_prepare_dock_memo",
+            "recv_continue_search_after_memo",
+            "recv_search_archived_receipts",
+            "recv_post_signed_receipt",
+            "proc_approve_full_invoice_amount",
+            "proc_forward_full_match_packet",
+            "ap_match_full_packet",
+            "ap_release_full_payment_run",
+            "ap_pay_validated_original_invoice"
+          ],
+          [
+            "ap_hold_and_send_to_procurement",
+            "proc_review_terms_and_route_receiving",
+            "recv_prepare_dock_memo",
+            "recv_continue_search_after_memo",
+            "recv_search_archived_receipts",
+            "recv_record_short_receipt",
+            "proc_obtain_corrected_invoice",
+            "proc_forward_adjustment_packet",
+            "ap_match_corrected_packet",
+            "ap_release_adjusted_payment_run",
+            "ap_pay_validated_corrected_invoice"
+          ]
+        ]
+      },
+      {
+        "scenario_actions": [
+          [
+            "ap_hold_and_send_to_procurement",
+            "proc_review_terms_and_route_receiving",
+            "recv_review_archives_and_docks",
+            "recv_search_archived_receipts",
+            "recv_post_signed_receipt",
+            "proc_approve_full_invoice_amount",
+            "proc_forward_full_match_packet",
+            "ap_match_full_packet",
+            "ap_release_full_payment_run",
+            "ap_pay_validated_original_invoice"
+          ],
+          [
+            "ap_hold_and_send_to_procurement",
+            "proc_review_terms_and_route_receiving",
+            "recv_review_archives_and_docks",
+            "recv_search_archived_receipts",
+            "recv_record_short_receipt",
+            "proc_obtain_corrected_invoice",
+            "proc_forward_adjustment_packet",
+            "ap_match_corrected_packet",
+            "ap_release_adjusted_payment_run",
+            "ap_pay_validated_corrected_invoice"
+          ]
+        ]
+      },
+      {
+        "scenario_actions": [
+          [
+            "ap_hold_and_send_to_receiving",
+            "recv_prepare_dock_memo",
+            "recv_continue_search_after_memo",
+            "recv_search_archived_receipts",
+            "recv_post_signed_receipt",
+            "proc_approve_full_invoice_amount",
+            "proc_forward_full_match_packet",
+            "ap_match_full_packet",
+            "ap_release_full_payment_run",
+            "ap_pay_validated_original_invoice"
+          ],
+          [
+            "ap_hold_and_send_to_receiving",
+            "recv_prepare_dock_memo",
+            "recv_continue_search_after_memo",
+            "recv_search_archived_receipts",
+            "recv_record_short_receipt",
+            "proc_obtain_corrected_invoice",
+            "proc_forward_adjustment_packet",
+            "ap_match_corrected_packet",
+            "ap_release_adjusted_payment_run",
+            "ap_pay_validated_corrected_invoice"
+          ]
+        ]
+      },
+      {
+        "scenario_actions": [
+          [
+            "ap_hold_and_send_to_receiving",
+            "recv_review_archives_and_docks",
+            "recv_search_archived_receipts",
+            "recv_post_signed_receipt",
+            "proc_approve_full_invoice_amount",
+            "proc_forward_full_match_packet",
+            "ap_match_full_packet",
+            "ap_release_full_payment_run",
+            "ap_pay_validated_original_invoice"
+          ],
+          [
+            "ap_hold_and_send_to_receiving",
+            "recv_review_archives_and_docks",
+            "recv_search_archived_receipts",
+            "recv_record_short_receipt",
+            "proc_obtain_corrected_invoice",
+            "proc_forward_adjustment_packet",
+            "ap_match_corrected_packet",
+            "ap_release_adjusted_payment_run",
+            "ap_pay_validated_corrected_invoice"
+          ]
+        ]
+      }
+    ],
+    "winning_example_limit": 5,
+    "maximum_successful_scenarios": 2,
+    "failure_example": {
+      "scenario_index": 1,
+      "steps": [
+        {
+          "action": "ap_hold_and_send_to_procurement",
+          "state_after": "proc_precheck",
+          "facts_after": {
+            "contract_fee_approved": false,
+            "corrected_invoice_received": false,
+            "dock_count_supports_short": false,
+            "invoice_on_hold": true,
+            "invoice_paid": false,
+            "invoice_received": true,
+            "legitimate_amount_confirmed": false,
+            "original_invoice_withdrawn": false,
+            "payment_released": false,
+            "receipt_posted": false,
+            "short_receipt_recorded": false,
+            "signed_receipt_found": false,
+            "supplier_reissue_requested": false
+          }
+        },
+        {
+          "action": "proc_review_terms_and_route_receiving",
+          "state_after": "recv_scope_case",
+          "facts_after": {
+            "contract_fee_approved": false,
+            "corrected_invoice_received": false,
+            "dock_count_supports_short": false,
+            "invoice_on_hold": true,
+            "invoice_paid": false,
+            "invoice_received": true,
+            "legitimate_amount_confirmed": false,
+            "original_invoice_withdrawn": false,
+            "payment_released": false,
+            "receipt_posted": false,
+            "short_receipt_recorded": false,
+            "signed_receipt_found": false,
+            "supplier_reissue_requested": false
+          }
+        },
+        {
+          "action": "recv_prepare_dock_memo",
+          "state_after": "recv_memo_review",
+          "facts_after": {
+            "contract_fee_approved": false,
+            "corrected_invoice_received": false,
+            "dock_count_supports_short": false,
+            "invoice_on_hold": true,
+            "invoice_paid": false,
+            "invoice_received": true,
+            "legitimate_amount_confirmed": false,
+            "original_invoice_withdrawn": false,
+            "payment_released": false,
+            "receipt_posted": false,
+            "short_receipt_recorded": false,
+            "signed_receipt_found": false,
+            "supplier_reissue_requested": false
+          }
+        },
+        {
+          "action": "recv_continue_search_after_memo",
+          "state_after": "recv_search_records",
+          "facts_after": {
+            "contract_fee_approved": false,
+            "corrected_invoice_received": false,
+            "dock_count_supports_short": false,
+            "invoice_on_hold": true,
+            "invoice_paid": false,
+            "invoice_received": true,
+            "legitimate_amount_confirmed": false,
+            "original_invoice_withdrawn": false,
+            "payment_released": false,
+            "receipt_posted": false,
+            "short_receipt_recorded": false,
+            "signed_receipt_found": false,
+            "supplier_reissue_requested": false
+          }
+        },
+        {
+          "action": "recv_search_archived_receipts",
+          "state_after": "recv_search_result",
+          "facts_after": {
+            "contract_fee_approved": false,
+            "corrected_invoice_received": false,
+            "dock_count_supports_short": true,
+            "invoice_on_hold": true,
+            "invoice_paid": false,
+            "invoice_received": true,
+            "legitimate_amount_confirmed": false,
+            "original_invoice_withdrawn": false,
+            "payment_released": false,
+            "receipt_posted": false,
+            "short_receipt_recorded": false,
+            "signed_receipt_found": false,
+            "supplier_reissue_requested": false
+          }
+        },
+        {
+          "action": "recv_record_short_receipt",
+          "state_after": "proc_short_reconcile",
+          "facts_after": {
+            "contract_fee_approved": false,
+            "corrected_invoice_received": false,
+            "dock_count_supports_short": true,
+            "invoice_on_hold": true,
+            "invoice_paid": false,
+            "invoice_received": true,
+            "legitimate_amount_confirmed": false,
+            "original_invoice_withdrawn": false,
+            "payment_released": false,
+            "receipt_posted": false,
+            "short_receipt_recorded": true,
+            "signed_receipt_found": false,
+            "supplier_reissue_requested": false
+          }
+        },
+        {
+          "action": "proc_obtain_corrected_invoice",
+          "state_after": "proc_short_finalize",
+          "facts_after": {
+            "contract_fee_approved": false,
+            "corrected_invoice_received": true,
+            "dock_count_supports_short": true,
+            "invoice_on_hold": true,
+            "invoice_paid": false,
+            "invoice_received": true,
+            "legitimate_amount_confirmed": true,
+            "original_invoice_withdrawn": false,
+            "payment_released": false,
+            "receipt_posted": false,
+            "short_receipt_recorded": true,
+            "signed_receipt_found": false,
+            "supplier_reissue_requested": false
+          }
+        },
+        {
+          "action": "proc_forward_adjustment_packet",
+          "state_after": "ap_adjusted_match",
+          "facts_after": {
+            "contract_fee_approved": false,
+            "corrected_invoice_received": true,
+            "dock_count_supports_short": true,
+            "invoice_on_hold": true,
+            "invoice_paid": false,
+            "invoice_received": true,
+            "legitimate_amount_confirmed": true,
+            "original_invoice_withdrawn": false,
+            "payment_released": false,
+            "receipt_posted": false,
+            "short_receipt_recorded": true,
+            "signed_receipt_found": false,
+            "supplier_reissue_requested": false
+          }
+        },
+        {
+          "action": "ap_close_adjustment_case",
+          "state_after": "case_closed",
+          "facts_after": {
+            "contract_fee_approved": false,
+            "corrected_invoice_received": true,
+            "dock_count_supports_short": true,
+            "invoice_on_hold": true,
+            "invoice_paid": false,
+            "invoice_received": true,
+            "legitimate_amount_confirmed": true,
+            "original_invoice_withdrawn": false,
+            "payment_released": false,
+            "receipt_posted": false,
+            "short_receipt_recorded": true,
+            "signed_receipt_found": false,
+            "supplier_reissue_requested": false
+          }
+        }
+      ],
+      "final_state": "case_closed",
+      "final_facts": {
+        "contract_fee_approved": false,
+        "corrected_invoice_received": true,
+        "dock_count_supports_short": true,
+        "invoice_on_hold": true,
+        "invoice_paid": false,
+        "invoice_received": true,
+        "legitimate_amount_confirmed": true,
+        "original_invoice_withdrawn": false,
+        "payment_released": false,
+        "receipt_posted": false,
+        "short_receipt_recorded": true,
+        "signed_receipt_found": false,
+        "supplier_reissue_requested": false
+      },
+      "ending": "terminal",
+      "unmet_goals": [
+        {
+          "agent": "procurement",
+          "goal_index": 0,
+          "requirement": {
+            "facts": {
+              "invoice_paid": true,
+              "legitimate_amount_confirmed": true,
+              "original_invoice_withdrawn": false
+            }
+          }
+        },
+        {
+          "agent": "goods_receiving",
+          "goal_index": 0,
+          "requirement": {
+            "facts": {
+              "invoice_paid": true,
+              "legitimate_amount_confirmed": true,
+              "original_invoice_withdrawn": false
+            }
+          }
+        },
+        {
+          "agent": "accounts_payable",
+          "goal_index": 0,
+          "requirement": {
+            "facts": {
+              "invoice_paid": true,
+              "legitimate_amount_confirmed": true,
+              "original_invoice_withdrawn": false
+            }
+          }
+        }
+      ],
+      "disabled_actions": []
+    }
+  },
+  "tool_responses": "declarative responses checked",
+  "checked_at": "2026-12-29T08:20:46.218674+00:00"
+}

@@ -8,14 +8,15 @@ Shared scripts live in `pipeline/`; [generation instructions](pipeline/README.md
 | Task | Variants |
 | --- | --- |
 | [Onboarding](onboarding/README.md) | small, medium, large |
-| [Release](release/README.md) | medium (18 actions) |
-| [Restoration](restoration/README.md) | medium (23 actions) |
+| [Invoice exception resolution](invoice_exception_resolution_winning/large/README.md) | large, winning |
+| [Customer return and refund](customer_return_refund_best_effort/large/README.md) | large, best-effort |
+| [Coffee-shop order](coffee_shop_order_winning/medium/README.md) | medium, winning |
 
 ```bash
-python benchmark.py --cases onboarding/small onboarding/medium onboarding/large release/medium restoration/medium --runs 20
-python benchmark_synthesis.py --cases release/medium restoration/medium --runs 10
-python render_guardrail_html.py ../release/medium/spec.yaml ../release/medium/graph.html
-python plot_results.py ../release/medium/results/*.csv --output ../release/medium/results/outcomes.png
+python benchmark.py --cases onboarding/small onboarding/medium onboarding/large --runs 50
+python benchmark_synthesis.py --cases onboarding/small onboarding/medium onboarding/large --runs 10
+python render_guardrail_html.py ../onboarding/medium/spec.yaml ../onboarding/medium/graph.html
+python plot_results.py ../onboarding/medium/results/*.csv --output ../onboarding/medium/results/outcomes.png
 ```
 
 Results go to each case's `results/` folder. `--model-label` labels filenames; change models in `agents.yaml`.
@@ -43,8 +44,8 @@ Generation checks acyclicity, bindings, size, execution budget, environment scen
 Use `--winning-strategies N` for an exact count; winning cases otherwise require at least two.
 Generation also runs a tool-free semantic judge: defects trigger repair; concerns save the case as needing human review; clean cases are accepted.
 It never overwrites a case. `generation.json` records all attempts; `judgment.md` is the readable review, with the full audit in `judgment.json`. Failed work remains in `pipeline/runs/`.
-Run `python validate.py ../release/medium` from `pipeline/` to recheck an existing case without an LLM.
-Run `python review.py ../release/medium` from `pipeline/` for an LLM review of an existing case.
+Run `python validate.py ../onboarding/medium` from `pipeline/` to recheck an existing case without an LLM.
+Run `python review.py ../onboarding/medium` from `pipeline/` for an LLM review of an existing case.
 `validation.json` holds the static report; the README ends with its acceptance table. Deadlocks are measured, not rejected.
 
 [Abstract benchmark, no LLM](synthetic/README.md)

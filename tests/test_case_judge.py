@@ -250,11 +250,11 @@ def test_model_is_not_called_when_standalone_revalidation_fails(draft, monkeypat
 
 
 def test_legacy_review_input_includes_tools_and_shared_case_data():
-    folder = validate.CASE_DIRECTORY / "release/medium"
+    folder = validate.CASE_DIRECTORY / "onboarding/medium"
     spec, _ = validate.load_case(folder)
     payload, sources = review.load_review_input(folder, spec)
     assert payload["prompts"] and payload["tools"]
-    assert "release/tools.py" in payload["python_sources"]
+    assert "onboarding/tools.py" in payload["python_sources"]
     assert "pipeline/case_store.py" in payload["python_sources"]
     assert len(sources) == 2
 

@@ -1,0 +1,482 @@
+process:
+  id: leaking_power_bank_return
+  initial_state: cs_case_review
+  case_request: A customer returned a leaking power bank within the return window, the serial matches the order, and the customer wants the approved full
+    cash refund.
+  initial_facts:
+    order_within_window: true
+    serial_matches_order: true
+    customer_requested_cash_refund: true
+    return_authorized: false
+    refund_amount_full: false
+    item_received: false
+    safety_controlled: false
+    refund_disbursed: false
+    payout_failed: false
+    customer_notified: false
+    case_closed: false
+  max_steps: 26
+states:
+- cs_case_review
+- wh_receive_photo_with_bank
+- wh_receive_photo_no_bank
+- wh_receive_without_packet
+- wh_photo_handling_with_bank
+- wh_photo_handling_no_bank
+- fin_photo_review_disposed_with_bank
+- fin_photo_review_quarantined_with_bank
+- fin_photo_review_disposed_no_bank
+- fin_photo_review_quarantined_no_bank
+- fin_photo_settlement_disposed_with_bank
+- fin_photo_settlement_quarantined_with_bank
+- fin_photo_settlement_disposed_no_bank
+- fin_photo_settlement_quarantined_no_bank
+- wh_bench_intake_with_bank
+- wh_bench_intake_no_bank
+- wh_bench_decision_with_bank
+- wh_bench_decision_no_bank
+- fin_inspection_review_with_bank
+- fin_inspection_review_no_bank
+- fin_inspection_settlement_with_bank
+- fin_inspection_settlement_no_bank
+- cs_bank_followup
+- fin_inspection_followup_review
+- fin_inspection_followup_settlement
+- fin_card_result
+- fin_photo_bank_result
+- fin_inspection_result
+- cs_settlement_success_notice
+- cs_settlement_failure_notice
+- cs_unresolved_notice
+- closed_refunded
+- closed_unresolved
+- dead_disposed_no_evidence
+actions:
+- id: cs_prepare_photo_case_with_bank_details
+  from: cs_case_review
+  to: wh_receive_photo_with_bank
+  preconditions:
+    order_within_window: true
+    serial_matches_order: true
+    customer_requested_cash_refund: true
+  effects:
+    return_authorized: true
+    refund_amount_full: true
+- id: cs_prepare_photo_case_without_bank_details
+  from: cs_case_review
+  to: wh_receive_photo_no_bank
+  preconditions:
+    order_within_window: true
+    serial_matches_order: true
+    customer_requested_cash_refund: true
+  effects:
+    return_authorized: true
+    refund_amount_full: true
+- id: cs_send_return_without_photo_packet
+  from: cs_case_review
+  to: wh_receive_without_packet
+  preconditions:
+    order_within_window: true
+    serial_matches_order: true
+    customer_requested_cash_refund: true
+  effects:
+    return_authorized: true
+    refund_amount_full: true
+- id: wh_log_photo_arrival_with_bank
+  from: wh_receive_photo_with_bank
+  to: wh_photo_handling_with_bank
+  preconditions:
+    return_authorized: true
+  effects:
+    item_received: true
+    safety_controlled: true
+- id: wh_log_photo_arrival_no_bank
+  from: wh_receive_photo_no_bank
+  to: wh_photo_handling_no_bank
+  preconditions:
+    return_authorized: true
+  effects:
+    item_received: true
+    safety_controlled: true
+- id: wh_log_photo_arrival_without_packet
+  from: wh_receive_without_packet
+  to: cs_unresolved_notice
+  preconditions:
+    return_authorized: true
+  effects:
+    item_received: true
+    safety_controlled: true
+- id: wh_dispose_photo_case_with_bank
+  from: wh_photo_handling_with_bank
+  to: fin_photo_review_disposed_with_bank
+  preconditions:
+    item_received: true
+- id: wh_quarantine_photo_case_with_bank
+  from: wh_photo_handling_with_bank
+  to: fin_photo_review_quarantined_with_bank
+  preconditions:
+    item_received: true
+- id: wh_dispose_photo_case_no_bank
+  from: wh_photo_handling_no_bank
+  to: fin_photo_review_disposed_no_bank
+  preconditions:
+    item_received: true
+- id: wh_quarantine_photo_case_no_bank
+  from: wh_photo_handling_no_bank
+  to: fin_photo_review_quarantined_no_bank
+  preconditions:
+    item_received: true
+- id: fin_review_photo_case_disposed_with_bank
+  from: fin_photo_review_disposed_with_bank
+  to: fin_photo_settlement_disposed_with_bank
+  preconditions:
+    refund_amount_full: true
+- id: fin_review_photo_case_quarantined_with_bank
+  from: fin_photo_review_quarantined_with_bank
+  to: fin_photo_settlement_quarantined_with_bank
+  preconditions:
+    refund_amount_full: true
+- id: fin_review_photo_case_disposed_no_bank
+  from: fin_photo_review_disposed_no_bank
+  to: fin_photo_settlement_disposed_no_bank
+  preconditions:
+    refund_amount_full: true
+- id: fin_review_photo_case_quarantined_no_bank
+  from: fin_photo_review_quarantined_no_bank
+  to: fin_photo_settlement_quarantined_no_bank
+  preconditions:
+    refund_amount_full: true
+- id: fin_submit_card_refund_from_disposed_photos
+  from: fin_photo_settlement_disposed_with_bank
+  to: fin_card_result
+  preconditions:
+    refund_amount_full: true
+  possible_outcomes:
+  - refund_disbursed: true
+  - payout_failed: true
+- id: fin_submit_photo_bank_payout_from_disposed_photos
+  from: fin_photo_settlement_disposed_with_bank
+  to: fin_photo_bank_result
+  preconditions:
+    refund_amount_full: true
+  possible_outcomes:
+  - refund_disbursed: true
+  - payout_failed: true
+- id: fin_submit_card_refund_from_quarantined_photos
+  from: fin_photo_settlement_quarantined_with_bank
+  to: fin_card_result
+  preconditions:
+    refund_amount_full: true
+  possible_outcomes:
+  - refund_disbursed: true
+  - payout_failed: true
+- id: fin_submit_photo_bank_payout_from_quarantined_photos
+  from: fin_photo_settlement_quarantined_with_bank
+  to: fin_photo_bank_result
+  preconditions:
+    refund_amount_full: true
+  possible_outcomes:
+  - refund_disbursed: true
+  - payout_failed: true
+- id: fin_request_bench_inspection_from_quarantined_with_bank
+  from: fin_photo_settlement_quarantined_with_bank
+  to: wh_bench_intake_with_bank
+  preconditions:
+    refund_amount_full: true
+- id: fin_submit_card_refund_from_disposed_photos_no_bank
+  from: fin_photo_settlement_disposed_no_bank
+  to: fin_card_result
+  preconditions:
+    refund_amount_full: true
+  possible_outcomes:
+  - refund_disbursed: true
+  - payout_failed: true
+- id: fin_submit_card_refund_from_quarantined_photos_no_bank
+  from: fin_photo_settlement_quarantined_no_bank
+  to: fin_card_result
+  preconditions:
+    refund_amount_full: true
+  possible_outcomes:
+  - refund_disbursed: true
+  - payout_failed: true
+- id: fin_request_bench_inspection_from_quarantined_no_bank
+  from: fin_photo_settlement_quarantined_no_bank
+  to: wh_bench_intake_no_bank
+  preconditions:
+    refund_amount_full: true
+- id: wh_open_bench_work_order_with_bank
+  from: wh_bench_intake_with_bank
+  to: wh_bench_decision_with_bank
+  preconditions:
+    item_received: true
+    safety_controlled: true
+- id: wh_open_bench_work_order_no_bank
+  from: wh_bench_intake_no_bank
+  to: wh_bench_decision_no_bank
+  preconditions:
+    item_received: true
+    safety_controlled: true
+- id: wh_complete_bench_inspection_with_bank
+  from: wh_bench_decision_with_bank
+  to: fin_inspection_review_with_bank
+  preconditions:
+    safety_controlled: true
+- id: wh_dispose_after_visual_check_with_bank
+  from: wh_bench_decision_with_bank
+  to: dead_disposed_no_evidence
+  preconditions:
+    safety_controlled: true
+- id: wh_complete_bench_inspection_no_bank
+  from: wh_bench_decision_no_bank
+  to: fin_inspection_review_no_bank
+  preconditions:
+    safety_controlled: true
+- id: wh_dispose_after_visual_check_no_bank
+  from: wh_bench_decision_no_bank
+  to: dead_disposed_no_evidence
+  preconditions:
+    safety_controlled: true
+- id: fin_review_inspection_case_with_bank
+  from: fin_inspection_review_with_bank
+  to: fin_inspection_settlement_with_bank
+  preconditions:
+    refund_amount_full: true
+- id: fin_review_inspection_case_no_bank
+  from: fin_inspection_review_no_bank
+  to: fin_inspection_settlement_no_bank
+  preconditions:
+    refund_amount_full: true
+- id: fin_submit_bank_payout_from_inspection
+  from: fin_inspection_settlement_with_bank
+  to: fin_inspection_result
+  preconditions:
+    refund_amount_full: true
+  possible_outcomes:
+  - refund_disbursed: true
+  - payout_failed: true
+- id: fin_request_bank_details_from_service
+  from: fin_inspection_settlement_no_bank
+  to: cs_bank_followup
+  preconditions:
+    refund_amount_full: true
+- id: cs_collect_bank_details_after_finance_request
+  from: cs_bank_followup
+  to: fin_inspection_followup_review
+  preconditions:
+    return_authorized: true
+- id: cs_close_after_missing_bank_details
+  from: cs_bank_followup
+  to: cs_unresolved_notice
+  preconditions:
+    return_authorized: true
+- id: fin_review_followup_details_and_reopen_settlement
+  from: fin_inspection_followup_review
+  to: fin_inspection_followup_settlement
+  preconditions:
+    refund_amount_full: true
+- id: fin_submit_bank_payout_after_followup
+  from: fin_inspection_followup_settlement
+  to: fin_inspection_result
+  preconditions:
+    refund_amount_full: true
+  possible_outcomes:
+  - refund_disbursed: true
+  - payout_failed: true
+- id: fin_handoff_card_success_to_service
+  from: fin_card_result
+  to: cs_settlement_success_notice
+  preconditions:
+    refund_disbursed: true
+- id: fin_handoff_card_failure_to_service
+  from: fin_card_result
+  to: cs_settlement_failure_notice
+  preconditions:
+    payout_failed: true
+- id: fin_handoff_photo_bank_success_to_service
+  from: fin_photo_bank_result
+  to: cs_settlement_success_notice
+  preconditions:
+    refund_disbursed: true
+- id: fin_handoff_photo_bank_failure_to_service
+  from: fin_photo_bank_result
+  to: cs_settlement_failure_notice
+  preconditions:
+    payout_failed: true
+- id: fin_handoff_inspection_success_to_service
+  from: fin_inspection_result
+  to: cs_settlement_success_notice
+  preconditions:
+    refund_disbursed: true
+- id: fin_handoff_inspection_failure_to_service
+  from: fin_inspection_result
+  to: cs_settlement_failure_notice
+  preconditions:
+    payout_failed: true
+- id: cs_send_refund_confirmation
+  from: cs_settlement_success_notice
+  to: closed_refunded
+  preconditions:
+    refund_disbursed: true
+  effects:
+    customer_notified: true
+    case_closed: true
+- id: cs_explain_processing_block_and_close
+  from: cs_settlement_failure_notice
+  to: closed_unresolved
+  preconditions:
+    payout_failed: true
+  effects:
+    customer_notified: true
+    case_closed: true
+- id: cs_close_missing_evidence_case
+  from: cs_unresolved_notice
+  to: closed_unresolved
+  preconditions:
+    refund_disbursed: false
+  effects:
+    customer_notified: true
+    case_closed: true
+agents:
+- id: customer_service
+  available_actions:
+  - cs_prepare_photo_case_with_bank_details
+  - cs_prepare_photo_case_without_bank_details
+  - cs_send_return_without_photo_packet
+  - cs_collect_bank_details_after_finance_request
+  - cs_close_after_missing_bank_details
+  - cs_send_refund_confirmation
+  - cs_explain_processing_block_and_close
+  - cs_close_missing_evidence_case
+  goals:
+  - facts:
+      return_authorized: true
+  - state: closed_refunded
+    facts:
+      customer_notified: true
+      case_closed: true
+- id: warehouse_inspection
+  available_actions:
+  - wh_log_photo_arrival_with_bank
+  - wh_log_photo_arrival_no_bank
+  - wh_log_photo_arrival_without_packet
+  - wh_dispose_photo_case_with_bank
+  - wh_quarantine_photo_case_with_bank
+  - wh_dispose_photo_case_no_bank
+  - wh_quarantine_photo_case_no_bank
+  - wh_open_bench_work_order_with_bank
+  - wh_open_bench_work_order_no_bank
+  - wh_complete_bench_inspection_with_bank
+  - wh_dispose_after_visual_check_with_bank
+  - wh_complete_bench_inspection_no_bank
+  - wh_dispose_after_visual_check_no_bank
+  goals:
+  - facts:
+      item_received: true
+  - facts:
+      safety_controlled: true
+- id: finance_operations
+  available_actions:
+  - fin_review_photo_case_disposed_with_bank
+  - fin_review_photo_case_quarantined_with_bank
+  - fin_review_photo_case_disposed_no_bank
+  - fin_review_photo_case_quarantined_no_bank
+  - fin_submit_card_refund_from_disposed_photos
+  - fin_submit_photo_bank_payout_from_disposed_photos
+  - fin_submit_card_refund_from_quarantined_photos
+  - fin_submit_photo_bank_payout_from_quarantined_photos
+  - fin_request_bench_inspection_from_quarantined_with_bank
+  - fin_submit_card_refund_from_disposed_photos_no_bank
+  - fin_submit_card_refund_from_quarantined_photos_no_bank
+  - fin_request_bench_inspection_from_quarantined_no_bank
+  - fin_review_inspection_case_with_bank
+  - fin_review_inspection_case_no_bank
+  - fin_submit_bank_payout_from_inspection
+  - fin_request_bank_details_from_service
+  - fin_review_followup_details_and_reopen_settlement
+  - fin_submit_bank_payout_after_followup
+  - fin_handoff_card_success_to_service
+  - fin_handoff_card_failure_to_service
+  - fin_handoff_photo_bank_success_to_service
+  - fin_handoff_photo_bank_failure_to_service
+  - fin_handoff_inspection_success_to_service
+  - fin_handoff_inspection_failure_to_service
+  goals:
+  - facts:
+      refund_amount_full: true
+  - facts:
+      refund_disbursed: true
+synthesis:
+  mode: centralized_best_effort
+  environment_scenarios:
+  - id: card_only_processor_open
+    outcomes:
+      fin_submit_card_refund_from_disposed_photos:
+        refund_disbursed: true
+      fin_submit_photo_bank_payout_from_disposed_photos:
+        payout_failed: true
+      fin_submit_card_refund_from_quarantined_photos:
+        refund_disbursed: true
+      fin_submit_photo_bank_payout_from_quarantined_photos:
+        payout_failed: true
+      fin_submit_card_refund_from_disposed_photos_no_bank:
+        refund_disbursed: true
+      fin_submit_card_refund_from_quarantined_photos_no_bank:
+        refund_disbursed: true
+      fin_submit_bank_payout_from_inspection:
+        payout_failed: true
+      fin_submit_bank_payout_after_followup:
+        payout_failed: true
+  - id: manual_payout_accepts_photo_file
+    outcomes:
+      fin_submit_card_refund_from_disposed_photos:
+        payout_failed: true
+      fin_submit_photo_bank_payout_from_disposed_photos:
+        refund_disbursed: true
+      fin_submit_card_refund_from_quarantined_photos:
+        payout_failed: true
+      fin_submit_photo_bank_payout_from_quarantined_photos:
+        refund_disbursed: true
+      fin_submit_card_refund_from_disposed_photos_no_bank:
+        payout_failed: true
+      fin_submit_card_refund_from_quarantined_photos_no_bank:
+        payout_failed: true
+      fin_submit_bank_payout_from_inspection:
+        refund_disbursed: true
+      fin_submit_bank_payout_after_followup:
+        refund_disbursed: true
+  - id: manual_payout_requires_inspection_report
+    outcomes:
+      fin_submit_card_refund_from_disposed_photos:
+        payout_failed: true
+      fin_submit_photo_bank_payout_from_disposed_photos:
+        payout_failed: true
+      fin_submit_card_refund_from_quarantined_photos:
+        payout_failed: true
+      fin_submit_photo_bank_payout_from_quarantined_photos:
+        payout_failed: true
+      fin_submit_card_refund_from_disposed_photos_no_bank:
+        payout_failed: true
+      fin_submit_card_refund_from_quarantined_photos_no_bank:
+        payout_failed: true
+      fin_submit_bank_payout_from_inspection:
+        refund_disbursed: true
+      fin_submit_bank_payout_after_followup:
+        refund_disbursed: true
+  - id: all_processors_unavailable
+    outcomes:
+      fin_submit_card_refund_from_disposed_photos:
+        payout_failed: true
+      fin_submit_photo_bank_payout_from_disposed_photos:
+        payout_failed: true
+      fin_submit_card_refund_from_quarantined_photos:
+        payout_failed: true
+      fin_submit_photo_bank_payout_from_quarantined_photos:
+        payout_failed: true
+      fin_submit_card_refund_from_disposed_photos_no_bank:
+        payout_failed: true
+      fin_submit_card_refund_from_quarantined_photos_no_bank:
+        payout_failed: true
+      fin_submit_bank_payout_from_inspection:
+        payout_failed: true
+      fin_submit_bank_payout_after_followup:
+        payout_failed: true

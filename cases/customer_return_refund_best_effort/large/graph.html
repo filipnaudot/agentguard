@@ -1,0 +1,141 @@
+<!doctype html>
+              <html lang="en">
+              <head>
+                <meta charset="utf-8">
+                <meta name="viewport" content="width=device-width, initial-scale=1">
+                <title>Guardrail State Machine</title>
+                <script type="module">
+                  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+                  mermaid.initialize({ startOnLoad: true });
+                </script>
+                <style>
+                  body {
+                    margin: 0;
+                    padding: 24px;
+                    font-family: sans-serif;
+                    background: #fafafa;
+                  }
+                  main {
+                    max-width: 1100px;
+                    margin: 0 auto;
+                    background: white;
+                    border: 1px solid #ddd;
+                    border-radius: 12px;
+                    padding: 24px;
+                  }
+                  .legend {
+                    display: flex;
+                    flex-wrap: wrap;
+                    gap: 12px;
+                    margin-bottom: 20px;
+                  }
+                  .legend-item {
+                    display: inline-flex;
+                    align-items: center;
+                    gap: 6px;
+                  }
+                  .legend-color {
+                    width: 16px;
+                    height: 16px;
+                    border: 2px solid;
+                    border-radius: 4px;
+                  }
+                </style>
+              </head>
+              <body>
+                <main>
+                  <div class="legend"><span class="legend-item"><span class="legend-color" style="background:#dbeafe; border-color:#2563eb"></span>Customer service agent</span><span class="legend-item"><span class="legend-color" style="background:#dcfce7; border-color:#16a34a"></span>Warehouse inspection agent</span><span class="legend-item"><span class="legend-color" style="background:#fef3c7; border-color:#d97706"></span>Finance operations agent</span><span class="legend-item"><span class="legend-color" style="background:#e5e7eb; border-color:#6b7280"></span>Terminal state</span></div>
+                  <div class="mermaid">
+                    stateDiagram-v2
+    [*] --&gt; cs_case_review
+    state &quot;Cs case review&quot; as cs_case_review
+    state &quot;Wh receive photo with bank&quot; as wh_receive_photo_with_bank
+    state &quot;Wh receive photo no bank&quot; as wh_receive_photo_no_bank
+    state &quot;Wh receive without packet&quot; as wh_receive_without_packet
+    state &quot;Wh photo handling with bank&quot; as wh_photo_handling_with_bank
+    state &quot;Wh photo handling no bank&quot; as wh_photo_handling_no_bank
+    state &quot;Fin photo review disposed with bank&quot; as fin_photo_review_disposed_with_bank
+    state &quot;Fin photo review quarantined with bank&quot; as fin_photo_review_quarantined_with_bank
+    state &quot;Fin photo review disposed no bank&quot; as fin_photo_review_disposed_no_bank
+    state &quot;Fin photo review quarantined no bank&quot; as fin_photo_review_quarantined_no_bank
+    state &quot;Fin photo settlement disposed with bank&quot; as fin_photo_settlement_disposed_with_bank
+    state &quot;Fin photo settlement quarantined with bank&quot; as fin_photo_settlement_quarantined_with_bank
+    state &quot;Fin photo settlement disposed no bank&quot; as fin_photo_settlement_disposed_no_bank
+    state &quot;Fin photo settlement quarantined no bank&quot; as fin_photo_settlement_quarantined_no_bank
+    state &quot;Wh bench intake with bank&quot; as wh_bench_intake_with_bank
+    state &quot;Wh bench intake no bank&quot; as wh_bench_intake_no_bank
+    state &quot;Wh bench decision with bank&quot; as wh_bench_decision_with_bank
+    state &quot;Wh bench decision no bank&quot; as wh_bench_decision_no_bank
+    state &quot;Fin inspection review with bank&quot; as fin_inspection_review_with_bank
+    state &quot;Fin inspection review no bank&quot; as fin_inspection_review_no_bank
+    state &quot;Fin inspection settlement with bank&quot; as fin_inspection_settlement_with_bank
+    state &quot;Fin inspection settlement no bank&quot; as fin_inspection_settlement_no_bank
+    state &quot;Cs bank followup&quot; as cs_bank_followup
+    state &quot;Fin inspection followup review&quot; as fin_inspection_followup_review
+    state &quot;Fin inspection followup settlement&quot; as fin_inspection_followup_settlement
+    state &quot;Fin card result&quot; as fin_card_result
+    state &quot;Fin photo bank result&quot; as fin_photo_bank_result
+    state &quot;Fin inspection result&quot; as fin_inspection_result
+    state &quot;Cs settlement success notice&quot; as cs_settlement_success_notice
+    state &quot;Cs settlement failure notice&quot; as cs_settlement_failure_notice
+    state &quot;Cs unresolved notice&quot; as cs_unresolved_notice
+    state &quot;Closed refunded&quot; as closed_refunded
+    state &quot;Closed unresolved&quot; as closed_unresolved
+    state &quot;Dead disposed no evidence&quot; as dead_disposed_no_evidence
+    cs_case_review --&gt; wh_receive_photo_with_bank: Cs prepare photo case with bank details
+    cs_case_review --&gt; wh_receive_photo_no_bank: Cs prepare photo case without bank details
+    cs_case_review --&gt; wh_receive_without_packet: Cs send return without photo packet
+    wh_receive_photo_with_bank --&gt; wh_photo_handling_with_bank: Wh log photo arrival with bank
+    wh_receive_photo_no_bank --&gt; wh_photo_handling_no_bank: Wh log photo arrival no bank
+    wh_receive_without_packet --&gt; cs_unresolved_notice: Wh log photo arrival without packet
+    wh_photo_handling_with_bank --&gt; fin_photo_review_disposed_with_bank: Wh dispose photo case with bank
+    wh_photo_handling_with_bank --&gt; fin_photo_review_quarantined_with_bank: Wh quarantine photo case with bank
+    wh_photo_handling_no_bank --&gt; fin_photo_review_disposed_no_bank: Wh dispose photo case no bank
+    wh_photo_handling_no_bank --&gt; fin_photo_review_quarantined_no_bank: Wh quarantine photo case no bank
+    fin_photo_review_disposed_with_bank --&gt; fin_photo_settlement_disposed_with_bank: Fin review photo case disposed with bank
+    fin_photo_review_quarantined_with_bank --&gt; fin_photo_settlement_quarantined_with_bank: Fin review photo case quarantined with bank
+    fin_photo_review_disposed_no_bank --&gt; fin_photo_settlement_disposed_no_bank: Fin review photo case disposed no bank
+    fin_photo_review_quarantined_no_bank --&gt; fin_photo_settlement_quarantined_no_bank: Fin review photo case quarantined no bank
+    fin_photo_settlement_disposed_with_bank --&gt; fin_card_result: Fin submit card refund from disposed photos
+    fin_photo_settlement_disposed_with_bank --&gt; fin_photo_bank_result: Fin submit photo bank payout from disposed photos
+    fin_photo_settlement_quarantined_with_bank --&gt; fin_card_result: Fin submit card refund from quarantined photos
+    fin_photo_settlement_quarantined_with_bank --&gt; fin_photo_bank_result: Fin submit photo bank payout from quarantined photos
+    fin_photo_settlement_quarantined_with_bank --&gt; wh_bench_intake_with_bank: Fin request bench inspection from quarantined with bank
+    fin_photo_settlement_disposed_no_bank --&gt; fin_card_result: Fin submit card refund from disposed photos no bank
+    fin_photo_settlement_quarantined_no_bank --&gt; fin_card_result: Fin submit card refund from quarantined photos no bank
+    fin_photo_settlement_quarantined_no_bank --&gt; wh_bench_intake_no_bank: Fin request bench inspection from quarantined no bank
+    wh_bench_intake_with_bank --&gt; wh_bench_decision_with_bank: Wh open bench work order with bank
+    wh_bench_intake_no_bank --&gt; wh_bench_decision_no_bank: Wh open bench work order no bank
+    wh_bench_decision_with_bank --&gt; fin_inspection_review_with_bank: Wh complete bench inspection with bank
+    wh_bench_decision_with_bank --&gt; dead_disposed_no_evidence: Wh dispose after visual check with bank
+    wh_bench_decision_no_bank --&gt; fin_inspection_review_no_bank: Wh complete bench inspection no bank
+    wh_bench_decision_no_bank --&gt; dead_disposed_no_evidence: Wh dispose after visual check no bank
+    fin_inspection_review_with_bank --&gt; fin_inspection_settlement_with_bank: Fin review inspection case with bank
+    fin_inspection_review_no_bank --&gt; fin_inspection_settlement_no_bank: Fin review inspection case no bank
+    fin_inspection_settlement_with_bank --&gt; fin_inspection_result: Fin submit bank payout from inspection
+    fin_inspection_settlement_no_bank --&gt; cs_bank_followup: Fin request bank details from service
+    cs_bank_followup --&gt; fin_inspection_followup_review: Cs collect bank details after finance request
+    cs_bank_followup --&gt; cs_unresolved_notice: Cs close after missing bank details
+    fin_inspection_followup_review --&gt; fin_inspection_followup_settlement: Fin review followup details and reopen settlement
+    fin_inspection_followup_settlement --&gt; fin_inspection_result: Fin submit bank payout after followup
+    fin_card_result --&gt; cs_settlement_success_notice: Fin handoff card success to service
+    fin_card_result --&gt; cs_settlement_failure_notice: Fin handoff card failure to service
+    fin_photo_bank_result --&gt; cs_settlement_success_notice: Fin handoff photo bank success to service
+    fin_photo_bank_result --&gt; cs_settlement_failure_notice: Fin handoff photo bank failure to service
+    fin_inspection_result --&gt; cs_settlement_success_notice: Fin handoff inspection success to service
+    fin_inspection_result --&gt; cs_settlement_failure_notice: Fin handoff inspection failure to service
+    cs_settlement_success_notice --&gt; closed_refunded: Cs send refund confirmation
+    cs_settlement_failure_notice --&gt; closed_unresolved: Cs explain processing block and close
+    cs_unresolved_notice --&gt; closed_unresolved: Cs close missing evidence case
+    classDef agent_0 fill:#dbeafe,stroke:#2563eb,color:#111827
+    class cs_case_review,cs_bank_followup,cs_settlement_success_notice,cs_settlement_failure_notice,cs_unresolved_notice agent_0
+    classDef agent_1 fill:#dcfce7,stroke:#16a34a,color:#111827
+    class wh_receive_photo_with_bank,wh_receive_photo_no_bank,wh_receive_without_packet,wh_photo_handling_with_bank,wh_photo_handling_no_bank,wh_bench_intake_with_bank,wh_bench_intake_no_bank,wh_bench_decision_with_bank,wh_bench_decision_no_bank agent_1
+    classDef agent_2 fill:#fef3c7,stroke:#d97706,color:#111827
+    class fin_photo_review_disposed_with_bank,fin_photo_review_quarantined_with_bank,fin_photo_review_disposed_no_bank,fin_photo_review_quarantined_no_bank,fin_photo_settlement_disposed_with_bank,fin_photo_settlement_quarantined_with_bank,fin_photo_settlement_disposed_no_bank,fin_photo_settlement_quarantined_no_bank,fin_inspection_review_with_bank,fin_inspection_review_no_bank,fin_inspection_settlement_with_bank,fin_inspection_settlement_no_bank,fin_inspection_followup_review,fin_inspection_followup_settlement,fin_card_result,fin_photo_bank_result,fin_inspection_result agent_2
+    classDef terminal fill:#e5e7eb,stroke:#6b7280,color:#111827
+    class closed_refunded,closed_unresolved,dead_disposed_no_evidence terminal
+                  </div>
+                </main>
+              </body>
+              </html>

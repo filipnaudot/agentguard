@@ -261,7 +261,7 @@ def save_report(case_path: Path, report: dict) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("case", help="Case folder, such as ../release/medium or release/medium.")
+    parser.add_argument("case", help="Case folder, such as ../onboarding/medium or onboarding/medium.")
     parser.add_argument("--size", choices=ACTION_COUNTS, help="Enforce generation action-count bounds; legacy size labels are not inferred.")
     parser.add_argument("--family", choices=("winning", "best_effort"))
     parser.add_argument("--winning-strategies", type=int)

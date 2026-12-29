@@ -7,7 +7,7 @@ from pathlib import Path
 import yaml
 
 
-DEFAULT_SPEC_PATH = Path(__file__).resolve().parents[1] / "release/medium/spec.yaml"
+DEFAULT_SPEC_PATH = Path(__file__).resolve().parents[1] / "onboarding/medium/spec.yaml"
 DEFAULT_OUTPUT_PATH = DEFAULT_SPEC_PATH.with_name("graph.html")
 AGENT_COLORS = [("#dbeafe", "#2563eb"),
                 ("#dcfce7", "#16a34a"),

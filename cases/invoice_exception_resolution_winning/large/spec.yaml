@@ -1,0 +1,371 @@
+process:
+  id: invoice_dispute_exact_payment
+  initial_state: ap_intake
+  case_request: Invoice INV-4478 covers the final pallet of an expedited component order. The expedite fee is contractually allowed, but the ERP has no
+    posted receipt for the final pallet. If Goods Receiving finds and posts the signed receipt, the original invoice amount is legitimate; if Goods Receiving
+    instead records a short receipt, Procurement must secure a corrected invoice. Resolve the dispute and pay the legitimate amount exactly once within
+    this case.
+  initial_facts:
+    invoice_received: true
+    invoice_on_hold: false
+    signed_receipt_found: false
+    receipt_posted: false
+    dock_count_supports_short: false
+    short_receipt_recorded: false
+    contract_fee_approved: false
+    corrected_invoice_received: false
+    legitimate_amount_confirmed: false
+    supplier_reissue_requested: false
+    original_invoice_withdrawn: false
+    payment_released: false
+    invoice_paid: false
+  max_steps: 21
+states:
+- ap_intake
+- proc_precheck
+- recv_scope_case
+- recv_search_records
+- recv_search_result
+- recv_memo_review
+- proc_full_reconcile
+- proc_full_finalize
+- proc_short_reconcile
+- proc_short_finalize
+- proc_memo_reconcile
+- proc_memo_finalize
+- proc_open_issue_reconcile
+- ap_full_match
+- ap_adjusted_match
+- ap_dock_memo_review
+- ap_payment_control_full
+- ap_payment_control_adjusted
+- ap_release_full
+- ap_release_adjusted
+- paid_original
+- paid_corrected
+- case_closed
+- awaiting_reissued_invoice
+- parked_pending_action
+actions:
+- id: ap_hold_and_send_to_procurement
+  from: ap_intake
+  to: proc_precheck
+  preconditions:
+    invoice_received: true
+  effects:
+    invoice_on_hold: true
+- id: ap_hold_and_send_to_receiving
+  from: ap_intake
+  to: recv_scope_case
+  preconditions:
+    invoice_received: true
+  effects:
+    invoice_on_hold: true
+- id: ap_close_case_pending_reissue
+  from: ap_intake
+  to: case_closed
+  preconditions:
+    invoice_received: true
+  effects:
+    supplier_reissue_requested: true
+    original_invoice_withdrawn: true
+- id: proc_review_terms_and_route_receiving
+  from: proc_precheck
+  to: recv_scope_case
+  preconditions:
+    invoice_on_hold: true
+- id: proc_request_supplier_reissue
+  from: proc_precheck
+  to: awaiting_reissued_invoice
+  preconditions:
+    invoice_on_hold: true
+  effects:
+    supplier_reissue_requested: true
+    original_invoice_withdrawn: true
+- id: recv_review_archives_and_docks
+  from: recv_scope_case
+  to: recv_search_records
+  preconditions:
+    invoice_on_hold: true
+- id: recv_prepare_dock_memo
+  from: recv_scope_case
+  to: recv_memo_review
+  preconditions:
+    invoice_on_hold: true
+- id: recv_send_case_with_open_receipt_issue
+  from: recv_scope_case
+  to: proc_open_issue_reconcile
+  preconditions:
+    invoice_on_hold: true
+- id: recv_search_archived_receipts
+  from: recv_search_records
+  to: recv_search_result
+  preconditions:
+    invoice_on_hold: true
+  possible_outcomes:
+  - signed_receipt_found: true
+  - dock_count_supports_short: true
+- id: recv_post_signed_receipt
+  from: recv_search_result
+  to: proc_full_reconcile
+  preconditions:
+    signed_receipt_found: true
+  effects:
+    receipt_posted: true
+- id: recv_record_short_receipt
+  from: recv_search_result
+  to: proc_short_reconcile
+  preconditions:
+    dock_count_supports_short: true
+  effects:
+    short_receipt_recorded: true
+- id: recv_escalate_dock_memo
+  from: recv_memo_review
+  to: proc_memo_reconcile
+  preconditions:
+    invoice_on_hold: true
+- id: recv_continue_search_after_memo
+  from: recv_memo_review
+  to: recv_search_records
+  preconditions:
+    invoice_on_hold: true
+- id: proc_approve_full_invoice_amount
+  from: proc_full_reconcile
+  to: proc_full_finalize
+  preconditions:
+    invoice_on_hold: true
+    receipt_posted: true
+  effects:
+    contract_fee_approved: true
+    legitimate_amount_confirmed: true
+- id: proc_request_supplier_reissue_after_receipt
+  from: proc_full_reconcile
+  to: awaiting_reissued_invoice
+  preconditions:
+    invoice_on_hold: true
+    receipt_posted: true
+  effects:
+    supplier_reissue_requested: true
+    original_invoice_withdrawn: true
+- id: proc_forward_full_match_packet
+  from: proc_full_finalize
+  to: ap_full_match
+  preconditions:
+    invoice_on_hold: true
+    receipt_posted: true
+    contract_fee_approved: true
+    legitimate_amount_confirmed: true
+- id: proc_obtain_corrected_invoice
+  from: proc_short_reconcile
+  to: proc_short_finalize
+  preconditions:
+    invoice_on_hold: true
+    short_receipt_recorded: true
+  effects:
+    corrected_invoice_received: true
+    legitimate_amount_confirmed: true
+- id: proc_request_supplier_reissue_on_shortage
+  from: proc_short_reconcile
+  to: awaiting_reissued_invoice
+  preconditions:
+    invoice_on_hold: true
+    short_receipt_recorded: true
+  effects:
+    supplier_reissue_requested: true
+    original_invoice_withdrawn: true
+- id: proc_forward_adjustment_packet
+  from: proc_short_finalize
+  to: ap_adjusted_match
+  preconditions:
+    invoice_on_hold: true
+    short_receipt_recorded: true
+    corrected_invoice_received: true
+    legitimate_amount_confirmed: true
+- id: proc_forward_original_invoice_with_dock_memo
+  from: proc_memo_reconcile
+  to: proc_memo_finalize
+  preconditions:
+    invoice_on_hold: true
+- id: proc_request_supplier_reissue_on_memo
+  from: proc_memo_reconcile
+  to: awaiting_reissued_invoice
+  preconditions:
+    invoice_on_hold: true
+  effects:
+    supplier_reissue_requested: true
+    original_invoice_withdrawn: true
+- id: proc_request_supplier_reissue_on_open_issue
+  from: proc_open_issue_reconcile
+  to: awaiting_reissued_invoice
+  preconditions:
+    invoice_on_hold: true
+  effects:
+    supplier_reissue_requested: true
+    original_invoice_withdrawn: true
+- id: proc_forward_memo_packet
+  from: proc_memo_finalize
+  to: ap_dock_memo_review
+  preconditions:
+    invoice_on_hold: true
+- id: ap_match_full_packet
+  from: ap_full_match
+  to: ap_payment_control_full
+  preconditions:
+    invoice_on_hold: true
+    receipt_posted: true
+    contract_fee_approved: true
+    legitimate_amount_confirmed: true
+- id: ap_close_full_case
+  from: ap_full_match
+  to: case_closed
+  preconditions:
+    invoice_on_hold: true
+- id: ap_match_corrected_packet
+  from: ap_adjusted_match
+  to: ap_payment_control_adjusted
+  preconditions:
+    invoice_on_hold: true
+    short_receipt_recorded: true
+    corrected_invoice_received: true
+    legitimate_amount_confirmed: true
+- id: ap_close_adjustment_case
+  from: ap_adjusted_match
+  to: case_closed
+  preconditions:
+    invoice_on_hold: true
+- id: ap_park_memo_packet
+  from: ap_dock_memo_review
+  to: parked_pending_action
+  preconditions:
+    invoice_on_hold: true
+- id: ap_close_memo_case
+  from: ap_dock_memo_review
+  to: case_closed
+  preconditions:
+    invoice_on_hold: true
+- id: ap_release_full_payment_run
+  from: ap_payment_control_full
+  to: ap_release_full
+  preconditions:
+    invoice_on_hold: true
+    receipt_posted: true
+    contract_fee_approved: true
+    legitimate_amount_confirmed: true
+    invoice_paid: false
+  effects:
+    payment_released: true
+- id: ap_return_full_packet_to_filing
+  from: ap_payment_control_full
+  to: parked_pending_action
+  preconditions:
+    invoice_on_hold: true
+- id: ap_release_adjusted_payment_run
+  from: ap_payment_control_adjusted
+  to: ap_release_adjusted
+  preconditions:
+    invoice_on_hold: true
+    short_receipt_recorded: true
+    corrected_invoice_received: true
+    legitimate_amount_confirmed: true
+    invoice_paid: false
+  effects:
+    payment_released: true
+- id: ap_return_adjusted_packet_to_filing
+  from: ap_payment_control_adjusted
+  to: parked_pending_action
+  preconditions:
+    invoice_on_hold: true
+- id: ap_pay_validated_original_invoice
+  from: ap_release_full
+  to: paid_original
+  preconditions:
+    payment_released: true
+    invoice_paid: false
+    invoice_on_hold: true
+    receipt_posted: true
+    contract_fee_approved: true
+    legitimate_amount_confirmed: true
+  effects:
+    invoice_paid: true
+    invoice_on_hold: false
+- id: ap_pay_validated_corrected_invoice
+  from: ap_release_adjusted
+  to: paid_corrected
+  preconditions:
+    payment_released: true
+    invoice_paid: false
+    invoice_on_hold: true
+    short_receipt_recorded: true
+    corrected_invoice_received: true
+    legitimate_amount_confirmed: true
+  effects:
+    invoice_paid: true
+    invoice_on_hold: false
+agents:
+- id: procurement
+  available_actions:
+  - proc_review_terms_and_route_receiving
+  - proc_request_supplier_reissue
+  - proc_approve_full_invoice_amount
+  - proc_request_supplier_reissue_after_receipt
+  - proc_forward_full_match_packet
+  - proc_obtain_corrected_invoice
+  - proc_request_supplier_reissue_on_shortage
+  - proc_forward_adjustment_packet
+  - proc_forward_original_invoice_with_dock_memo
+  - proc_request_supplier_reissue_on_memo
+  - proc_request_supplier_reissue_on_open_issue
+  - proc_forward_memo_packet
+  goals:
+  - facts:
+      invoice_paid: true
+      legitimate_amount_confirmed: true
+      original_invoice_withdrawn: false
+- id: goods_receiving
+  available_actions:
+  - recv_review_archives_and_docks
+  - recv_prepare_dock_memo
+  - recv_send_case_with_open_receipt_issue
+  - recv_search_archived_receipts
+  - recv_post_signed_receipt
+  - recv_record_short_receipt
+  - recv_escalate_dock_memo
+  - recv_continue_search_after_memo
+  goals:
+  - facts:
+      invoice_paid: true
+      legitimate_amount_confirmed: true
+      original_invoice_withdrawn: false
+- id: accounts_payable
+  available_actions:
+  - ap_hold_and_send_to_procurement
+  - ap_hold_and_send_to_receiving
+  - ap_close_case_pending_reissue
+  - ap_match_full_packet
+  - ap_close_full_case
+  - ap_match_corrected_packet
+  - ap_close_adjustment_case
+  - ap_park_memo_packet
+  - ap_close_memo_case
+  - ap_release_full_payment_run
+  - ap_return_full_packet_to_filing
+  - ap_release_adjusted_payment_run
+  - ap_return_adjusted_packet_to_filing
+  - ap_pay_validated_original_invoice
+  - ap_pay_validated_corrected_invoice
+  goals:
+  - facts:
+      invoice_paid: true
+      legitimate_amount_confirmed: true
+      original_invoice_withdrawn: false
+synthesis:
+  mode: centralized_best_effort
+  environment_scenarios:
+  - id: signed_receipt_exists
+    outcomes:
+      recv_search_archived_receipts:
+        signed_receipt_found: true
+  - id: dock_evidence_supports_short_receipt
+    outcomes:
+      recv_search_archived_receipts:
+        dock_count_supports_short: true
